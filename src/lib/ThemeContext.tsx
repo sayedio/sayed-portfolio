@@ -4,7 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -32,25 +32,29 @@ export function ThemeProvider({
   storageKey,
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(defaultTheme);
-  const [mounted, setMounted] = useState(false);
 
-  // Hydrate from localStorage on mount.
-  useEffect(() => {
+  // Hydrate from localStorage *before* paint. useLayoutEffect runs
+  // synchronously after the DOM is updated but before the browser
+  // commits the next frame, so the <html> class is in the right state
+  // when the user first sees the page — no flash of wrong theme, and
+  // the entire child tree is rendered on the first paint (no `return
+  // null` blocker that used to delay every page by a full frame).
+  useLayoutEffect(() => {
     try {
       const stored = window.localStorage.getItem(storageKey) as Theme | null;
       const initial: Theme =
         stored === "dark" || stored === "light" ? stored : defaultTheme;
-      // Reading from localStorage and syncing to React state on mount is the
-      // documented pattern for hydration; the cascading-render warning does
-      // not apply here.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setThemeState(initial);
-      document.documentElement.classList.remove("dark", "light");
-      document.documentElement.classList.add(initial);
+      if (initial !== theme) {
+        setThemeState(initial);
+      }
+      const root = document.documentElement;
+      root.classList.remove("dark", "light");
+      root.classList.add(initial);
     } catch {
       // localStorage may be unavailable (private mode, etc.) — keep defaultTheme.
     }
-    setMounted(true);
+    // We intentionally only run this on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultTheme, storageKey]);
 
   const applyTheme = useCallback(
@@ -61,8 +65,9 @@ export function ThemeProvider({
       } catch {
         /* ignore */
       }
-      document.documentElement.classList.remove("dark", "light");
-      document.documentElement.classList.add(next);
+      const root = document.documentElement;
+      root.classList.remove("dark", "light");
+      root.classList.add(next);
     },
     [storageKey],
   );
@@ -80,9 +85,6 @@ export function ThemeProvider({
     () => ({ theme, toggleTheme, setTheme }),
     [theme, toggleTheme, setTheme],
   );
-
-  // Avoid hydration mismatch — render nothing until the stored theme is loaded.
-  if (!mounted) return null;
 
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

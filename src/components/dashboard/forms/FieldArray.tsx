@@ -27,6 +27,12 @@ export interface FieldArrayProps<T> {
     index: number,
   ) => ReactNode;
   addItem: () => T;
+  /**
+   * Optional custom add control. When provided, the default
+   * `+ {addLabel}` button is hidden and this node is rendered in its
+   * place — useful for type-picker dropdowns, etc.
+   */
+  addMenu?: ReactNode;
 }
 
 export function FieldArray<T>({
@@ -41,6 +47,7 @@ export function FieldArray<T>({
   metaFor,
   renderBody,
   addItem,
+  addMenu,
 }: FieldArrayProps<T>) {
   const [open, setOpen] = useState<Set<number>>(new Set());
   const [dragging, setDragging] = useState<number | null>(null);
@@ -214,9 +221,17 @@ export function FieldArray<T>({
       })}
 
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button type="button" className="dash-btn dash-btn--primary" onClick={handleAdd}>
-          {PlusIcon ? <PlusIcon /> : null} {addLabel}
-        </button>
+        {addMenu ? (
+          addMenu
+        ) : (
+          <button
+            type="button"
+            className="dash-btn dash-btn--primary"
+            onClick={handleAdd}
+          >
+            {PlusIcon ? <PlusIcon /> : null} {addLabel}
+          </button>
+        )}
       </div>
     </div>
   );

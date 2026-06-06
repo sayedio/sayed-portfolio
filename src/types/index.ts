@@ -151,16 +151,47 @@ export interface Project {
   title: string;
   tagline: string;
   description: string;
+  /** Main cover image (also used as the case-study hero). */
   image: string;
+  /**
+   * Additional gallery images shown on the case-study page. The first entry
+   * is treated as the project hero (overrides `image` on the detail page
+   * when present). The lightbox walks through the full array.
+   */
+  images: string[];
   status: ProjectStatus;
   year: string;
   category: string;
   size: ProjectSize;
   techStack: ProjectTech[];
   links: ProjectLink[];
+  /** Optional case-study metadata for the detail page info bar. */
+  role?: string;
+  client?: string;
+  services?: string[];
+  /**
+   * "Key Features" section on the case-study page. Each entry is a short,
+   * scannable title rendered with a small icon and a one-line body in the
+   * dashboard.
+   */
+  features?: ProjectFeature[];
+  /**
+   * "What's Next" / roadmap section on the case-study page. Bulleted list of
+   * planned upgrades, in display order.
+   */
+  futureUpgrades?: string[];
   featured: boolean;
   order: number;
   publishedAt?: string;
+}
+
+export interface ProjectFeature {
+  /** Optional icon id from the icon-registry (e.g. `SiReact`). */
+  icon?: string;
+  /** Short title shown in bold (e.g. "Streaming inference"). */
+  title: string;
+  /** One-line description; rendered as muted supporting text. */
+  body: string;
 }
 
 export interface WorkData {
@@ -250,22 +281,54 @@ export type BlogCoverType =
   | "image"
   | "none";
 
+/**
+ * Structured content for the full blog page. Each post's body is an ordered
+ * list of these blocks; the renderer picks a component per `type`.
+ */
+export type BlogBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "heading"; level: 2 | 3; text: string }
+  | { type: "image"; src: string; alt: string; caption?: string }
+  | { type: "code"; language: string; code: string }
+  | { type: "quote"; text: string; cite?: string }
+  | { type: "list"; ordered: boolean; items: string[] }
+  | {
+      type: "callout";
+      variant: "info" | "warning" | "success";
+      title?: string;
+      text: string;
+    }
+  | { type: "divider" };
+
+export type BlogBlockType = BlogBlock["type"];
+
 export interface BlogPost {
   id: string;
   slug: string;
   title: string;
   date: string;
-  isNew?: boolean;
+  /** Estimated read time in minutes; rendered on the single-post page. */
+  readMinutes?: number;
+  /** Cover card shown on the home page Lab + the blog index. */
   cover: {
     type: BlogCoverType;
     image?: string;
     iconSvg?: string;
     iconLabel?: string;
   };
-  excerpt?: string;
-  content?: string;
+  /** One-line summary used on cards and the meta description. */
+  excerpt: string;
+  /** Author display name; falls back to site.author.name when absent. */
+  author?: string;
+  /** Free-form tags, displayed as chips on the index + single page. */
   tags?: string[];
-  publishedAt?: string;
+  /** If true, the post shows on the home page (Lab section). */
+  featured: boolean;
+  /** Structured article body; rendered on `/blogs/[id]`. */
+  body: BlogBlock[];
+  /** Stamps the "new" dot on cards when true. */
+  isNew?: boolean;
+  /** Manual ordering inside the Lab section and blog index. */
   order: number;
 }
 

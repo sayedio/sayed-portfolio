@@ -1,17 +1,18 @@
 "use client";
 
+import { useMemo } from "react";
 import { TextField } from "@/components/dashboard/forms/TextField";
-import { TextareaField } from "@/components/dashboard/forms/TextareaField";
 import { NumberField } from "@/components/dashboard/forms/NumberField";
 import { SelectField } from "@/components/dashboard/forms/SelectField";
 import { ToggleField } from "@/components/dashboard/forms/ToggleField";
 import { FieldArray } from "@/components/dashboard/forms/FieldArray";
 import { ImageField } from "@/components/dashboard/forms/ImageField";
+import { BlockList } from "@/components/dashboard/forms/BlockList";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { SaveBar } from "@/components/dashboard/SaveBar";
 import { useDraft } from "@/lib/admin/use-draft";
 import { newId } from "@/lib/admin/id";
-import type { BlogPost, BlogCoverType, LabData } from "@/types";
+import type { BlogCoverType, BlogPost, LabData } from "@/types";
 
 const COVER_TYPES: { value: BlogCoverType; label: string; hint: string }[] = [
   { value: "vercel", label: "Vercel (brand mark + label)", hint: "Shows a Vercel mark with the iconLabel." },
@@ -28,12 +29,17 @@ export default function BlogPage() {
   const update = <K extends keyof LabData>(key: K, value: LabData[K]) =>
     setLab({ ...lab, [key]: value });
 
+  const featuredCount = useMemo(
+    () => lab.posts.filter((p) => p.featured).length,
+    [lab.posts],
+  );
+
   return (
     <div>
       <PageHeader
         eyebrow="Content"
         title="Blog / Lab"
-        description="Cards rendered in the Lab section. Each post has a cover type that picks the rendering style."
+        description="Cards rendered in the Lab section. Toggle Featured on each post to control which 4 appear on the home page. You must have at least 4 posts in total."
       />
 
       <div className="dash-card">
@@ -52,6 +58,35 @@ export default function BlogPage() {
         </div>
       </div>
 
+      <div
+        className="dash-card"
+        style={{
+          marginTop: 16,
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+        }}
+      >
+        <div style={{ flex: 1 }}>
+          <div className="dash-card-title" style={{ marginBottom: 4 }}>
+            Home page featured posts
+          </div>
+          <div className="dash-card-sub">
+            {featuredCount} of {lab.posts.length} posts marked as featured.
+            The home page shows up to 4 of them in <code>order</code> order.
+          </div>
+        </div>
+        <div
+          className={`dash-featured-pill ${
+            lab.posts.length < 4 ? "is-warn" : "is-ok"
+          }`}
+        >
+          {lab.posts.length < 4
+            ? `Min 4 required · ${lab.posts.length} / 4`
+            : `${lab.posts.length} posts`}
+        </div>
+      </div>
+
       <div className="dash-card" style={{ marginTop: 16 }}>
         <div className="dash-card-title">Posts</div>
         <FieldArray<BlogPost>
@@ -61,13 +96,24 @@ export default function BlogPage() {
           getKey={(item) => item.id}
           defaultOpen={() => false}
           titleFor={(item) => item.title || item.id}
-          metaFor={(item) => item.date}
+          metaFor={(item) =>
+            `${item.date}${item.featured ? " · featured" : ""}${
+              item.readMinutes ? ` · ${item.readMinutes} min` : ""
+            }`
+          }
           addItem={() => ({
             id: newId("post"),
             slug: `post-${lab.posts.length + 1}`,
             title: "New post",
             date: new Date().toLocaleDateString("en-GB"),
+            readMinutes: 1,
+            featured: false,
+            excerpt: "",
+            tags: [],
             cover: { type: "none" },
+            body: [
+              { type: "paragraph", text: "Start writing your post here." },
+            ],
             order: lab.posts.length + 1,
           })}
           renderBody={(item, updateItem) => (
@@ -82,12 +128,19 @@ export default function BlogPage() {
                 value={item.slug}
                 onChange={(v) => updateItem({ ...item, slug: v })}
                 mono
+                hint="Used in the URL. Lowercase, hyphens, no spaces."
               />
               <TextField
                 label="Date"
                 value={item.date}
                 onChange={(v) => updateItem({ ...item, date: v })}
                 placeholder="24.07.2025"
+              />
+              <NumberField
+                label="Read time (minutes)"
+                value={item.readMinutes ?? 0}
+                onChange={(v) => updateItem({ ...item, readMinutes: v })}
+                min={0}
               />
               <NumberField
                 label="Order"
@@ -99,6 +152,13 @@ export default function BlogPage() {
                 label="Mark as new"
                 value={!!item.isNew}
                 onChange={(v) => updateItem({ ...item, isNew: v })}
+                hint="Shows a small blue dot next to the title."
+              />
+              <ToggleField
+                label="Featured on home page"
+                value={!!item.featured}
+                onChange={(v) => updateItem({ ...item, featured: v })}
+                hint="Home page Lab shows up to 4 featured posts."
               />
               <SelectField
                 label="Cover type"
@@ -123,13 +183,13 @@ export default function BlogPage() {
               ) : null}
               {item.cover.type === "icon-svg" ? (
                 <div className="dash-field dash-field--full">
-                  <TextareaField
+                  <TextField
                     label="SVG path"
                     value={item.cover.iconSvg ?? ""}
                     onChange={(v) =>
                       updateItem({ ...item, cover: { ...item.cover, iconSvg: v } })
                     }
-                    rows={3}
+                    mono
                     hint="Raw SVG path data. May include multiple <path d='…'/> segments."
                   />
                 </div>
@@ -146,15 +206,21 @@ export default function BlogPage() {
                 </div>
               ) : null}
               <div className="dash-field dash-field--full">
-                <TextareaField
+                <TextField
                   label="Excerpt"
-                  value={item.excerpt ?? ""}
+                  value={item.excerpt}
                   onChange={(v) => updateItem({ ...item, excerpt: v })}
-                  rows={2}
+                  hint="One-line summary used on cards and meta description."
                 />
               </div>
+              <TextField
+                label="Author (optional)"
+                value={item.author ?? ""}
+                onChange={(v) => updateItem({ ...item, author: v })}
+                hint="Falls back to the site author when empty."
+              />
               <div className="dash-field dash-field--full">
-                <TextareaField
+                <TextField
                   label="Tags (comma-separated)"
                   value={(item.tags ?? []).join(", ")}
                   onChange={(v) =>
@@ -166,7 +232,14 @@ export default function BlogPage() {
                         .filter(Boolean),
                     })
                   }
-                  rows={1}
+                  hint="Tag chips appear on the blog index (used for filtering)."
+                />
+              </div>
+              <div className="dash-field dash-field--full">
+                <div className="dash-block-section-title">Body blocks</div>
+                <BlockList
+                  blocks={item.body}
+                  onChange={(body) => updateItem({ ...item, body })}
                 />
               </div>
             </div>
@@ -174,7 +247,11 @@ export default function BlogPage() {
         />
       </div>
 
-      <SaveBar slice={{ kind: "lab", data: lab }} resetLabel="Blog / Lab" onReset={reset} />
+      <SaveBar
+        slice={{ kind: "lab", data: lab }}
+        resetLabel="Blog / Lab"
+        onReset={reset}
+      />
     </div>
   );
 }

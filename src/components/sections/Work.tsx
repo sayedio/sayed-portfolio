@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { getIcon } from "@/lib/icon-registry";
@@ -35,21 +36,27 @@ const STATUS_STYLES: Record<
   },
 };
 
+const FEATURED_LIMIT = 4;
+
 export default function Work({ data }: { data: WorkData }) {
-  const sortedProjects = useMemo(
-    () => [...data.projects].sort((a, b) => a.order - b.order),
+  const featured = useMemo(
+    () =>
+      [...data.projects]
+        .filter((p) => p.featured)
+        .sort((a, b) => a.order - b.order)
+        .slice(0, FEATURED_LIMIT),
     [data.projects],
   );
 
-  return <WorkBody data={data} sortedProjects={sortedProjects} />;
+  return <WorkBody data={data} featured={featured} />;
 }
 
 function WorkBody({
   data,
-  sortedProjects,
+  featured,
 }: {
   data: WorkData;
-  sortedProjects: Project[];
+  featured: Project[];
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -89,7 +96,7 @@ function WorkBody({
 
       <div className="max-w-[1024px] mx-auto px-10 sm:px-12 md:px-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 auto-rows-[240px] sm:auto-rows-[260px] lg:auto-rows-[260px]">
-          {sortedProjects.map((project) => (
+          {featured.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
         </div>
@@ -116,9 +123,9 @@ function ProjectCard({ project }: { project: Project }) {
   const isLarge = project.size === "featured" || project.size === "medium";
 
   return (
-    <a
+    <Link
       ref={cardRef}
-      href={project.links[0]?.url || "#"}
+      href={`/archive/${project.id}`}
       onMouseMove={handleMouseMove}
       className={`group project-card ${SIZE_CLASSES[project.size]}`}
       style={
@@ -207,7 +214,7 @@ function ProjectCard({ project }: { project: Project }) {
           </div>
         </div>
       </div>
-    </a>
+    </Link>
   );
 }
 
@@ -225,7 +232,7 @@ function ArchiveCTA({
           ["--mouse-y" as string]: "50%",
         } as React.CSSProperties
       }>
-      <a
+      <Link
         href={archive.href}
         className="archive-cta"
         onMouseMove={(e) => {
@@ -254,7 +261,7 @@ function ArchiveCTA({
           {archive.cta}
           <FiArrowUpRight className="text-lg" />
         </span>
-      </a>
+      </Link>
     </div>
   );
 }

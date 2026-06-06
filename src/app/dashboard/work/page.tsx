@@ -14,6 +14,7 @@ import { newId } from "@/lib/admin/id";
 import type {
   Project,
   WorkData,
+  ProjectFeature,
   ProjectLink,
   ProjectTech,
 } from "@/types";
@@ -29,7 +30,7 @@ export default function WorkPage() {
       <PageHeader
         eyebrow="Content"
         title="Work / Projects"
-        description="Project cards shown in the bento grid. Featured projects are larger; status pills, tech stack icons, and link buttons are all editable here."
+        description="Project cards shown in the bento grid. Featured projects appear on the home page (max 4). Every project gets its own case-study page at /archive/[id]."
       />
 
       <div className="dash-card">
@@ -109,12 +110,15 @@ export default function WorkPage() {
             tagline: "",
             description: "",
             image: "https://picsum.photos/seed/new/1200/800",
+            images: ["https://picsum.photos/seed/new/1600/1000"],
             status: "live",
             year: String(new Date().getFullYear()),
             category: "Project",
             size: "small",
             techStack: [],
             links: [],
+            features: [],
+            futureUpgrades: [],
             featured: false,
             order: work.projects.length + 1,
           })}
@@ -178,13 +182,47 @@ export default function WorkPage() {
                 label="Mark as featured"
                 value={item.featured}
                 onChange={(v) => updateItem({ ...item, featured: v })}
+                hint="Up to 4 featured projects appear on the home page."
               />
               <div className="dash-field dash-field--full">
+                <TextField
+                  label="Role"
+                  value={item.role ?? ""}
+                  onChange={(v) => updateItem({ ...item, role: v })}
+                  placeholder="Lead Engineer"
+                />
+              </div>
+              <div className="dash-field dash-field--full">
+                <TextField
+                  label="Client"
+                  value={item.client ?? ""}
+                  onChange={(v) => updateItem({ ...item, client: v })}
+                  placeholder="Personal"
+                />
+              </div>
+              <div className="dash-field dash-field--full">
+                <TextField
+                  label="Services (comma-separated)"
+                  value={(item.services ?? []).join(", ")}
+                  onChange={(v) =>
+                    updateItem({
+                      ...item,
+                      services: v
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                  hint="Shown as pills on the case-study info bar and on the archive list."
+                />
+              </div>
+              <div className="dash-field dash-field--full">
                 <TextareaField
-                  label="Description"
+                  label="Description (use blank lines to split paragraphs)"
                   value={item.description}
                   onChange={(v) => updateItem({ ...item, description: v })}
-                  rows={3}
+                  rows={5}
+                  hint="Long-form description for the case-study 'Story' section."
                 />
               </div>
               <div className="dash-field dash-field--full">
@@ -192,13 +230,33 @@ export default function WorkPage() {
                   label="Cover image"
                   value={item.image}
                   onChange={(v) => updateItem({ ...item, image: v })}
-                  hint="Use a remote URL (e.g. picsum.photos) or /uploads/... once uploads are wired up."
+                  hint="Used as the card thumbnail on the home page and the archive list."
+                />
+              </div>
+              <div className="dash-field dash-field--full">
+                <ImagesEditor
+                  images={item.images ?? []}
+                  onChange={(images) =>
+                    updateItem({ ...item, images, image: images[0] ?? item.image })
+                  }
+                />
+              </div>
+              <div className="dash-field dash-field--full">
+                <FeaturesEditor
+                  items={item.features ?? []}
+                  onChange={(f) => updateItem({ ...item, features: f })}
                 />
               </div>
               <div className="dash-field dash-field--full">
                 <TechStackEditor
                   items={item.techStack}
                   onChange={(t) => updateItem({ ...item, techStack: t })}
+                />
+              </div>
+              <div className="dash-field dash-field--full">
+                <FutureUpgradesEditor
+                  items={item.futureUpgrades ?? []}
+                  onChange={(u) => updateItem({ ...item, futureUpgrades: u })}
                 />
               </div>
               <div className="dash-field dash-field--full">
@@ -213,6 +271,81 @@ export default function WorkPage() {
       </div>
 
       <SaveBar slice={{ kind: "work", data: work }} resetLabel="Projects" onReset={reset} />
+    </div>
+  );
+}
+
+function ImagesEditor({
+  images,
+  onChange,
+}: {
+  images: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <div className="dash-field">
+      <div className="dash-label">
+        Gallery images
+        <span className="dash-label-hint">
+          {images.length} {images.length === 1 ? "image" : "images"}
+        </span>
+      </div>
+      {images.map((src, i) => (
+        <div
+          key={`${src}-${i}`}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr auto auto",
+            gap: 6,
+            marginBottom: 6,
+            alignItems: "center",
+          }}
+        >
+          <input
+            type="text"
+            className="dash-input"
+            value={src}
+            onChange={(e) => {
+              const copy = images.slice();
+              copy[i] = e.target.value;
+              onChange(copy);
+            }}
+            placeholder="https://picsum.photos/seed/…"
+            style={{ fontFamily: "ui-monospace, SFMono-Regular, monospace", fontSize: 12.5 }}
+          />
+          <button
+            type="button"
+            className="dash-btn dash-btn--sm"
+            onClick={() => {
+              if (i === 0) return;
+              const copy = images.slice();
+              [copy[i - 1], copy[i]] = [copy[i], copy[i - 1]];
+              onChange(copy);
+            }}
+            disabled={i === 0}
+            aria-label="Move up"
+            title="Move up"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            className="dash-btn dash-btn--sm dash-btn--danger"
+            onClick={() => onChange(images.filter((_, j) => j !== i))}
+            aria-label="Remove"
+            title="Remove"
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="dash-btn dash-btn--sm"
+        onClick={() => onChange([...images, ""])}
+      >
+        + Add image
+      </button>
     </div>
   );
 }
@@ -328,6 +461,160 @@ function LinksEditor({
         onClick={() => onChange([...items, { type: "live", url: "" }])}
       >
         + Add link
+      </button>
+    </div>
+  );
+}
+
+function FeaturesEditor({
+  items,
+  onChange,
+}: {
+  items: ProjectFeature[];
+  onChange: (next: ProjectFeature[]) => void;
+}) {
+  return (
+    <div className="dash-field">
+      <div className="dash-label">
+        Key features
+        <span className="dash-label-hint">
+          {items.length} {items.length === 1 ? "feature" : "features"}
+        </span>
+      </div>
+      {items.map((f, i) => (
+        <div
+          key={i}
+          className="dash-feature-row"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 2fr",
+            gap: 6,
+            marginBottom: 6,
+            alignItems: "center",
+          }}
+        >
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr auto",
+              gap: 6,
+            }}
+          >
+            <input
+              type="text"
+              className="dash-input"
+              value={f.title}
+              onChange={(e) => {
+                const copy = items.slice();
+                copy[i] = { ...f, title: e.target.value };
+                onChange(copy);
+              }}
+              placeholder="Title (e.g. Streaming inference)"
+              style={{ gridColumn: "1 / 3" }}
+            />
+            <button
+              type="button"
+              className="dash-btn dash-btn--sm dash-btn--danger"
+              onClick={() => onChange(items.filter((_, j) => j !== i))}
+              aria-label="Remove feature"
+              title="Remove"
+            >
+              ×
+            </button>
+            <input
+              type="text"
+              className="dash-input"
+              value={f.icon ?? ""}
+              onChange={(e) => {
+                const copy = items.slice();
+                copy[i] = { ...f, icon: e.target.value };
+                onChange(copy);
+              }}
+              placeholder="Icon (e.g. HiOutlineSparkles)"
+              style={{ gridColumn: "1 / 2" }}
+            />
+            <input
+              type="text"
+              className="dash-input"
+              value={f.body}
+              onChange={(e) => {
+                const copy = items.slice();
+                copy[i] = { ...f, body: e.target.value };
+                onChange(copy);
+              }}
+              placeholder="One-line description"
+              style={{ gridColumn: "1 / 3", gridRow: "2" }}
+            />
+          </div>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="dash-btn dash-btn--sm"
+        onClick={() =>
+          onChange([...items, { title: "", body: "", icon: "HiOutlineSparkles" }])
+        }
+      >
+        + Add feature
+      </button>
+    </div>
+  );
+}
+
+function FutureUpgradesEditor({
+  items,
+  onChange,
+}: {
+  items: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <div className="dash-field">
+      <div className="dash-label">
+        Future upgrades (What&apos;s next)
+        <span className="dash-label-hint">
+          {items.length} {items.length === 1 ? "item" : "items"}
+        </span>
+      </div>
+      {items.map((u, i) => (
+        <div
+          key={i}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr auto",
+            gap: 6,
+            marginBottom: 6,
+            alignItems: "center",
+          }}
+        >
+          <input
+            type="text"
+            className="dash-input"
+            value={u}
+            onChange={(e) => {
+              const copy = items.slice();
+              copy[i] = e.target.value;
+              onChange(copy);
+            }}
+            placeholder="e.g. WebGPU inference path for desktop browsers"
+          />
+          <button
+            type="button"
+            className="dash-btn dash-btn--sm dash-btn--danger"
+            onClick={() => onChange(items.filter((_, j) => j !== i))}
+            aria-label="Remove"
+            title="Remove"
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="dash-btn dash-btn--sm"
+        onClick={() => onChange([...items, ""])}
+      >
+        + Add upgrade
       </button>
     </div>
   );

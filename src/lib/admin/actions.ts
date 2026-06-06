@@ -72,6 +72,13 @@ export async function saveTechStack(data: TechStackData): Promise<SaveResult> {
   return persistAndRecord("tech-stack", "Tech stack", data);
 }
 export async function saveLab(data: LabData): Promise<SaveResult> {
+  if (!Array.isArray(data?.posts) || data.posts.length < 4) {
+    const have = Array.isArray(data?.posts) ? data.posts.length : 0;
+    return {
+      ok: false,
+      error: `At least 4 blog posts are required. You currently have ${have}.`,
+    };
+  }
   return persistAndRecord("blog", "Blog / Lab", data);
 }
 export async function saveContact(data: ContactData): Promise<SaveResult> {

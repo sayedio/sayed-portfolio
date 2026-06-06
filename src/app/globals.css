@@ -185,7 +185,10 @@ body {
   background-color: var(--color-background);
   color: var(--color-on-surface);
   font-family: var(--font-inter);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  /* Short, snappy theme-switch transition. The previous 0.3s
+     caused a noticeable 300ms re-paint of the whole page on
+     every toggle (the lag the user reported). */
+  transition: background-color 0.15s linear, color 0.15s linear;
 }
 
 body.light {
@@ -512,4 +515,218 @@ body.light {
   100% {
     transform: translateX(100vw);
   }
+}
+
+/* ============================================================
+   Section header "View all" link — used by Lab, etc.
+   Square with slight rounding, primary color, single line.
+   ============================================================ */
+
+.lab-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  font-family: var(--font-label);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.lab-view-all:hover {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+.lab-view-all svg {
+  transition: transform 0.2s ease;
+}
+.lab-view-all:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ============================================================
+   Universal UI primitives — SearchInput + Select.
+   These styles live in globals.css (not in a per-route file)
+   so they work on every page that imports a <SearchInput /> or
+   <Select /> (e.g. /blogs, /archive, and any future toolbar).
+   ============================================================ */
+
+.ui-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-surface-container) 60%, transparent);
+  color: var(--color-on-surface);
+  transition: border-color 0.18s ease, background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.ui-search:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 40%,
+    var(--color-outline-variant)
+  );
+}
+.ui-search:focus-within {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.ui-search[data-disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.ui-search-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 100%;
+  color: var(--color-on-surface-variant);
+  font-size: 16px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.ui-search:focus-within .ui-search-icon {
+  color: var(--color-primary);
+}
+.ui-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.ui-search-input::placeholder {
+  color: var(--color-on-surface-variant);
+  opacity: 0.7;
+}
+.ui-search-input::-webkit-search-cancel-button,
+.ui-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ui-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.ui-search-clear:hover {
+  color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+.ui-search--sm {
+  height: 36px;
+}
+.ui-search--sm .ui-search-icon {
+  width: 36px;
+  font-size: 14px;
+}
+.ui-search--md {
+  height: 42px;
+}
+
+.ui-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-surface-container) 60%, transparent);
+  color: var(--color-on-surface);
+  transition: border-color 0.18s ease, background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.ui-select:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-primary) 40%,
+    var(--color-outline-variant)
+  );
+}
+.ui-select:focus-within {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+.ui-select[data-disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.ui-select-prefix {
+  padding: 0 4px 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-label);
+}
+.ui-select-native {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  flex: 1 1 auto;
+  height: 100%;
+  padding: 0 30px 0 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+}
+.ui-select-native option {
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
+}
+.ui-select-chevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--color-on-surface-variant);
+  pointer-events: none;
+}
+.ui-select--sm {
+  height: 36px;
+}
+.ui-select--md {
+  height: 42px;
+  min-width: 180px;
 }

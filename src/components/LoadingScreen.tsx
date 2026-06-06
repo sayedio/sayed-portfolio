@@ -5,8 +5,16 @@ import { useTheme } from "@/lib/ThemeContext";
 
 type AnimationPhase = "text" | "reveal" | "done";
 
-const REVEAL_AFTER_MS = 1500;
-const HIDE_AFTER_MS = 3500;
+/* Total time the loading screen stays visible.
+   The reveal phase cascades 10 blocks sliding down with 0.0s–0.9s
+   delays + 1.0s duration each, so the last block doesn't finish
+   until REVEAL_AFTER_MS + 0.9s + 1.0s ≈ 2.35s. HIDE_AFTER_MS is
+   set to give the full reveal sequence time to play out (and the
+   user can still click anywhere to skip it). The previous 0.8s
+   cut the animation off mid-flight; 3.5s felt laggy; 2.4s is the
+   middle ground. */
+const REVEAL_AFTER_MS = 450;
+const HIDE_AFTER_MS = 2400;
 const BLOCK_COUNT = 10;
 const LETTERS_PER_BLOCK = 1;
 
@@ -35,11 +43,22 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
 
   if (animationPhase === "done") return null;
 
+  /* Click anywhere to dismiss early. The page is already rendered
+     behind the overlay; this just removes the blocker. */
+  const dismiss = () => setAnimationPhase("done");
+
   const blockColor = theme === "dark" ? "#00091f" : "#e0e0e0";
   const letters = shortName.split("");
 
   return (
     <div
+      role="button"
+      tabIndex={-1}
+      aria-label="Loading — click to dismiss"
+      onClick={dismiss}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") dismiss();
+      }}
       style={{
         position: "fixed",
         top: 0,
@@ -49,6 +68,7 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
         zIndex: 99999,
         overflow: "hidden",
         pointerEvents: animationPhase === "reveal" ? "none" : "auto",
+        cursor: animationPhase === "text" ? "pointer" : "default",
       }}
     >
       <div

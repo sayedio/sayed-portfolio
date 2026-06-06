@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
         hostname: "picsum.photos",
       },
     ],
+    localPatterns: [
+      {
+        pathname: "/S-logo.png",
+      },
+    ],
   },
 };
 

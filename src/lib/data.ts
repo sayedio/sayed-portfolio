@@ -6,12 +6,14 @@ import { cache } from "react";
 
 import type {
   AboutData,
+  BlogPost,
   ContactData,
   FooterData,
   HeaderData,
   HeroData,
   JourneyData,
   LabData,
+  Project,
   SideNavData,
   SiteData,
   SocialLink,
@@ -96,6 +98,28 @@ export const getContact = async (): Promise<ContactData> =>
   readJson<ContactData>("contact");
 export const getFooter = async (): Promise<FooterData> =>
   readJson<FooterData>("footer");
+
+/**
+ * Look up a single blog post by id. Returns undefined if the id is unknown,
+ * so the caller can render a 404 with `notFound()`.
+ */
+export const getBlogById = async (
+  id: string,
+): Promise<BlogPost | undefined> => {
+  const data = await getLab();
+  return data.posts.find((p) => p.id === id);
+};
+
+/**
+ * Look up a single project by id. Returns undefined if the id is unknown,
+ * so the caller can render a 404 with `notFound()`.
+ */
+export const getProjectById = async (
+  id: string,
+): Promise<Project | undefined> => {
+  const data = await getWork();
+  return data.projects.find((p) => p.id === id);
+};
 
 /**
  * Helper: filter socials by the surfaces they should appear on. Used by

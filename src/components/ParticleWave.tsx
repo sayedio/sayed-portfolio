@@ -12,18 +12,6 @@ type DriftParticle = {
   size: number;
 };
 
-const CONFIG = {
-  cols: 90,
-  rows: 26,
-  depth: 260,
-  amplitude: 52,
-  speed: 0.00085,
-  freqX: 2.1,
-  freqZ: 1.2,
-  waveOffset: 14,
-  driftCount: 120,
-};
-
 export default function ParticleWave() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -39,7 +27,19 @@ export default function ParticleWave() {
 
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
 
+    const config = {
+      cols: 90,
+      rows: 26,
+      depth: 260,
+      amplitude: 52,
+      speed: 0.00085,
+      freqX: 2.1,
+      freqZ: 1.2,
+      waveOffset: 14,
+    };
+
     const driftParticles: DriftParticle[] = [];
+    const driftCount = 120;
 
     const resize = () => {
       width = canvas.clientWidth;
@@ -51,7 +51,7 @@ export default function ParticleWave() {
 
     const seedDrift = () => {
       driftParticles.length = 0;
-      for (let i = 0; i < CONFIG.driftCount; i++) {
+      for (let i = 0; i < driftCount; i++) {
         const edge = Math.random() < 0.5 ? 0 : width;
         driftParticles.push({
           x: edge,
@@ -67,7 +67,7 @@ export default function ParticleWave() {
 
     const drawDrift = (isDark: boolean) => {
       const driftColor = isDark ? "rgba(135,185,235" : "rgba(60,80,180";
-      const edgeDetectDistance = Math.max(80, width * 0.1);
+      const edgeDetectDistance = Math.max(80, width * 0.1); // Responsive to viewport width
       for (const p of driftParticles) {
         p.x += p.vx;
         p.y += p.vy;
@@ -79,12 +79,15 @@ export default function ParticleWave() {
           p.vy = -0.1 + Math.random() * 0.2;
           p.life = 0;
           p.maxLife = 240 + Math.random() * 120;
-          p.size = isDark ? 0.9 + Math.random() * 1.8 : 0.6 + Math.random() * 1.4;
+          p.size = isDark
+            ? 0.9 + Math.random() * 1.8
+            : 0.6 + Math.random() * 1.4;
         }
         const alpha = 1 - p.life / p.maxLife;
         const edgeBoost =
           1 +
-          Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDetectDistance) * 0.7;
+          Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDetectDistance) *
+            0.7;
         ctx.fillStyle = `${driftColor},${(isDark ? 0.5 : 0.35) * alpha * edgeBoost})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * (isDark ? 1.15 : 1), 0, Math.PI * 2);
@@ -95,14 +98,14 @@ export default function ParticleWave() {
     const project = (x: number, y: number, z: number) => {
       const fov = 420;
       const scale = fov / (fov + z);
-      return { x: width / 2 + x * scale, y: height / 2 + y * scale, scale };
+      return {
+        x: width / 2 + x * scale,
+        y: height / 2 + y * scale,
+        scale,
+      };
     };
 
-    const drawMesh = (
-      time: number,
-      phaseOffset: number,
-      isDark: boolean,
-    ) => {
+    const drawMesh = (time: number, phaseOffset: number, isDark: boolean) => {
       const linePrimary = isDark
         ? "rgba(65,100,140,0.3)"
         : "rgba(50,70,160,0.4)";
@@ -111,26 +114,38 @@ export default function ParticleWave() {
         : "rgba(70,90,180,0.3)";
       const nodeColor = isDark ? "rgba(105,155,205" : "rgba(60,80,170";
 
-      const { cols, rows, depth, amplitude, freqX, freqZ, waveOffset } = CONFIG;
+      const { cols, rows, depth, amplitude, freqX, freqZ, waveOffset } = config;
       const xSpan = width * 0.72;
       const zSpan = depth;
       const sideSign = phaseOffset === 0 ? -1 : 1;
 
       const collisionBoost = (xNorm: number) =>
         1 + 1.6 * Math.exp(-xNorm * xNorm * 24);
+
       const taper = (xNorm: number) => Math.pow(1 - Math.abs(xNorm), 5);
+
       const leftWeight = (xNorm: number) =>
         0.5 * (1 - Math.tanh((xNorm + 0.02) * 5));
+
       const rightWeight = (xNorm: number) =>
         0.5 * (1 + Math.tanh((xNorm - 0.02) * 5));
+
+      // Gap between the two waves:
+      // - Exactly 0 at the outer edges (|xNorm| = 0.5) → waves overlap perfectly
+      // - Smoothly grows toward the center (xNorm = 0) → full waveOffset separation
+      // Uses a power curve that is truly zero at |xNorm|=0.5
       const gapRamp = (xNorm: number): number => {
-        const absX = Math.abs(xNorm);
-        const fromCenter = absX * 2;
+        const absX = Math.abs(xNorm); // 0 = center, 0.5 = edge
+        // invert: 0 at edge → 1 at center
+        const fromCenter = absX * 2; // 1 at edge, 0 at center
+        // power curve: 0 at edge, grows steeply only near center
+        // exponent 3 keeps edges truly flat and opens gap sharply near center
         return Math.pow(1 - fromCenter, 3);
       };
 
       const waveY = (xNorm: number, zNorm: number) => {
         const gap = waveOffset * gapRamp(xNorm) * sideSign;
+
         const waveLeft = Math.sin(
           -xNorm * Math.PI * 2 * freqX + time + zNorm * freqZ + phaseOffset,
         );
@@ -144,6 +159,7 @@ export default function ParticleWave() {
         return blend * amplitude * shape + ripple * 8 * shape + gap;
       };
 
+      // Horizontal rows
       ctx.beginPath();
       for (let r = 0; r < rows; r++) {
         const zNorm = r / (rows - 1);
@@ -166,6 +182,7 @@ export default function ParticleWave() {
       ctx.lineWidth = 1;
       ctx.stroke();
 
+      // Vertical columns
       for (let c = 0; c < cols; c += 2) {
         ctx.beginPath();
         let first = true;
@@ -188,6 +205,7 @@ export default function ParticleWave() {
         ctx.stroke();
       }
 
+      // Node dots
       for (let r = 0; r < rows; r += 2) {
         for (let c = 0; c < cols; c += 2) {
           const zNorm = r / (rows - 1);
@@ -218,8 +236,8 @@ export default function ParticleWave() {
 
       ctx.globalCompositeOperation = isDark ? "lighter" : "darken";
 
-      drawMesh(time * CONFIG.speed, 0, isDark);
-      drawMesh(time * CONFIG.speed, Math.PI, isDark);
+      drawMesh(time * config.speed, 0, isDark);
+      drawMesh(time * config.speed, Math.PI, isDark);
 
       if (width > 768) {
         drawDrift(isDark);

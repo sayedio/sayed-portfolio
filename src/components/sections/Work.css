@@ -225,6 +225,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.4s ease, transform 0.4s ease;
+  /* Always clamp to 3 lines — long descriptions would otherwise overflow
+     the card. The hover-revealed animation still works on the wrapper. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
 }
 .project-card:hover .card-description {
   opacity: 1;
