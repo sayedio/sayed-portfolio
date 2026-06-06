@@ -5,8 +5,7 @@ import Image from "next/image";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { getIcon } from "@/lib/icon-registry";
-import { getWork } from "@/lib/data";
-import type { Project, ProjectSize, ProjectStatus } from "@/types";
+import type { Project, ProjectSize, ProjectStatus, WorkData } from "@/types";
 import "./Work.css";
 
 const SIZE_CLASSES: Record<ProjectSize, string> = {
@@ -36,8 +35,7 @@ const STATUS_STYLES: Record<
   },
 };
 
-export default function Work() {
-  const data = getWork();
+export default function Work({ data }: { data: WorkData }) {
   const sortedProjects = useMemo(
     () => [...data.projects].sort((a, b) => a.order - b.order),
     [data.projects],
@@ -50,7 +48,7 @@ function WorkBody({
   data,
   sortedProjects,
 }: {
-  data: ReturnType<typeof getWork>;
+  data: WorkData;
   sortedProjects: Project[];
 }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -216,7 +214,7 @@ function ProjectCard({ project }: { project: Project }) {
 function ArchiveCTA({
   archive,
 }: {
-  archive: ReturnType<typeof getWork>["archive"];
+  archive: WorkData["archive"];
 }) {
   return (
     <div

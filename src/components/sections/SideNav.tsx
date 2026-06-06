@@ -1,6 +1,7 @@
 "use client";
 
  
+
 // The icon registry in this file is a module-level Map. The looked-up
 // component reference is stable across renders, but the React 19
 // static-components rule cannot statically verify this and therefore flags
@@ -9,12 +10,9 @@
 
 import { useMemo } from "react";
 import { getIcon } from "@/lib/icon-registry";
-import { getSideNav } from "@/lib/data";
-import type { SideNavItem } from "@/types";
+import type { SideNavData, SideNavItem } from "@/types";
 
-export default function SideNav() {
-  const data = getSideNav();
-
+export default function SideNav({ data }: { data: SideNavData }) {
   return (
     <nav className="fixed left-8 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col items-start gap-12 font-label text-xs tracking-widest uppercase">
       {data.items.map((item) => (

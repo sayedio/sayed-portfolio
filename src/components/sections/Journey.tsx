@@ -2,11 +2,9 @@
 
 import { useMemo, useState } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { getJourney } from "@/lib/data";
-import type { JourneyEntry, JourneyTab } from "@/types";
+import type { JourneyData, JourneyEntry, JourneyTab } from "@/types";
 
-export default function Journey() {
-  const data = getJourney();
+export default function Journey({ data }: { data: JourneyData }) {
   const sortedTabs = useMemo(
     () => [...data.tabs].sort((a, b) => a.order - b.order),
     [data.tabs],

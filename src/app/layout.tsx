@@ -17,26 +17,28 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const site = getSite();
-
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: site.title,
-  description: site.description,
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return {
+    metadataBase: new URL(site.url),
     title: site.title,
     description: site.description,
-    url: site.url,
-    ...(site.ogImage ? { images: [{ url: site.ogImage }] } : {}),
-  },
-  authors: [{ name: site.author.name }],
-};
+    openGraph: {
+      title: site.title,
+      description: site.description,
+      url: site.url,
+      ...(site.ogImage ? { images: [{ url: site.ogImage }] } : {}),
+    },
+    authors: [{ name: site.author.name }],
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const site = await getSite();
   return (
     <html
       lang="en"
@@ -46,8 +48,11 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${spaceGrotesk.variable} font-body antialiased bg-black`}
       >
-        <ThemeProvider defaultTheme={site.theme.default}>
-          <LoadingScreen />
+        <ThemeProvider
+          defaultTheme={site.theme.default}
+          storageKey={site.theme.storageKey}
+        >
+          <LoadingScreen shortName={site.shortName} />
           {children}
         </ThemeProvider>
       </body>

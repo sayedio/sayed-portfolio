@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { deepEqual, useEditor, sliceKeyForKind, type SaveableKind } from "@/lib/admin/editor";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { deepEqual, useEditor, sliceKeyForKind, type SaveableKind, type SaveableSlice } from "@/lib/admin/editor";
 import type {
   AboutData,
   ContactData,
@@ -75,4 +75,54 @@ export function useDraft<K extends SaveableKind>(kind: K): DraftReturn<K> {
   }, [snapshot, key]);
 
   return [draft, setDraft, reset];
+}
+
+interface UseAutoSaveOptions<K extends SaveableKind> {
+  kind: K;
+  data: DataForKind<K>;
+  /** Debounce delay in ms before a change is persisted. Default 500ms. */
+  delay?: number;
+  /** Disable autosave (e.g. when nothing has changed). */
+  enabled?: boolean;
+}
+
+/**
+ * Debounced auto-save: any time `data` deep-differs from the editor's
+ * baseline snapshot, schedule a server action `delay` ms later. The save
+ * itself is fire-and-forget — the page never blocks on it and the snapshot
+ * is updated via `acceptSave` on success.
+ */
+export function useAutoSave<K extends SaveableKind>({
+  kind,
+  data,
+  delay = 500,
+  enabled = true,
+}: UseAutoSaveOptions<K>): void {
+  const { save, status } = useEditor();
+  const baseline = useEditor().snapshot[sliceKeyForKind(kind)] as DataForKind<K>;
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inFlight = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (deepEqual(data, baseline)) return;
+    if (status.state === "saving") return;
+    if (inFlight.current) return;
+
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      inFlight.current = true;
+      // TypeScript can't narrow a discriminated union from separately
+      // destructured `kind` / `data` variables, so widen explicitly to the
+      // union type the save function expects.
+      const slice = { kind, data } as SaveableSlice;
+      void save(slice).finally(() => {
+        inFlight.current = false;
+      });
+    }, delay);
+
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [data, baseline, enabled, delay, kind, save, status.state]);
 }

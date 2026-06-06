@@ -1,63 +1,177 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useEditor, deepEqual, sliceKeyForKind, type SaveableSlice } from "@/lib/admin/editor";
 import { getIcon } from "@/lib/icon-registry";
+import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 
 const ResetIcon = getIcon("HiOutlineArrowPath");
+const CheckIcon = getIcon("HiOutlineCheckCircle");
+const ExclamationIcon = getIcon("HiOutlineExclamationCircle");
 
 interface SaveBarProps {
   slice: SaveableSlice;
+  /** Friendly section name shown in the status text and the confirm modal. */
   resetLabel?: string;
   onReset?: () => void;
 }
 
+const KIND_TO_LABEL: Record<SaveableSlice["kind"], string> = {
+  site: "Site settings",
+  header: "Header",
+  hero: "Hero",
+  sideNav: "Side nav",
+  socials: "Social links",
+  journey: "Journey",
+  work: "Projects",
+  about: "About",
+  techStack: "Tech stack",
+  lab: "Lab / blog",
+  contact: "Contact",
+  footer: "Footer",
+};
+
 export function SaveBar({ slice, resetLabel, onReset }: SaveBarProps) {
   const { snapshot, status, save } = useEditor();
-  const saving = status.state === "saving";
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const baseline = snapshot[sliceKeyForKind(slice.kind)];
-  const dirty = useMemo(() => !deepEqual(slice.data, baseline), [slice.data, baseline]);
+  const dirty = useMemo(
+    () => !deepEqual(slice.data, baseline),
+    [slice.data, baseline],
+  );
+
+  const handleConfirm = useCallback(async () => {
+    setConfirmError(null);
+    const result = await save(slice);
+    if (result.ok) {
+      setConfirmOpen(false);
+    } else {
+      setConfirmError(result.error);
+    }
+  }, [save, slice]);
+
+  const handleCancel = useCallback(() => {
+    if (status.state === "saving") return;
+    setConfirmOpen(false);
+    setConfirmError(null);
+  }, [status.state]);
+
+  const sectionLabel = resetLabel ?? KIND_TO_LABEL[slice.kind];
 
   return (
-    <div className="dash-savebar">
-      <div className="dash-savebar-left">
-        {dirty ? (
-          <>
-            <span
-              className="dashboard-save-dot"
-              style={{ background: "#fbbf24", boxShadow: "0 0 8px #fbbf24" }}
-            />
-            <span>You have unsaved changes{resetLabel ? ` in ${resetLabel}` : ""}.</span>
-          </>
-        ) : (
-          <>
-            <span
-              className="dashboard-save-dot"
-              style={{ background: "#34d399", boxShadow: "0 0 8px #34d399" }}
-            />
-            <span>All changes saved{resetLabel ? ` for ${resetLabel}` : ""}.</span>
-          </>
-        )}
+    <>
+      <div className="dash-savebar">
+        <div className="dash-savebar-left">
+          {status.state === "error" && !confirmOpen ? (
+            <>
+              {ExclamationIcon ? (
+                <ExclamationIcon
+                  style={{
+                    color: "var(--color-error)",
+                    fontSize: 16,
+                    flexShrink: 0,
+                  }}
+                />
+              ) : (
+                <span
+                  className="dashboard-save-dot"
+                  style={{ background: "var(--color-error)" }}
+                />
+              )}
+              <span style={{ color: "var(--color-error)" }}>
+                Save failed — try again.
+              </span>
+            </>
+          ) : status.state === "saving" ? (
+            <>
+              <span
+                className="dashboard-save-dot"
+                style={{
+                  background: "var(--color-primary)",
+                  boxShadow: "0 0 8px var(--color-primary)",
+                }}
+              />
+              <span>Saving {sectionLabel.toLowerCase()}…</span>
+            </>
+          ) : status.state === "saved" && !dirty ? (
+            <>
+              {CheckIcon ? (
+                <CheckIcon
+                  style={{ color: "#34d399", fontSize: 16, flexShrink: 0 }}
+                />
+              ) : (
+                <span
+                  className="dashboard-save-dot"
+                  style={{ background: "#34d399", boxShadow: "0 0 8px #34d399" }}
+                />
+              )}
+              <span>Saved{resetLabel ? ` ${resetLabel}` : ""}.</span>
+            </>
+          ) : dirty ? (
+            <>
+              <span
+                className="dashboard-save-dot"
+                style={{ background: "#fbbf24", boxShadow: "0 0 8px #fbbf24" }}
+              />
+              <span>
+                You have unsaved changes{resetLabel ? ` in ${resetLabel}` : ""}.
+              </span>
+            </>
+          ) : (
+            <>
+              <span
+                className="dashboard-save-dot"
+                style={{ background: "#34d399", boxShadow: "0 0 8px #34d399" }}
+              />
+              <span>
+                All changes saved{resetLabel ? ` for ${resetLabel}` : ""}.
+              </span>
+            </>
+          )}
+        </div>
+        <div className="dash-savebar-right">
+          <button
+            type="button"
+            className="dash-btn"
+            onClick={onReset}
+            disabled={status.state === "saving" || !dirty}
+          >
+            {ResetIcon ? <ResetIcon /> : null} Reset
+          </button>
+          <button
+            type="button"
+            className="dash-btn dash-btn--primary"
+            onClick={() => {
+              setConfirmError(null);
+              setConfirmOpen(true);
+            }}
+            disabled={status.state === "saving" || !dirty}
+          >
+            Save changes
+          </button>
+        </div>
       </div>
-      <div className="dash-savebar-right">
-        <button
-          type="button"
-          className="dash-btn"
-          onClick={onReset}
-          disabled={saving || !dirty}
-        >
-          {ResetIcon ? <ResetIcon /> : null} Reset
-        </button>
-        <button
-          type="button"
-          className="dash-btn dash-btn--primary"
-          onClick={() => save(slice)}
-          disabled={saving || !dirty}
-        >
-          {saving ? "Saving…" : "Save changes"}
-        </button>
-      </div>
-    </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={`Save ${sectionLabel.toLowerCase()}?`}
+        description={
+          <p>
+            These edits will overwrite the saved {sectionLabel.toLowerCase()}{" "}
+            JSON on disk. Other open tabs will pick up the new value the next
+            time they read it — this page updates in place with no reload.
+          </p>
+        }
+        confirmLabel="Save changes"
+        cancelLabel="Keep editing"
+        busy={status.state === "saving"}
+        busyLabel="Saving…"
+        error={confirmError}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />
+    </>
   );
 }

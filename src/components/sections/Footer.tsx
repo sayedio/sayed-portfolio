@@ -1,11 +1,10 @@
 "use client";
 
 import { useTheme } from "@/lib/ThemeContext";
-import { getFooter } from "@/lib/data";
+import type { FooterData } from "@/types";
 
-export default function Footer() {
+export default function Footer({ data }: { data: FooterData }) {
   const { theme } = useTheme();
-  const data = getFooter();
 
   const year = new Date().getFullYear();
   const copyright = data.copyrightTemplate.replace("{year}", String(year));

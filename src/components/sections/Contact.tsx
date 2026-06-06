@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { FiSend, FiGithub, FiLinkedin, FiTwitter, FiFacebook } from "react-icons/fi";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { getContact } from "@/lib/data";
-import type { SocialStyle } from "@/types";
+import type { ContactData, SocialStyle } from "@/types";
 import "./Contact.css";
 
 interface FormState {
@@ -29,8 +28,7 @@ const STYLE_CLASS: Record<SocialStyle, string> = {
   default: "",
 };
 
-export default function Contact() {
-  const data = getContact();
+export default function Contact({ data }: { data: ContactData }) {
   const [form, setForm] = useState<FormState>({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
 

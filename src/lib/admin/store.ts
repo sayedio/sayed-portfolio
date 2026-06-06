@@ -6,10 +6,22 @@ import path from "node:path";
 /**
  * Server-only JSON store backing the dashboard.
  *
- * Each domain is persisted as a single JSON file in `src/data/`. Reads use an
- * in-memory cache so navigation through the dashboard doesn't hit the disk on
- * every page. Writes invalidate the cache and stamp the file with a trailing
- * newline so subsequent git diffs stay clean.
+ * Each domain is persisted as a single JSON file in a sibling `data/`
+ * directory at the monorepo root (one level up from this Next.js app).
+ *
+ * Why outside the project root? Turbopack's file watcher is bounded by
+ * `turbopack.root` (auto-detected to the directory holding `package-lock.json`
+ * — i.e. the `client/` folder). The watcher has no opt-out for sub-paths in
+ * Next.js 16.2.7. If the JSON files lived under `client/`, every dashboard
+ * save would be detected as a project change → full recompile → every open
+ * tab reloads. Keeping the data outside the watched tree means saves are
+ * truly silent.
+ *
+ * Reads use an in-memory cache so navigation through the dashboard doesn't
+ * hit the disk on every page; the cache is keyed on file mtime so a fresh
+ * write from this process (or any other) is picked up on the next read.
+ * Writes stamp the file with a trailing newline so subsequent git diffs
+ * stay clean.
  *
  * NOTE: this is a best-effort persistence layer for the "no backend yet"
  * milestone. When the real backend lands, only the read/write functions in
@@ -17,7 +29,7 @@ import path from "node:path";
  * `saveXxx` server action will keep their signatures.
  */
 
-const DATA_DIR = path.join(process.cwd(), "src", "data");
+const DATA_DIR = path.join(process.cwd(), "..", "data");
 
 export type DomainKey =
   | "site"

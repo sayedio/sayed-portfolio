@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { DashboardSnapshot } from "@/lib/admin/types";
+import type { DashboardSnapshot, SaveResult } from "@/lib/admin/types";
 import {
   saveAbout,
   saveContact,
@@ -63,7 +63,9 @@ export type SaveStatus =
 interface EditorContextValue {
   snapshot: DashboardSnapshot;
   status: SaveStatus;
-  save: (slice: SaveableSlice) => Promise<boolean>;
+  /** Persist a slice. Resolves to the full SaveResult so callers can show
+   *  a specific error message inline (e.g. inside a confirm modal). */
+  save: (slice: SaveableSlice) => Promise<SaveResult>;
   /** Replaces the editor's baseline + draft with the saved slice. */
   acceptSave: (slice: SaveableSlice) => void;
 }
@@ -85,16 +87,16 @@ export function EditorProvider({
   }, []);
 
   const save = useCallback(
-    async (slice: SaveableSlice): Promise<boolean> => {
+    async (slice: SaveableSlice): Promise<SaveResult> => {
       setStatus({ state: "saving" });
       const result = await dispatchSave(slice);
       if (result.ok) {
         setStatus({ state: "saved", at: result.savedAt });
         acceptSave(slice);
-        return true;
+        return result;
       }
       setStatus({ state: "error", message: result.error });
-      return false;
+      return result;
     },
     [acceptSave],
   );

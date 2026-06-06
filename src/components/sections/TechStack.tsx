@@ -1,6 +1,7 @@
 "use client";
 
  
+
 // The icon registry in this file is a module-level Map. The looked-up
 // component reference is stable across renders, but the React 19
 // static-components rule cannot statically verify this and therefore flags
@@ -10,12 +11,10 @@
 import { useMemo } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { getIcon } from "@/lib/icon-registry";
-import { getTechStack } from "@/lib/data";
-import type { Technology } from "@/types";
+import type { TechStackData, Technology } from "@/types";
 import "./TechStack.css";
 
-export default function TechStack() {
-  const data = getTechStack();
+export default function TechStack({ data }: { data: TechStackData }) {
   const techMap = useMemo(() => {
     const map = new Map<string, Technology>();
     data.technologies.forEach((t) => map.set(t.id, t));

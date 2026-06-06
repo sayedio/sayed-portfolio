@@ -1,6 +1,7 @@
 "use client";
 
  
+
 // The icon registry in this file is a module-level Map. The looked-up
 // component reference is stable across renders, but the React 19
 // static-components rule cannot statically verify this and therefore flags
@@ -10,7 +11,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { getIcon } from "@/lib/icon-registry";
-import { getAbout } from "@/lib/data";
+import type { AboutData } from "@/types";
 
 /** A single day's contribution count (from GitHub, or random fallback). */
 interface ContributionDay {
@@ -86,8 +87,7 @@ function getMonthLabels(): { month: string; offset: number }[] {
   return labels;
 }
 
-export default function About() {
-  const data = getAbout();
+export default function About({ data }: { data: AboutData }) {
   const [contributionData, setContributionData] = useState<ContributionDay[]>([]);
   const [contributionsLoaded, setContributionsLoaded] = useState(false);
 

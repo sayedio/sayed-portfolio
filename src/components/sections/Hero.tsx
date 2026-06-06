@@ -1,6 +1,7 @@
 "use client";
 
  
+
 // The icon registry in this file is a module-level Map. The looked-up
 // component reference is stable across renders, but the React 19
 // static-components rule cannot statically verify this and therefore flags
@@ -10,13 +11,10 @@
 import { useMemo } from "react";
 import ParticleWave from "@/components/ParticleWave";
 import { getIcon } from "@/lib/icon-registry";
-import { getHero } from "@/lib/data";
-import type { HeroCTA } from "@/types";
+import type { HeroCTA, HeroData } from "@/types";
 import "./Hero.css";
 
-export default function Hero() {
-  const data = getHero();
-
+export default function Hero({ data }: { data: HeroData }) {
   return (
     <section
       className="sticky top-0 min-h-screen flex flex-col justify-center items-center px-4 sm:px-8 lg:px-24 overflow-hidden bg-[var(--color-surface)] z-0 w-full"

@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import { useTheme } from "@/lib/ThemeContext";
 import { BsSun, BsMoon } from "react-icons/bs";
 import { HiOutlineMenuAlt4, HiX } from "react-icons/hi";
-import { getHeader } from "@/lib/data";
-import type { NavItem } from "@/types";
+import type { HeaderData, NavItem } from "@/types";
 
-export default function Header() {
-  const data = getHeader();
+export default function Header({ data }: { data: HeaderData }) {
   const { theme, toggleTheme } = useTheme();
 
   const [scrolled, setScrolled] = useState(false);

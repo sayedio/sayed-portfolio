@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "@/lib/ThemeContext";
-import { getSite } from "@/lib/data";
 
 type AnimationPhase = "text" | "reveal" | "done";
 
@@ -11,10 +10,13 @@ const HIDE_AFTER_MS = 3500;
 const BLOCK_COUNT = 10;
 const LETTERS_PER_BLOCK = 1;
 
-export default function LoadingScreen() {
+interface LoadingScreenProps {
+  shortName: string;
+}
+
+export default function LoadingScreen({ shortName }: LoadingScreenProps) {
   const [animationPhase, setAnimationPhase] = useState<AnimationPhase>("text");
   const { theme } = useTheme();
-  const site = getSite();
 
   useEffect(() => {
     const revealTimer = window.setTimeout(
@@ -34,7 +36,7 @@ export default function LoadingScreen() {
   if (animationPhase === "done") return null;
 
   const blockColor = theme === "dark" ? "#00091f" : "#e0e0e0";
-  const letters = site.shortName.split("");
+  const letters = shortName.split("");
 
   return (
     <div

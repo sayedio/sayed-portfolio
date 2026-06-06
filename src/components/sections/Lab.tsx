@@ -2,11 +2,9 @@
 
 import { useMemo } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { getLab } from "@/lib/data";
-import type { BlogPost } from "@/types";
+import type { BlogPost, LabData } from "@/types";
 
-export default function Lab() {
-  const data = getLab();
+export default function Lab({ data }: { data: LabData }) {
   const sortedPosts = useMemo(
     () => [...data.posts].sort((a, b) => a.order - b.order),
     [data.posts],

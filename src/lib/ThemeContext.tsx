@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { getSite } from "@/lib/data";
 
 export type Theme = "dark" | "light";
 
@@ -23,18 +22,16 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 interface ThemeProviderProps {
   children: ReactNode;
-  defaultTheme?: Theme;
+  defaultTheme: Theme;
+  storageKey: string;
 }
 
 export function ThemeProvider({
   children,
   defaultTheme,
+  storageKey,
 }: ThemeProviderProps) {
-  const site = getSite();
-  const fallback: Theme = defaultTheme ?? site.theme.default;
-  const storageKey = site.theme.storageKey;
-
-  const [theme, setThemeState] = useState<Theme>(fallback);
+  const [theme, setThemeState] = useState<Theme>(defaultTheme);
   const [mounted, setMounted] = useState(false);
 
   // Hydrate from localStorage on mount.
@@ -42,7 +39,7 @@ export function ThemeProvider({
     try {
       const stored = window.localStorage.getItem(storageKey) as Theme | null;
       const initial: Theme =
-        stored === "dark" || stored === "light" ? stored : fallback;
+        stored === "dark" || stored === "light" ? stored : defaultTheme;
       // Reading from localStorage and syncing to React state on mount is the
       // documented pattern for hydration; the cascading-render warning does
       // not apply here.
@@ -51,10 +48,10 @@ export function ThemeProvider({
       document.documentElement.classList.remove("dark", "light");
       document.documentElement.classList.add(initial);
     } catch {
-      // localStorage may be unavailable (private mode, etc.) — keep fallback.
+      // localStorage may be unavailable (private mode, etc.) — keep defaultTheme.
     }
     setMounted(true);
-  }, [fallback, storageKey]);
+  }, [defaultTheme, storageKey]);
 
   const applyTheme = useCallback(
     (next: Theme) => {
