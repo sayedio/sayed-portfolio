@@ -1,0 +1,310 @@
+/* Contact section — form card, right info cards, social links, status dot. */
+
+/* --- Form card --- */
+.form-card {
+  position: relative;
+  background: #13171e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 28px;
+  height: 340px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.4s ease;
+}
+.light .form-card {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: #13171e;
+}
+.form-card:hover {
+  border-color: rgba(189, 157, 255, 0.22);
+}
+
+/* --- Labels --- */
+.form-label {
+  font-family: var(--font-space-grotesk);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.form-label-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-on-surface-variant);
+  opacity: 0.5;
+}
+
+/* --- Field wrapper (gradient border on focus) --- */
+.form-field {
+  position: relative;
+  border-radius: 8px;
+  padding: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.light .form-field {
+  background: rgba(15, 23, 42, 0.12);
+}
+.form-field:focus-within {
+  background: rgba(255, 255, 255, 0.14);
+}
+.light .form-field:focus-within {
+  background: rgba(15, 23, 42, 0.18);
+}
+
+/* --- Inputs --- */
+.form-input,
+.form-textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.35);
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-inter);
+  font-size: 14px;
+  outline: none;
+  line-height: 1.5;
+}
+.light .form-input,
+.light .form-textarea {
+  background: rgba(255, 255, 255, 0.5);
+}
+.form-textarea {
+  resize: none;
+  line-height: 1.6;
+}
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.28);
+}
+.light .form-input::placeholder,
+.light .form-textarea::placeholder {
+  color: rgba(15, 23, 42, 0.35);
+}
+
+/* --- Footer separator --- */
+.form-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.light .form-footer {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.form-counter {
+  font-family: var(--font-space-grotesk);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+  opacity: 0.7;
+}
+
+/* --- Send button --- */
+.form-submit {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-secondary) 100%
+  );
+  color: #0a0e16;
+  font-family: var(--font-space-grotesk);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 10px 22px;
+  border-radius: 8px;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+.light .form-submit {
+  color: #ffffff;
+}
+.form-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px -10px rgba(189, 157, 255, 0.55);
+}
+.form-submit:active {
+  transform: translateY(0);
+}
+.form-submit-icon {
+  transition: transform 0.3s ease;
+}
+.form-submit:hover .form-submit-icon {
+  transform: translate(2px, -2px);
+}
+
+/* --- Right info cards --- */
+.contact-info-card {
+  position: relative;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  justify-content: center;
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+.light .contact-info-card {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: rgba(15, 23, 42, 0.02);
+}
+.contact-info-card:hover {
+  border-color: rgba(189, 157, 255, 0.25);
+  background: rgba(255, 255, 255, 0.035);
+}
+.light .contact-info-card:hover {
+  background: rgba(15, 23, 42, 0.035);
+}
+
+.contact-info-label {
+  font-family: var(--font-space-grotesk);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+.contact-info-value {
+  font-family: var(--font-space-grotesk);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-on-surface);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.contact-info-sub {
+  font-family: var(--font-inter);
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+}
+
+.contact-socials {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contact-social-link {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--color-on-surface-variant);
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+.light .contact-social-link {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+.contact-social-link:hover {
+  transform: scale(1.08) rotate(-4deg);
+}
+.contact-social-link--github:hover {
+  background: #e6e6e6;
+  color: #181717;
+  border-color: #e6e6e6;
+}
+.contact-social-link--linkedin:hover {
+  background: #0a66c2;
+  color: #ffffff;
+  border-color: #0a66c2;
+}
+.contact-social-link--twitter:hover {
+  background: #1da1f2;
+  color: #ffffff;
+  border-color: #1da1f2;
+}
+.contact-social-link--facebook:hover {
+  background: #1877f2;
+  color: #ffffff;
+  border-color: #1877f2;
+}
+.contact-info-number {
+  position: absolute;
+  bottom: 4px;
+  right: 14px;
+  font-family: var(--font-space-grotesk);
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--color-on-surface);
+  opacity: 0.05;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* --- Status dot with radar --- */
+.contact-status-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  flex-shrink: 0;
+}
+.contact-status-dot::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid #34d399;
+  opacity: 0.6;
+  animation: contactRadar 2.4s ease-out infinite;
+}
+@keyframes contactRadar {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-status-dot::before,
+  .form-submit:hover .form-submit-icon {
+    animation: none;
+    transform: none;
+  }
+  .form-submit:hover,
+  .form-card:hover {
+    transform: none;
+  }
+}

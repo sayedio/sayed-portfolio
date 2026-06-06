@@ -1,0 +1,82 @@
+"use server";
+
+import type {
+  AboutData,
+  ContactData,
+  FooterData,
+  HeaderData,
+  HeroData,
+  JourneyData,
+  LabData,
+  SideNavData,
+  SiteData,
+  SocialLink,
+  TechStackData,
+  WorkData,
+} from "@/types";
+import { recordActivity } from "@/lib/admin/activity";
+import type { DomainKey } from "@/lib/admin/store";
+import { writeDomain } from "@/lib/admin/store";
+import type { SaveResult } from "@/lib/admin/types";
+
+async function persistAndRecord(
+  domain: DomainKey,
+  displayName: string,
+  data: unknown,
+): Promise<SaveResult> {
+  try {
+    const mtime = await writeDomain(domain, data);
+    const savedAt = Date.now();
+    recordActivity({
+      kind: "save",
+      domain,
+      message: `Saved ${displayName}`,
+    });
+    return { ok: true, message: "Saved", savedAt, mtime };
+  } catch (err) {
+    const error = err instanceof Error ? err.message : "Unknown error";
+    recordActivity({
+      kind: "save",
+      domain,
+      message: `Failed to save ${displayName}: ${error}`,
+    });
+    return { ok: false, error };
+  }
+}
+
+export async function saveSite(data: SiteData): Promise<SaveResult> {
+  return persistAndRecord("site", "Site settings", data);
+}
+export async function saveSocials(items: SocialLink[]): Promise<SaveResult> {
+  return persistAndRecord("social", "Social links", { items });
+}
+export async function saveHeader(data: HeaderData): Promise<SaveResult> {
+  return persistAndRecord("header", "Header", data);
+}
+export async function saveHero(data: HeroData): Promise<SaveResult> {
+  return persistAndRecord("hero", "Hero", data);
+}
+export async function saveSideNav(data: SideNavData): Promise<SaveResult> {
+  return persistAndRecord("side-nav", "Side nav", data);
+}
+export async function saveJourney(data: JourneyData): Promise<SaveResult> {
+  return persistAndRecord("journey", "Journey", data);
+}
+export async function saveWork(data: WorkData): Promise<SaveResult> {
+  return persistAndRecord("projects", "Projects", data);
+}
+export async function saveAbout(data: AboutData): Promise<SaveResult> {
+  return persistAndRecord("about", "About", data);
+}
+export async function saveTechStack(data: TechStackData): Promise<SaveResult> {
+  return persistAndRecord("tech-stack", "Tech stack", data);
+}
+export async function saveLab(data: LabData): Promise<SaveResult> {
+  return persistAndRecord("blog", "Blog / Lab", data);
+}
+export async function saveContact(data: ContactData): Promise<SaveResult> {
+  return persistAndRecord("contact", "Contact", data);
+}
+export async function saveFooter(data: FooterData): Promise<SaveResult> {
+  return persistAndRecord("footer", "Footer", data);
+}

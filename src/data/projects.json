@@ -1,0 +1,102 @@
+{
+  "pill": "Work",
+  "heading": "Things I've built",
+  "headingAccent": "with intent.",
+  "projects": [
+    {
+      "id": "neuralchat",
+      "number": "01",
+      "title": "NeuralChat",
+      "tagline": "Edge-native LLM interface",
+      "description": "A decentralized LLM interface optimized for edge computing. Sparse attention mechanisms deliver lightning-fast responses without heavy server dependency, with quantization and on-device caching baked in.",
+      "image": "https://picsum.photos/seed/neuralchat-hero/1400/1000",
+      "status": "live",
+      "year": "2025",
+      "category": "AI · NLP",
+      "size": "featured",
+      "techStack": [
+        { "icon": "SiPytorch", "name": "PyTorch" },
+        { "icon": "SiPython", "name": "Python" },
+        { "icon": "SiFastapi", "name": "FastAPI" }
+      ],
+      "links": [
+        { "type": "live", "url": "#" },
+        { "type": "code", "url": "#" }
+      ],
+      "featured": true,
+      "order": 1
+    },
+    {
+      "id": "pixelmind",
+      "number": "02",
+      "title": "PixelMind",
+      "tagline": "Architectural visualization",
+      "description": "Generative image synthesis platform for architects. Custom LoRA models turn structural sketches into photorealistic renders in under 8 seconds.",
+      "image": "https://picsum.photos/seed/pixelmind-stack/900/1100",
+      "status": "live",
+      "year": "2024",
+      "category": "AI · Vision",
+      "size": "medium",
+      "techStack": [
+        { "icon": "SiPython", "name": "Python" },
+        { "icon": "SiDocker", "name": "Docker" },
+        { "icon": "SiPostgresql", "name": "PostgreSQL" }
+      ],
+      "links": [
+        { "type": "live", "url": "#" }
+      ],
+      "featured": false,
+      "order": 2
+    },
+    {
+      "id": "percify",
+      "number": "03",
+      "title": "Percify.io",
+      "tagline": "AI-native product analytics",
+      "description": "Self-serve analytics that turns product data into actionable insights via natural-language queries.",
+      "image": "https://picsum.photos/seed/percify/1100/700",
+      "status": "beta",
+      "year": "2025",
+      "category": "SaaS",
+      "size": "small",
+      "techStack": [
+        { "icon": "SiNextdotjs", "name": "Next.js" },
+        { "icon": "SiPostgresql", "name": "PostgreSQL" },
+        { "icon": "SiTypescript", "name": "TypeScript" }
+      ],
+      "links": [
+        { "type": "live", "url": "#" }
+      ],
+      "featured": false,
+      "order": 3
+    },
+    {
+      "id": "neuroflow",
+      "number": "04",
+      "title": "Neuroflow",
+      "tagline": "Streaming ML feature engine",
+      "description": "Realtime pipeline runner for ML feature engineering. Rust core, Python SDK, sub-millisecond p99.",
+      "image": "https://picsum.photos/seed/neuroflow/1100/700",
+      "status": "beta",
+      "year": "2024",
+      "category": "DevTools",
+      "size": "small",
+      "techStack": [
+        { "icon": "SiPython", "name": "Python" },
+        { "icon": "SiDocker", "name": "Docker" }
+      ],
+      "links": [
+        { "type": "code", "url": "#" }
+      ],
+      "featured": false,
+      "order": 4
+    }
+  ],
+  "archive": {
+    "counter": "100+",
+    "title": "The Archive",
+    "description": "Side projects, prototypes, and weekend builds since 2020.",
+    "cta": "Browse the full archive",
+    "href": "/archive"
+  }
+}

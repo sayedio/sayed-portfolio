@@ -1,0 +1,35 @@
+{
+  "pill": "Tech Stack",
+  "heading": "Technologies I use.",
+  "technologies": [
+    { "id": "tech-react",      "icon": "SiReact",       "name": "React",       "color": "#61DAFB", "order": 1 },
+    { "id": "tech-next",       "icon": "SiNextdotjs",   "name": "Next.js",     "color": "#FFFFFF", "order": 2 },
+    { "id": "tech-tailwind",   "icon": "SiTailwindcss", "name": "TailwindCSS", "color": "#06B6D4", "order": 3 },
+    { "id": "tech-js",         "icon": "SiJavascript",  "name": "Javascript",  "color": "#F7DF1E", "bg": "#F7DF1E", "order": 4 },
+    { "id": "tech-ts",         "icon": "SiTypescript",  "name": "Typescript",  "color": "#3178C6", "bg": "#3178C6", "order": 5 },
+    { "id": "tech-node",       "icon": "SiNodedotjs",   "name": "Node.js",     "color": "#339933", "order": 6 },
+    { "id": "tech-express",    "icon": "SiExpress",     "name": "Express.js",  "color": "#FFFFFF", "order": 7 },
+    { "id": "tech-npm",        "icon": "SiNpm",         "name": "NPM",         "color": "#CB3837", "bg": "#CB3837", "order": 8 },
+    { "id": "tech-pnpm",       "icon": "SiPnpm",        "name": "PNPM",        "color": "#F69220", "order": 9 },
+    { "id": "tech-git",        "icon": "SiGit",         "name": "Git",         "color": "#F05032", "order": 10 },
+    { "id": "tech-github",     "icon": "SiGithub",      "name": "Github",      "color": "#FFFFFF", "order": 11 },
+    { "id": "tech-figma",      "icon": "SiFigma",       "name": "Figma",       "color": "#F24E1E", "order": 12 },
+    { "id": "tech-turborepo",  "icon": "SiTurborepo",   "name": "Turborepo",   "color": "#EF4444", "order": 13 },
+    { "id": "tech-deno",       "icon": "SiDeno",        "name": "Deno",        "color": "#FFFFFF", "order": 14 },
+    { "id": "tech-postgres",   "icon": "SiPostgresql",  "name": "PostgreSQL",  "color": "#4169E1", "order": 15 },
+    { "id": "tech-mysql",      "icon": "SiMysql",       "name": "MySQL",       "color": "#4479A1", "order": 16 },
+    { "id": "tech-mongo",      "icon": "SiMongodb",     "name": "MongoDB",     "color": "#47A248", "order": 17 },
+    { "id": "tech-discord",    "icon": "SiDiscord",     "name": "Discord.js",  "color": "#5865F2", "order": 18 },
+    { "id": "tech-rollup",     "icon": null,            "name": "Rollup",      "color": "#EC4A3F", "order": 19 },
+    { "id": "tech-docker",     "icon": "SiDocker",      "name": "Docker",      "color": "#2496ED", "order": 20 },
+    { "id": "tech-vercel",     "icon": "SiVercel",      "name": "Vercel",      "color": "#FFFFFF", "order": 21 },
+    { "id": "tech-astro",      "icon": "SiAstro",       "name": "Astro",       "color": "#FF5D01", "order": 22 },
+    { "id": "tech-eslint",     "icon": "SiEslint",      "name": "ESlint",      "color": "#4B32C3", "order": 23 }
+  ],
+  "rows": [
+    { "id": "row-1", "order": 1, "technologyIds": ["tech-react", "tech-next", "tech-tailwind", "tech-js", "tech-ts", "tech-node"] },
+    { "id": "row-2", "order": 2, "technologyIds": ["tech-express", "tech-npm", "tech-pnpm", "tech-git", "tech-github"] },
+    { "id": "row-3", "order": 3, "technologyIds": ["tech-figma", "tech-turborepo", "tech-deno", "tech-postgres", "tech-mysql", "tech-mongo"] },
+    { "id": "row-4", "order": 4, "technologyIds": ["tech-discord", "tech-rollup", "tech-docker", "tech-vercel", "tech-eslint"] }
+  ]
+}

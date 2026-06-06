@@ -1,65 +1,72 @@
-import Image from "next/image";
+import SideNav from "@/components/sections/SideNav";
+import Header from "@/components/sections/Header";
+import Hero from "@/components/sections/Hero";
+import Journey from "@/components/sections/Journey";
+import Work from "@/components/sections/Work";
+import TechStack from "@/components/sections/TechStack";
+import Lab from "@/components/sections/Lab";
+import Contact from "@/components/sections/Contact";
+import Footer from "@/components/sections/Footer";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <SideNav />
+      <Header />
+      <main>
+        <div className="max-w-[2000px] mx-auto sticky top-0">
+          <Hero />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <div className="journey-lab-frame relative bg-[#030712]">
+          <div
+            className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 pointer-events-none z-10"
+            style={{ width: "min(100%, 1024px)" }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            <div
+              className="absolute left-0 top-0 bottom-0 w-px"
+              style={{ background: "#1A1E28" }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div
+              className="absolute left-px top-0 bottom-0 w-[38px]"
+              style={{
+                backgroundImage:
+                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M-1 -1L17 17' stroke='%231A1E28' stroke-width='1' shape-rendering='crispEdges' fill='none'/%3E%3C/svg%3E\")",
+                backgroundSize: "16px 16px",
+                backgroundRepeat: "repeat",
+              }}
+            />
+            <div
+              className="absolute left-[39px] top-0 bottom-0 w-px"
+              style={{ background: "#1A1E28" }}
+            />
+
+            <div
+              className="absolute right-[39px] top-0 bottom-0 w-px"
+              style={{ background: "#1A1E28" }}
+            />
+            <div
+              className="absolute right-px top-0 bottom-0 w-[38px]"
+              style={{
+                backgroundImage:
+                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M17 -1L-1 17' stroke='%231A1E28' stroke-width='1' shape-rendering='crispEdges' fill='none'/%3E%3C/svg%3E\")",
+                backgroundSize: "16px 16px",
+                backgroundRepeat: "repeat",
+              }}
+            />
+            <div
+              className="absolute right-0 top-0 bottom-0 w-px"
+              style={{ background: "#1A1E28" }}
+            />
+          </div>
+          <Journey />
+          <Work />
+          <TechStack />
+          <Lab />
+          <Contact />
         </div>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

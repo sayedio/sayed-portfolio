@@ -1,0 +1,28 @@
+{
+  "brand": "SAYED",
+  "links": [
+    {
+      "id": "link-privacy",
+      "label": "Privacy",
+      "href": "/privacy"
+    },
+    {
+      "id": "link-source",
+      "label": "Source Code",
+      "href": "https://github.com/SayedSheikh/portfolio",
+      "external": true
+    },
+    {
+      "id": "link-credits",
+      "label": "Credits",
+      "href": "/credits"
+    },
+    {
+      "id": "link-d5514f74",
+      "label": "New link",
+      "href": "/testing",
+      "external": true
+    }
+  ],
+  "copyrightTemplate": "© {year} Sayed. Crafted with passion."
+}
