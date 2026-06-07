@@ -5,10 +5,10 @@
 .hero-gradient-text {
   background: linear-gradient(
     118deg,
-    #7dd3fc 0%,
-    #38bdf8 38%,
-    #22d3ee 70%,
-    #67e8f9 100%
+    var(--color-primary) 0%,
+    color-mix(in srgb, var(--color-primary) 55%, var(--color-secondary)) 38%,
+    var(--color-secondary) 70%,
+    color-mix(in srgb, var(--color-secondary) 55%, var(--color-primary)) 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -40,14 +40,25 @@
 }
 
 .btn-gh {
-  background: var(--btn-gh-bg, rgba(241, 245, 249, 0.95));
-  color: var(--btn-gh-color, #0a0f1e);
+  background: var(
+    --btn-gh-bg,
+    color-mix(in srgb, var(--color-surface-container) 80%, transparent)
+  );
+  color: var(--btn-gh-color, var(--color-on-surface));
+  border-color: var(
+    --btn-gh-border,
+    color-mix(in srgb, var(--color-outline-variant) 60%, transparent)
+  );
   font-weight: 500;
 }
 .btn-gh:hover {
-  background: var(--btn-gh-hover-bg, #ffffff);
+  background: var(
+    --btn-gh-hover-bg,
+    color-mix(in srgb, var(--color-surface-container) 100%, transparent)
+  );
   transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(125, 211, 252, 0.12);
+  box-shadow: 0 8px 28px
+    color-mix(in srgb, var(--color-primary) 24%, transparent);
 }
 .btn-gh svg {
   font-size: 17px;
@@ -55,32 +66,26 @@
 
 .btn-li {
   background: var(--btn-li-bg, transparent);
-  color: var(--btn-li-color, rgba(186, 230, 253, 0.8));
-  border: 2px solid var(--btn-li-border, rgba(125, 212, 252, 0.337));
+  color: var(--btn-li-color, var(--color-on-surface-variant));
+  border: 2px solid var(
+    --btn-li-border,
+    color-mix(in srgb, var(--color-outline-variant) 60%, transparent)
+  );
   font-weight: 400;
 }
 .btn-li:hover {
-  border-color: var(--btn-li-hover-border, rgba(125, 212, 252, 0.795));
-  color: var(--btn-li-hover-color, #e0f2fe);
-  background: var(--btn-li-hover-bg, rgba(125, 211, 252, 0.06));
+  border-color: var(
+    --btn-li-hover-border,
+    color-mix(in srgb, var(--color-primary) 50%, transparent)
+  );
+  color: var(--btn-li-hover-color, var(--color-on-surface));
+  background: var(
+    --btn-li-hover-bg,
+    color-mix(in srgb, var(--color-primary) 8%, transparent)
+  );
   transform: translateY(-2px);
 }
 .btn-li svg {
   font-size: 17px;
   color: #0a66c2;
-}
-
-/* Light mode overrides */
-.light .btn-gh {
-  --btn-gh-bg: rgba(15, 23, 42, 0.95);
-  --btn-gh-color: #f1f5f9;
-  --btn-gh-hover-bg: rgba(15, 23, 42, 1);
-}
-.light .btn-li {
-  --btn-li-bg: transparent;
-  --btn-li-color: rgba(15, 23, 42, 0.8);
-  --btn-li-border: rgba(15, 23, 42, 0.2);
-  --btn-li-hover-border: rgba(15, 23, 42, 0.4);
-  --btn-li-hover-color: rgba(15, 23, 42, 0.96);
-  --btn-li-hover-bg: rgba(15, 23, 42, 0.06);
 }

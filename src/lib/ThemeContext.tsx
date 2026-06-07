@@ -10,85 +10,115 @@ import {
   type ReactNode,
 } from "react";
 
-export type Theme = "dark" | "light";
+export const THEME_IDS = [
+  "nebula",
+  "obsidian",
+  "forest",
+  "sunset",
+  "midnight",
+  "aurora",
+  "carbon",
+  "onyx",
+  "light",
+  "dark",
+  "cupcake",
+  "bumblebee",
+  "emerald",
+  "corporate",
+  "synthwave",
+  "retro",
+  "cyberpunk",
+  "valentine",
+  "halloween",
+  "garden",
+  "aqua",
+  "lofi",
+  "pastel",
+  "fantasy",
+  "wireframe",
+  "black",
+  "luxury",
+  "dracula",
+  "cmyk",
+  "autumn",
+  "business",
+  "acid",
+  "lemonade",
+  "night",
+  "coffee",
+  "winter",
+  "dim",
+  "nord",
+] as const;
+
+export type ThemeId = (typeof THEME_IDS)[number];
+
+export function isThemeId(value: string): value is ThemeId {
+  return (THEME_IDS as readonly string[]).includes(value);
+}
 
 interface ThemeContextValue {
-  theme: Theme;
-  toggleTheme: () => void;
-  setTheme: (next: Theme) => void;
+  theme: ThemeId;
+  setTheme: (next: ThemeId) => void;
+  available: readonly ThemeId[];
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 interface ThemeProviderProps {
   children: ReactNode;
-  defaultTheme: Theme;
-  storageKey: string;
+  /**
+   * The active theme as loaded from the data file (`site.json` →
+   * `theme.active`). This is the single source of truth; the value is
+   * mirrored to `<html class="theme-{id}">` so the page renders in the
+   * right colors from the very first paint.
+   */
+  defaultTheme: string;
 }
 
-export function ThemeProvider({
-  children,
-  defaultTheme,
-  storageKey,
-}: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>(defaultTheme);
+function normalizeTheme(value: string, fallback: ThemeId): ThemeId {
+  return isThemeId(value) ? value : fallback;
+}
 
-  // Hydrate from localStorage *before* paint. useLayoutEffect runs
-  // synchronously after the DOM is updated but before the browser
-  // commits the next frame, so the <html> class is in the right state
-  // when the user first sees the page — no flash of wrong theme, and
-  // the entire child tree is rendered on the first paint (no `return
-  // null` blocker that used to delay every page by a full frame).
+export function ThemeProvider({ children, defaultTheme }: ThemeProviderProps) {
+  const initial: ThemeId = normalizeTheme(defaultTheme, "nebula");
+  const [theme, setThemeState] = useState<ThemeId>(initial);
+
+  // Sync the theme class to <html> every time `theme` changes. We do this
+  // in a layout effect so the class is on the element before the next
+  // paint, avoiding a flash of the wrong colors. We also run it once on
+  // mount in case the class was missing entirely (e.g. during hydration).
   useLayoutEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(storageKey) as Theme | null;
-      const initial: Theme =
-        stored === "dark" || stored === "light" ? stored : defaultTheme;
-      if (initial !== theme) {
-        setThemeState(initial);
-      }
-      const root = document.documentElement;
-      root.classList.remove("dark", "light");
-      root.classList.add(initial);
-    } catch {
-      // localStorage may be unavailable (private mode, etc.) — keep defaultTheme.
-    }
-    // We intentionally only run this on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultTheme, storageKey]);
+    applyThemeClass(theme);
+  }, [theme]);
 
-  const applyTheme = useCallback(
-    (next: Theme) => {
-      setThemeState(next);
-      try {
-        window.localStorage.setItem(storageKey, next);
-      } catch {
-        /* ignore */
-      }
-      const root = document.documentElement;
-      root.classList.remove("dark", "light");
-      root.classList.add(next);
-    },
-    [storageKey],
-  );
-
-  const setTheme = useCallback(
-    (next: Theme) => applyTheme(next),
-    [applyTheme],
-  );
-
-  const toggleTheme = useCallback(() => {
-    applyTheme(theme === "dark" ? "light" : "dark");
-  }, [applyTheme, theme]);
+  const setTheme = useCallback((next: ThemeId) => {
+    setThemeState(next);
+    applyThemeClass(next);
+  }, []);
 
   const value = useMemo<ThemeContextValue>(
-    () => ({ theme, toggleTheme, setTheme }),
-    [theme, toggleTheme, setTheme],
+    () => ({ theme, setTheme, available: THEME_IDS }),
+    [theme, setTheme],
   );
 
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
+}
+
+/**
+ * Apply the theme class to <html>. Nebula is the default and is
+ * represented by an empty class (the :root values in globals.css
+ * are the Nebula tokens). Any other theme is a `.theme-{id}` class.
+ */
+function applyThemeClass(theme: ThemeId): void {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  for (const id of THEME_IDS) {
+    if (id !== "nebula") root.classList.remove(`theme-${id}`);
+  }
+  if (theme !== "nebula") root.classList.add(`theme-${theme}`);
 }
 
 export function useTheme(): ThemeContextValue {

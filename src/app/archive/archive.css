@@ -22,6 +22,27 @@
   padding: 88px 28px 96px;
 }
 
+@media (min-width: 640px) {
+  .archive-shell,
+  .project-shell {
+    padding: 88px 32px 96px;
+  }
+}
+
+@media (min-width: 768px) {
+  .archive-shell,
+  .project-shell {
+    padding: 88px 40px 96px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .archive-shell,
+  .project-shell {
+    padding: 88px 48px 96px;
+  }
+}
+
 /* ---- Back link ---- */
 
 .archive-back,
@@ -53,33 +74,36 @@
   transform: translateX(-2px);
 }
 
-/* ============================================================
-   /archive — index hero
-   ============================================================ */
+/* ---- Hero (index) ---- */
 
 .archive-hero {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 40px;
-  padding-bottom: 36px;
-  border-bottom: 1px solid var(--color-outline-variant);
+  margin-bottom: 36px;
 }
+
 .archive-eyebrow {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
-  padding: 6px 14px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 18%,
+    transparent
+  );
   color: var(--color-primary);
-  font-family: var(--font-label);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-label);
+  margin-bottom: 18px;
+  align-self: flex-start;
 }
+
+/* ---- Title + lede (rendered inside the hero block) ---- */
+
 .archive-title {
   font-family: var(--font-headline);
   font-size: clamp(2.4rem, 5vw, 3.6rem);
@@ -94,7 +118,7 @@
   font-size: 1.05rem;
   line-height: 1.55;
   color: var(--color-on-surface-variant);
-  margin: 0;
+  margin: 8px 0 0 0;
   max-width: 62ch;
 }
 
@@ -392,11 +416,11 @@
 
 .project-list-card {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 20px;
-  padding: 16px;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 14px;
+  padding: 8px;
   border: 1px solid var(--color-outline-variant);
-  border-radius: 12px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--color-surface-container) 30%, transparent);
   text-decoration: none;
   color: inherit;
@@ -422,7 +446,7 @@
 
 .project-list-card-cover {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   border-radius: 8px;
   border: 1px solid var(--color-outline-variant);
   background: var(--color-surface-container-lowest);

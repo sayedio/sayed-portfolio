@@ -1,0 +1,732 @@
+/* ============================================================
+   32 Theme Packages (daisyUI-inspired)
+   ============================================================
+   Each theme is a complete design-system override — primary,
+   secondary, surfaces, borders, and frame colors all switch
+   together. The active theme is selected by adding
+   `.theme-{id}` to <html>.
+
+   The default theme (Nebula) is defined in :root in
+   globals.css, so removing the class falls back to it.
+
+   Token set per theme (kept minimal — the rest of the M3
+   surface stack falls back to nebula values unless overridden):
+   - --color-primary              main accent
+   - --color-secondary            second accent
+   - --color-tertiary             third accent / highlights
+   - --color-background           page background
+   - --color-surface              raised surface
+   - --color-surface-container    card / panel fill
+   - --color-on-surface           text on background / surface
+   - --color-on-surface-variant   muted text
+   - --color-outline-variant      subtle borders / dividers
+   - --color-on-primary           text on primary
+   - --color-error                error / destructive
+   - --frame-bg, --frame-line, --lab-grid-line, --contact-bg
+   ============================================================ */
+
+/* ----- 1. Nebula — project default (also in :root) ----- */
+/* Defined in globals.css as the :root fallback. */
+
+/* ----- 2. Obsidian — Vercel/Linear black + blue ----- */
+.theme-obsidian {
+  --color-primary: #0070f3;
+  --color-secondary: #00d4ff;
+  --color-tertiary: #50e3c2;
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-surface-container: #111111;
+  --color-on-surface: #ededed;
+  --color-on-surface-variant: #888888;
+  --color-outline-variant: #2a2a2a;
+  --color-on-primary: #ffffff;
+  --color-error: #ff4444;
+  --frame-bg: #000000;
+  --frame-line: #1a1a1a;
+  --lab-grid-line: #222222;
+  --contact-bg: #000000;
+}
+
+/* ----- 3. Forest — GitHub dark green/violet ----- */
+.theme-forest {
+  --color-primary: #3fb950;
+  --color-secondary: #d2a8ff;
+  --color-tertiary: #79c0ff;
+  --color-background: #0d1117;
+  --color-surface: #0d1117;
+  --color-surface-container: #12161e;
+  --color-on-surface: #e6edf3;
+  --color-on-surface-variant: #7d8590;
+  --color-outline-variant: #30363d;
+  --color-on-primary: #000000;
+  --color-error: #f85149;
+  --frame-bg: #010409;
+  --frame-line: #161b22;
+  --lab-grid-line: #21262d;
+  --contact-bg: #010409;
+}
+
+/* ----- 4. Sunset — Warm orange/pink (Dopamine Retro-Futurism) ----- */
+.theme-sunset {
+  --color-primary: #f97316;
+  --color-secondary: #ec4899;
+  --color-tertiary: #fbbf24;
+  --color-background: #0f0a1f;
+  --color-surface: #0f0a1f;
+  --color-surface-container: #251b2f;
+  --color-on-surface: #f5e6f0;
+  --color-on-surface-variant: #c4a8b8;
+  --color-outline-variant: #4a3550;
+  --color-on-primary: #1a0a00;
+  --color-error: #ef4444;
+  --frame-bg: #0a0613;
+  --frame-line: #2a1f3a;
+  --lab-grid-line: #3d2e4a;
+  --contact-bg: #0a0613;
+}
+
+/* ----- 5. Midnight — Terminal green/cyan ----- */
+.theme-midnight {
+  --color-primary: #00ff9c;
+  --color-secondary: #00d4ff;
+  --color-tertiary: #ff79c6;
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-surface-container: #0f1a14;
+  --color-on-surface: #c8e6c9;
+  --color-on-surface-variant: #6b8e70;
+  --color-outline-variant: #1a2e24;
+  --color-on-primary: #000000;
+  --color-error: #ff5555;
+  --frame-bg: #000000;
+  --frame-line: #0f1a14;
+  --lab-grid-line: #1a2e24;
+  --contact-bg: #000000;
+}
+
+/* ----- 6. Aurora — Nord-inspired frost cyan / aurora purple ----- */
+.theme-aurora {
+  --color-primary: #88c0d0;
+  --color-secondary: #b48ead;
+  --color-tertiary: #a3be8c;
+  --color-background: #2e3440;
+  --color-surface: #2e3440;
+  --color-surface-container: #2e3440;
+  --color-on-surface: #eceff4;
+  --color-on-surface-variant: #9aa0ac;
+  --color-outline-variant: #3b4252;
+  --color-on-primary: #001f29;
+  --color-error: #bf616a;
+  --frame-bg: #1a1f28;
+  --frame-line: #383f4c;
+  --lab-grid-line: #424a58;
+  --contact-bg: #1a1f28;
+}
+
+/* ----- 7. Carbon — Dracula-inspired purple/cyan ----- */
+.theme-carbon {
+  --color-primary: #bd93f9;
+  --color-secondary: #8be9fd;
+  --color-tertiary: #50fa7b;
+  --color-background: #282a36;
+  --color-surface: #282a36;
+  --color-surface-container: #282a36;
+  --color-on-surface: #f8f8f2;
+  --color-on-surface-variant: #9d9fb0;
+  --color-outline-variant: #44475a;
+  --color-on-primary: #1f0a4a;
+  --color-error: #ff5555;
+  --frame-bg: #1a1c24;
+  --frame-line: #343746;
+  --lab-grid-line: #44475a;
+  --contact-bg: #1a1c24;
+}
+
+/* ----- 8. Onyx — Pure monochrome grayscale ----- */
+.theme-onyx {
+  --color-primary: #ffffff;
+  --color-secondary: #aaaaaa;
+  --color-tertiary: #cccccc;
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-surface-container: #141414;
+  --color-on-surface: #f5f5f5;
+  --color-on-surface-variant: #888888;
+  --color-outline-variant: #2a2a2a;
+  --color-on-primary: #000000;
+  --color-error: #ff4444;
+  --frame-bg: #000000;
+  --frame-line: #1a1a1a;
+  --lab-grid-line: #222222;
+  --contact-bg: #000000;
+}
+
+/* ----- 9. light — bright daisyUI light theme ----- */
+.theme-light {
+  --color-primary: #491eff;
+  --color-secondary: #9333ea;
+  --color-tertiary: #ff5722;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-container: #f5f5f7;
+  --color-on-surface: #1f1f23;
+  --color-on-surface-variant: #64646e;
+  --color-outline-variant: #e0e0e5;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #f5f5f7;
+  --frame-line: #e0e0e5;
+  --lab-grid-line: #e0e0e5;
+  --contact-bg: #f5f5f7;
+}
+
+/* ----- 10. dark — daisyUI standard dark ----- */
+.theme-dark {
+  --color-primary: #661ae6;
+  --color-secondary: #d926aa;
+  --color-tertiary: #1fb2a6;
+  --color-background: #1d232a;
+  --color-surface: #1d232a;
+  --color-surface-container: #161b20;
+  --color-on-surface: #a6adbb;
+  --color-on-surface-variant: #7d8590;
+  --color-outline-variant: #2a3038;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #161b20;
+  --frame-line: #2a3038;
+  --lab-grid-line: #2a3038;
+  --contact-bg: #161b20;
+}
+
+/* ----- 11. cupcake — pastel cream / mint / rose ----- */
+.theme-cupcake {
+  --color-primary: #65c3c8;
+  --color-secondary: #ef9fbc;
+  --color-tertiary: #faf7f2;
+  --color-background: #faf7f2;
+  --color-surface: #faf7f2;
+  --color-surface-container: #efe9e0;
+  --color-on-surface: #291334;
+  --color-on-surface-variant: #6b5c6e;
+  --color-outline-variant: #d8c7be;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #efe9e0;
+  --frame-line: #d8c7be;
+  --lab-grid-line: #d8c7be;
+  --contact-bg: #efe9e0;
+}
+
+/* ----- 12. bumblebee — sunny yellow / black ----- */
+.theme-bumblebee {
+  --color-primary: #f9d71c;
+  --color-secondary: #e0a82e;
+  --color-tertiary: #ff7f50;
+  --color-background: #fffbeb;
+  --color-surface: #fffbeb;
+  --color-surface-container: #fdf6d3;
+  --color-on-surface: #1f1f23;
+  --color-on-surface-variant: #64646e;
+  --color-outline-variant: #e6dfb0;
+  --color-on-primary: #1f1f23;
+  --color-error: #e11d48;
+  --frame-bg: #fdf6d3;
+  --frame-line: #e6dfb0;
+  --lab-grid-line: #e6dfb0;
+  --contact-bg: #fdf6d3;
+}
+
+/* ----- 13. emerald — vibrant green / blue ----- */
+.theme-emerald {
+  --color-primary: #22c55e;
+  --color-secondary: #79c0ff;
+  --color-tertiary: #fbbf24;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-container: #f0fdf4;
+  --color-on-surface: #14532d;
+  --color-on-surface-variant: #4b5563;
+  --color-outline-variant: #d1fae5;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #f0fdf4;
+  --frame-line: #d1fae5;
+  --lab-grid-line: #d1fae5;
+  --contact-bg: #f0fdf4;
+}
+
+/* ----- 14. corporate — professional blue/grey ----- */
+.theme-corporate {
+  --color-primary: #4b6bfb;
+  --color-secondary: #7b92b2;
+  --color-tertiary: #67c759;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-container: #f4f5f7;
+  --color-on-surface: #1f2937;
+  --color-on-surface-variant: #6b7280;
+  --color-outline-variant: #e5e7eb;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #f4f5f7;
+  --frame-line: #e5e7eb;
+  --lab-grid-line: #e5e7eb;
+  --contact-bg: #f4f5f7;
+}
+
+/* ----- 15. synthwave — neon pink/cyan/purple ----- */
+.theme-synthwave {
+  --color-primary: #e779c1;
+  --color-secondary: #58c7f3;
+  --color-tertiary: #f3cc30;
+  --color-background: #2d1b69;
+  --color-surface: #2d1b69;
+  --color-surface-container: #1f1145;
+  --color-on-surface: #f4f4f5;
+  --color-on-surface-variant: #b794d4;
+  --color-outline-variant: #4a2e8a;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #1f1145;
+  --frame-line: #4a2e8a;
+  --lab-grid-line: #4a2e8a;
+  --contact-bg: #1f1145;
+}
+
+/* ----- 16. retro — warm cream/orange/olive ----- */
+.theme-retro {
+  --color-primary: #ff865b;
+  --color-secondary: #e85aad;
+  --color-tertiary: #3d4d9b;
+  --color-background: #f4ecd8;
+  --color-surface: #f4ecd8;
+  --color-surface-container: #e8e0c8;
+  --color-on-surface: #3a2510;
+  --color-on-surface-variant: #6b5a3e;
+  --color-outline-variant: #c8b990;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #e8e0c8;
+  --frame-line: #c8b990;
+  --lab-grid-line: #c8b990;
+  --contact-bg: #e8e0c8;
+}
+
+/* ----- 17. cyberpunk — neon yellow on near-black ----- */
+.theme-cyberpunk {
+  --color-primary: #ff7598;
+  --color-secondary: #75d1f0;
+  --color-tertiary: #ffc107;
+  --color-background: #1a1a1a;
+  --color-surface: #1a1a1a;
+  --color-surface-container: #2a2a2a;
+  --color-on-surface: #f5f5f5;
+  --color-on-surface-variant: #b3b3b3;
+  --color-outline-variant: #3a3a3a;
+  --color-on-primary: #000000;
+  --color-error: #ff5555;
+  --frame-bg: #0f0f0f;
+  --frame-line: #3a3a3a;
+  --lab-grid-line: #3a3a3a;
+  --contact-bg: #0f0f0f;
+}
+
+/* ----- 18. valentine — soft pink/lavender ----- */
+.theme-valentine {
+  --color-primary: #e96d7b;
+  --color-secondary: #a991f7;
+  --color-tertiary: #66b0d7;
+  --color-background: #f0e6e6;
+  --color-surface: #f0e6e6;
+  --color-surface-container: #e8d8d8;
+  --color-on-surface: #3a1f2a;
+  --color-on-surface-variant: #6b4a55;
+  --color-outline-variant: #c8a8b0;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #e8d8d8;
+  --frame-line: #c8a8b0;
+  --lab-grid-line: #c8a8b0;
+  --contact-bg: #e8d8d8;
+}
+
+/* ----- 19. halloween — orange/purple/black ----- */
+.theme-halloween {
+  --color-primary: #ff7a3d;
+  --color-secondary: #9d3fe7;
+  --color-tertiary: #22d55e;
+  --color-background: #0f0f0f;
+  --color-surface: #0f0f0f;
+  --color-surface-container: #1a1a1a;
+  --color-on-surface: #f5f5f5;
+  --color-on-surface-variant: #b3b3b3;
+  --color-outline-variant: #2a2a2a;
+  --color-on-primary: #000000;
+  --color-error: #ff5555;
+  --frame-bg: #0a0a0a;
+  --frame-line: #2a2a2a;
+  --lab-grid-line: #2a2a2a;
+  --contact-bg: #0a0a0a;
+}
+
+/* ----- 20. garden — sage / coral / peach ----- */
+.theme-garden {
+  --color-primary: #5c7f67;
+  --color-secondary: #ec4d7a;
+  --color-tertiary: #f8b570;
+  --color-background: #e9e7e0;
+  --color-surface: #e9e7e0;
+  --color-surface-container: #dfdcd0;
+  --color-on-surface: #1f2a1f;
+  --color-on-surface-variant: #5a6a5a;
+  --color-outline-variant: #c0bcab;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #dfdcd0;
+  --frame-line: #c0bcab;
+  --lab-grid-line: #c0bcab;
+  --contact-bg: #dfdcd0;
+}
+
+/* ----- 21. aqua — cyan / blue / pink on cobalt ----- */
+.theme-aqua {
+  --color-primary: #09ecf1;
+  --color-secondary: #ff79c6;
+  --color-tertiary: #b3ff36;
+  --color-background: #345da7;
+  --color-surface: #345da7;
+  --color-surface-container: #1e3a6b;
+  --color-on-surface: #f5f5f5;
+  --color-on-surface-variant: #b3c5e0;
+  --color-outline-variant: #4a6fb0;
+  --color-on-primary: #001f29;
+  --color-error: #ff5555;
+  --frame-bg: #1e3a6b;
+  --frame-line: #4a6fb0;
+  --lab-grid-line: #4a6fb0;
+  --contact-bg: #1e3a6b;
+}
+
+/* ----- 22. lofi — soft grayscale / beige ----- */
+.theme-lofi {
+  --color-primary: #808080;
+  --color-secondary: #4d4d4d;
+  --color-tertiary: #b3b3b3;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-container: #f5f5f5;
+  --color-on-surface: #1f1f23;
+  --color-on-surface-variant: #64646e;
+  --color-outline-variant: #e0e0e5;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #f5f5f5;
+  --frame-line: #e0e0e5;
+  --lab-grid-line: #e0e0e5;
+  --contact-bg: #f5f5f5;
+}
+
+/* ----- 23. pastel — soft pastel pinks / lavenders ----- */
+.theme-pastel {
+  --color-primary: #d1c1d7;
+  --color-secondary: #f6d6d6;
+  --color-tertiary: #aac8d1;
+  --color-background: #f1f1f1;
+  --color-surface: #f1f1f1;
+  --color-surface-container: #e8e8e8;
+  --color-on-surface: #2a2a2f;
+  --color-on-surface-variant: #6b6b75;
+  --color-outline-variant: #d0d0d5;
+  --color-on-primary: #2a2a2f;
+  --color-error: #e11d48;
+  --frame-bg: #e8e8e8;
+  --frame-line: #d0d0d5;
+  --lab-grid-line: #d0d0d5;
+  --contact-bg: #e8e8e8;
+}
+
+/* ----- 24. fantasy — royal purple on cream ----- */
+.theme-fantasy {
+  --color-primary: #6e0b75;
+  --color-secondary: #007ebe;
+  --color-tertiary: #f8860d;
+  --color-background: #f8f0e3;
+  --color-surface: #f8f0e3;
+  --color-surface-container: #efe4d0;
+  --color-on-surface: #1f1a2a;
+  --color-on-surface-variant: #5a4a6b;
+  --color-outline-variant: #c8b890;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #efe4d0;
+  --frame-line: #c8b890;
+  --lab-grid-line: #c8b890;
+  --contact-bg: #efe4d0;
+}
+
+/* ----- 25. wireframe — pure grayscale wireframe ----- */
+.theme-wireframe {
+  --color-primary: #b8b8b8;
+  --color-secondary: #b8b8b8;
+  --color-tertiary: #b8b8b8;
+  --color-background: #eeeeee;
+  --color-surface: #eeeeee;
+  --color-surface-container: #e0e0e0;
+  --color-on-surface: #1f1f23;
+  --color-on-surface-variant: #64646e;
+  --color-outline-variant: #c8c8c8;
+  --color-on-primary: #1f1f23;
+  --color-error: #e11d48;
+  --frame-bg: #e0e0e0;
+  --frame-line: #c8c8c8;
+  --lab-grid-line: #c8c8c8;
+  --contact-bg: #e0e0e0;
+}
+
+/* ----- 26. black — pure black / white ----- */
+.theme-black {
+  --color-primary: #ffffff;
+  --color-secondary: #aaaaaa;
+  --color-tertiary: #ffffff;
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-surface-container: #0a0a0a;
+  --color-on-surface: #ffffff;
+  --color-on-surface-variant: #b3b3b3;
+  --color-outline-variant: #2a2a2a;
+  --color-on-primary: #000000;
+  --color-error: #ff5555;
+  --frame-bg: #000000;
+  --frame-line: #2a2a2a;
+  --lab-grid-line: #2a2a2a;
+  --contact-bg: #000000;
+}
+
+/* ----- 27. luxury — black + gold ----- */
+.theme-luxury {
+  --color-primary: #ffffff;
+  --color-secondary: #d4af37;
+  --color-tertiary: #d4af37;
+  --color-background: #09090b;
+  --color-surface: #09090b;
+  --color-surface-container: #1a1a1f;
+  --color-on-surface: #f5f5f5;
+  --color-on-surface-variant: #b3b3b3;
+  --color-outline-variant: #2a2a2f;
+  --color-on-primary: #09090b;
+  --color-error: #ff5555;
+  --frame-bg: #050507;
+  --frame-line: #2a2a2f;
+  --lab-grid-line: #2a2a2f;
+  --contact-bg: #050507;
+}
+
+/* ----- 28. dracula — dark purple/cyan classic ----- */
+.theme-dracula {
+  --color-primary: #ff79c6;
+  --color-secondary: #bd93f9;
+  --color-tertiary: #ffb86c;
+  --color-background: #282a36;
+  --color-surface: #282a36;
+  --color-surface-container: #21222c;
+  --color-on-surface: #f8f8f2;
+  --color-on-surface-variant: #9d9fb0;
+  --color-outline-variant: #44475a;
+  --color-on-primary: #282a36;
+  --color-error: #ff5555;
+  --frame-bg: #21222c;
+  --frame-line: #44475a;
+  --lab-grid-line: #44475a;
+  --contact-bg: #21222c;
+}
+
+/* ----- 29. cmyk — printing process colors on near-white ----- */
+.theme-cmyk {
+  --color-primary: #45aeee;
+  --color-secondary: #e8488a;
+  --color-tertiary: #fff278;
+  --color-background: #f1f1f1;
+  --color-surface: #f1f1f1;
+  --color-surface-container: #e8e8e8;
+  --color-on-surface: #1f1f23;
+  --color-on-surface-variant: #64646e;
+  --color-outline-variant: #d0d0d5;
+  --color-on-primary: #001f29;
+  --color-error: #e11d48;
+  --frame-bg: #e8e8e8;
+  --frame-line: #d0d0d5;
+  --lab-grid-line: #d0d0d5;
+  --contact-bg: #e8e8e8;
+}
+
+/* ----- 30. autumn — warm burgundy / rust on cream ----- */
+.theme-autumn {
+  --color-primary: #8c0327;
+  --color-secondary: #d85251;
+  --color-tertiary: #d87b47;
+  --color-background: #f1f1f1;
+  --color-surface: #f1f1f1;
+  --color-surface-container: #e8e2d8;
+  --color-on-surface: #2a1a1a;
+  --color-on-surface-variant: #6b4a3a;
+  --color-outline-variant: #c8a890;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #e8e2d8;
+  --frame-line: #c8a890;
+  --lab-grid-line: #c8a890;
+  --contact-bg: #e8e2d8;
+}
+
+/* ----- 31. business — navy / steel / coral on white ----- */
+.theme-business {
+  --color-primary: #1c4e80;
+  --color-secondary: #7c909c;
+  --color-tertiary: #ea6947;
+  --color-background: #f1f1f1;
+  --color-surface: #f1f1f1;
+  --color-surface-container: #e0e8f0;
+  --color-on-surface: #1a2a3a;
+  --color-on-surface-variant: #5a6a7a;
+  --color-outline-variant: #c8d0d8;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #e0e8f0;
+  --frame-line: #c8d0d8;
+  --lab-grid-line: #c8d0d8;
+  --contact-bg: #e0e8f0;
+}
+
+/* ----- 32. acid — neon magenta/orange/lime on near-black ----- */
+.theme-acid {
+  --color-primary: #ff00f4;
+  --color-secondary: #ff7400;
+  --color-tertiary: #cbff00;
+  --color-background: #0a0a0a;
+  --color-surface: #0a0a0a;
+  --color-surface-container: #1a1a1a;
+  --color-on-surface: #f5f5f5;
+  --color-on-surface-variant: #b3b3b3;
+  --color-outline-variant: #2a2a2a;
+  --color-on-primary: #000000;
+  --color-error: #ff5555;
+  --frame-bg: #050505;
+  --frame-line: #2a2a2a;
+  --lab-grid-line: #2a2a2a;
+  --contact-bg: #050505;
+}
+
+/* ----- 33. lemonade — lime / yellow / orange on pale yellow ----- */
+.theme-lemonade {
+  --color-primary: #519903;
+  --color-secondary: #e9e92e;
+  --color-tertiary: #ff9900;
+  --color-background: #f8f8e3;
+  --color-surface: #f8f8e3;
+  --color-surface-container: #e8e8c8;
+  --color-on-surface: #1a2a0a;
+  --color-on-surface-variant: #5a6a3a;
+  --color-outline-variant: #c8d0a0;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #e8e8c8;
+  --frame-line: #c8d0a0;
+  --lab-grid-line: #c8d0a0;
+  --contact-bg: #e8e8c8;
+}
+
+/* ----- 34. night — sky / indigo / pink on dark navy ----- */
+.theme-night {
+  --color-primary: #38bdf8;
+  --color-secondary: #818cf8;
+  --color-tertiary: #f471b5;
+  --color-background: #0f172a;
+  --color-surface: #0f172a;
+  --color-surface-container: #1e293b;
+  --color-on-surface: #f1f5f9;
+  --color-on-surface-variant: #94a3b8;
+  --color-outline-variant: #334155;
+  --color-on-primary: #001f29;
+  --color-error: #f43f5e;
+  --frame-bg: #0f172a;
+  --frame-line: #334155;
+  --lab-grid-line: #334155;
+  --contact-bg: #0f172a;
+}
+
+/* ----- 35. coffee — warm brown / tan on near-black ----- */
+.theme-coffee {
+  --color-primary: #db924b;
+  --color-secondary: #263e3f;
+  --color-tertiary: #fbe1c0;
+  --color-background: #20161f;
+  --color-surface: #20161f;
+  --color-surface-container: #2a1f2a;
+  --color-on-surface: #f5e6d8;
+  --color-on-surface-variant: #b39e8a;
+  --color-outline-variant: #3a2a2a;
+  --color-on-primary: #20161f;
+  --color-error: #e11d48;
+  --frame-bg: #161015;
+  --frame-line: #3a2a2a;
+  --lab-grid-line: #3a2a2a;
+  --contact-bg: #161015;
+}
+
+/* ----- 36. winter — frost blue / purple on near-white ----- */
+.theme-winter {
+  --color-primary: #047aff;
+  --color-secondary: #463aa2;
+  --color-tertiary: #c148ac;
+  --color-background: #f8fafc;
+  --color-surface: #f8fafc;
+  --color-surface-container: #e8eef5;
+  --color-on-surface: #1e293b;
+  --color-on-surface-variant: #64748b;
+  --color-outline-variant: #cbd5e1;
+  --color-on-primary: #ffffff;
+  --color-error: #e11d48;
+  --frame-bg: #e8eef5;
+  --frame-line: #cbd5e1;
+  --lab-grid-line: #cbd5e1;
+  --contact-bg: #e8eef5;
+}
+
+/* ----- 37. dim — dim green / coral / purple on dark slate ----- */
+.theme-dim {
+  --color-primary: #9fe88d;
+  --color-secondary: #ff7d5c;
+  --color-tertiary: #c792ea;
+  --color-background: #1c2127;
+  --color-surface: #1c2127;
+  --color-surface-container: #161a1f;
+  --color-on-surface: #a6adbb;
+  --color-on-surface-variant: #7d8590;
+  --color-outline-variant: #2a3038;
+  --color-on-primary: #0a0a0a;
+  --color-error: #e11d48;
+  --frame-bg: #161a1f;
+  --frame-line: #2a3038;
+  --lab-grid-line: #2a3038;
+  --contact-bg: #161a1f;
+}
+
+/* ----- 38. nord — Arctic blue / grey on frost ----- */
+.theme-nord {
+  --color-primary: #5e81ac;
+  --color-secondary: #81a1c1;
+  --color-tertiary: #88c0d0;
+  --color-background: #eceff4;
+  --color-surface: #eceff4;
+  --color-surface-container: #e5e9f0;
+  --color-on-surface: #2e3440;
+  --color-on-surface-variant: #4c566a;
+  --color-outline-variant: #d8dee9;
+  --color-on-primary: #ffffff;
+  --color-error: #bf616a;
+  --frame-bg: #e5e9f0;
+  --frame-line: #d8dee9;
+  --lab-grid-line: #d8dee9;
+  --contact-bg: #e5e9f0;
+}

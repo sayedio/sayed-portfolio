@@ -13,6 +13,7 @@ import { ProjectRoadmap } from "@/components/sections/ProjectRoadmap";
 import { ProjectLinks } from "@/components/sections/ProjectLinks";
 import { RelatedProjects } from "@/components/sections/RelatedProjects";
 import { PageBrand } from "@/components/PageBrand";
+import PageFrame from "@/components/PageFrame";
 import "../archive.css";
 
 interface PageProps {
@@ -59,18 +60,21 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   return (
     <main className="project-page">
       <PageBrand />
-      <div className="project-shell">
-        <Link href="/archive" className="project-back">
-          <HiOutlineArrowLeft className="text-base" />
-          <span>All projects</span>
-        </Link>
+      <PageFrame width={1180}>
+        <div className="project-shell">
+          <Link href="/archive" className="project-back">
+            <HiOutlineArrowLeft className="text-base" />
+            <span>All projects</span>
+          </Link>
 
-        <div className="project-stage">
-          {galleryImages.length > 0 ? (
-            <ProjectGallery images={galleryImages} title={project.title} />
-          ) : null}
-
-          <ProjectHeader project={project} />
+          <div className="project-stage">
+            {galleryImages.length > 0 ? (
+              <ProjectGallery images={galleryImages} title={project.title} />
+            ) : null}
+            <div className="project-header">
+              <ProjectHeader project={project} />
+            </div>
+          </div>
 
           <div className="project-stage-body">
             <ProjectInfoBar project={project} />
@@ -80,10 +84,12 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <ProjectRoadmap items={project.futureUpgrades ?? []} />
             <ProjectLinks links={project.links} />
           </div>
-        </div>
 
-        <RelatedProjects currentId={project.id} projects={allProjects} />
-      </div>
+          {allProjects.length > 0 ? (
+            <RelatedProjects currentId={project.id} projects={allProjects} />
+          ) : null}
+        </div>
+      </PageFrame>
     </main>
   );
 }

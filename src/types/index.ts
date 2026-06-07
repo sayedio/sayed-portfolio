@@ -19,9 +19,24 @@ export interface SiteData {
     location?: string;
   };
   theme: {
-    default: "dark" | "light";
+    default: string;
+    active: string;
     storageKey: string;
+    themes: ThemeDescriptor[];
   };
+}
+
+/**
+ * A selectable theme package in the dashboard theme picker.
+ * `id` matches the `.theme-{id}` CSS class in `src/app/themes.css`.
+ */
+export interface ThemeDescriptor {
+  id: string;
+  name: string;
+  description: string;
+  primary: string;
+  secondary: string;
+  background: string;
 }
 
 /**

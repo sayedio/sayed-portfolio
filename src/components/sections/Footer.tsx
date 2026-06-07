@@ -1,19 +1,15 @@
 "use client";
 
-import { useTheme } from "@/lib/ThemeContext";
 import type { FooterData } from "@/types";
 
 export default function Footer({ data }: { data: FooterData }) {
-  const { theme } = useTheme();
-
   const year = new Date().getFullYear();
   const copyright = data.copyrightTemplate.replace("{year}", String(year));
 
   return (
     <footer
-      className={`border-t border-white/5 py-8 sm:py-12 px-4 sm:px-8 ${
-        theme === "dark" ? "bg-[#0a0e16]" : "bg-white"
-      }`}
+      className="border-t py-8 sm:py-12 px-4 sm:px-8 bg-[var(--color-background)]"
+      style={{ borderColor: "var(--footer-border)" }}
     >
       <div className="w-full max-w-[1024px] mx-auto flex flex-col gap-6 sm:gap-8">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">

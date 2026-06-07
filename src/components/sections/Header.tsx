@@ -1,14 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTheme } from "@/lib/ThemeContext";
-import { BsSun, BsMoon } from "react-icons/bs";
 import { HiOutlineMenuAlt4, HiX } from "react-icons/hi";
 import type { HeaderData, NavItem } from "@/types";
 
 export default function Header({ data }: { data: HeaderData }) {
-  const { theme, toggleTheme } = useTheme();
-
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>(
     data.navItems[0]?.id ?? "home",
@@ -66,11 +62,12 @@ export default function Header({ data }: { data: HeaderData }) {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 md:left-1/2 md:-translate-x-1/2 md:right-auto md:top-0 z-50 flex items-center justify-between md:justify-start gap-4 md:gap-8 md:rounded-full mt-0 md:mt-6 px-4 sm:px-6 py-3 md:py-2 border-b md:border border-white/10 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 md:left-1/2 md:-translate-x-1/2 md:right-auto md:top-0 z-50 flex items-center justify-between md:justify-start gap-4 md:gap-8 md:rounded-full mt-0 md:mt-6 px-4 sm:px-6 py-3 md:py-2 border-b md:border transition-all duration-300 ${
           scrolled
             ? "glass-panel shadow-[0_20px_50px_rgba(0,0,0,0.5)] bg-[var(--color-surface)]/80 backdrop-blur-xl"
             : "bg-[var(--color-surface-container)]/80 md:bg-[var(--color-surface-container)]/40 backdrop-blur-md md:backdrop-blur-none"
         }`}
+        style={{ borderColor: "var(--header-border)" }}
       >
         <a
           href={data.navItems[0]?.href ?? "#"}
@@ -91,22 +88,6 @@ export default function Header({ data }: { data: HeaderData }) {
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-4">
-          <button
-            onClick={toggleTheme}
-            className={`${
-              theme === "dark"
-                ? "text-[var(--color-primary)]"
-                : "text-[var(--color-secondary)]"
-            } hover:scale-110 transition-transform p-1`}
-            aria-label="Toggle theme"
-          >
-            {theme === "dark" ? (
-              <BsSun className="text-lg sm:text-xl" />
-            ) : (
-              <BsMoon className="text-lg sm:text-xl" />
-            )}
-          </button>
-
           <a
             href={data.cta.url}
             className="hidden sm:block bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-[var(--color-on-primary-fixed)] px-4 md:px-5 py-1.5 rounded-full text-[10px] md:text-xs font-bold hover:scale-105 active:scale-95 transition-transform"

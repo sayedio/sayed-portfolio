@@ -39,9 +39,9 @@ export function BlogCover({ post, large = false }: BlogCoverProps) {
     case "none":
     default:
       return (
-        <div
-          className={`${heightClass} w-full flex items-center justify-center text-[#444] text-xs uppercase tracking-widest`}
-        >
+      <div
+        className={`${heightClass} w-full flex items-center justify-center text-[var(--color-on-surface-variant)] text-xs uppercase tracking-widest`}
+      >
           {large ? "" : "No cover"}
         </div>
       );
@@ -57,7 +57,7 @@ function VercelCover({
 }) {
   return (
     <div
-      className={`flex items-center justify-center h-full w-full font-mono tracking-widest text-[#888] ${
+      className={`flex items-center justify-center h-full w-full font-mono tracking-widest text-[var(--color-on-surface-variant)] ${
         large ? "text-sm" : "text-xs"
       }`}
     >
@@ -65,12 +65,12 @@ function VercelCover({
         <span
           className={`${
             large ? "w-8 h-8" : "w-6 h-6"
-          } rounded-full border border-[#888] flex items-center justify-center shrink-0`}
+          } rounded-full border border-[var(--color-on-surface-variant)] flex items-center justify-center shrink-0`}
         >
           ↕
         </span>
         <div
-          className={`w-0 h-0 border-l-[6px] border-r-[6px] border-b-[10px] border-x-transparent border-b-[#888] shrink-0`}
+          className={`w-0 h-0 border-l-[6px] border-r-[6px] border-b-[10px] border-x-transparent border-b-[var(--color-on-surface-variant)] shrink-0`}
         />
         <div
           className={`flex flex-col ${
@@ -97,7 +97,7 @@ function TwitterCover({
       <div
         className={`${
           large ? "w-[90%] max-w-[480px] aspect-[2/1]" : "w-[85%] max-w-[280px] aspect-[2/1]"
-        } bg-[#16181D] rounded-xl border border-[#2A3140] flex items-center px-4 md:px-6 shadow-xl`}
+        } bg-[var(--color-surface-container)] rounded-xl border border-[var(--color-outline-variant)] flex items-center px-4 md:px-6 shadow-xl`}
       >
         <div
           className={`${
@@ -106,7 +106,7 @@ function TwitterCover({
         />
         <div className="flex flex-col">
           <span
-            className={`text-white ${
+            className={`text-[var(--color-on-surface)] ${
               large ? "text-base" : "text-sm"
             } font-semibold flex items-center gap-1.5`}
           >
@@ -130,13 +130,13 @@ function TwitterCover({
               </svg>
             </span>
           </span>
-          <span className="text-[#888] text-xs">
+          <span className="text-[var(--color-on-surface-variant)] text-xs">
             @{title.replace(/^Followed by\s+/i, "")}
           </span>
           <div
             className={`${
               large ? "text-xs" : "text-[10px]"
-            } text-[#888] mt-1.5`}
+            } text-[var(--color-on-surface-variant)] mt-1.5`}
           >
             Follows you
           </div>
@@ -149,7 +149,7 @@ function TwitterCover({
 function SvgIconCover({ d, large }: { d?: string; large?: boolean }) {
   if (!d) return null;
   return (
-    <div className="flex items-center justify-center h-full w-full text-white">
+    <div className="flex items-center justify-center h-full w-full text-[var(--color-on-surface)]">
       <svg
         width={large ? 96 : 64}
         height={large ? 96 : 64}
@@ -172,7 +172,7 @@ function IconBoxCover({ label, large }: { label?: string; large?: boolean }) {
       <div
         className={`${
           large ? "w-20 h-20 text-base" : "w-14 h-14 text-sm"
-        } rounded-xl bg-[#131720] border border-[#1A1E28] flex items-center justify-center text-white shadow-lg`}
+        } rounded-xl bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] flex items-center justify-center text-[var(--color-on-surface)] shadow-lg`}
       >
         <span className="font-semibold">{label ?? ""}</span>
       </div>

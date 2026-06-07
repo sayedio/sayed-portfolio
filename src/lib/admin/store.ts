@@ -79,7 +79,7 @@ export async function readDomain<T>(domain: DomainKey): Promise<T> {
   if (cached && cached.mtimeMs === stat.mtimeMs) {
     return cached.value as T;
   }
-  const raw = await fs.readFile(fp, "utf8");
+  const raw = (await fs.readFile(fp, "utf8")).replace(/^\uFEFF/, "");
   const value = JSON.parse(raw) as T;
   cache.set(domain, { value, mtimeMs: stat.mtimeMs });
   return value;

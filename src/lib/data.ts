@@ -69,7 +69,7 @@ type DomainKey =
 
 const readJson = cache(async <T>(key: DomainKey): Promise<T> => {
   const fp = path.join(DATA_DIR, FILE_FOR_KEY[key]);
-  const raw = await fs.readFile(fp, "utf8");
+  const raw = (await fs.readFile(fp, "utf8")).replace(/^\uFEFF/, "");
   return JSON.parse(raw) as T;
 });
 

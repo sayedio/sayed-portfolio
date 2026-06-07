@@ -12,6 +12,41 @@ type DriftParticle = {
   size: number;
 };
 
+type RGB = [number, number, number];
+
+/**
+ * Read a CSS custom property from <html> and parse it as an [r, g, b]
+ * triple. We use this at the start of each frame to pick up the active
+ * theme's primary/secondary colors so the wave re-tints instantly when
+ * the user switches themes in the dashboard (no full reload needed).
+ *
+ * The CSS values are authored in `themes.css` as 6-digit hex like
+ * `#bd9dff`; 3-digit shorthand is supported for resilience.
+ */
+function readThemeColor(varName: string): RGB {
+  if (typeof document === "undefined") return [135, 185, 235];
+  const raw = getComputedStyle(document.documentElement)
+    .getPropertyValue(varName)
+    .trim();
+  if (!raw.startsWith("#")) return [135, 185, 235];
+  const hex = raw.slice(1);
+  if (hex.length === 3) {
+    return [
+      parseInt(hex[0] + hex[0], 16),
+      parseInt(hex[1] + hex[1], 16),
+      parseInt(hex[2] + hex[2], 16),
+    ];
+  }
+  return [
+    parseInt(hex.slice(0, 2), 16),
+    parseInt(hex.slice(2, 4), 16),
+    parseInt(hex.slice(4, 6), 16),
+  ];
+}
+
+const rgba = (rgb: RGB, alpha: number) =>
+  `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+
 export default function ParticleWave() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -24,6 +59,7 @@ export default function ParticleWave() {
     let animationId = 0;
     let width = 0;
     let height = 0;
+    let visible = true;
 
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
 
@@ -65,8 +101,7 @@ export default function ParticleWave() {
       }
     };
 
-    const drawDrift = (isDark: boolean) => {
-      const driftColor = isDark ? "rgba(135,185,235" : "rgba(60,80,180";
+    const drawDrift = (primary: RGB) => {
       const edgeDetectDistance = Math.max(80, width * 0.1); // Responsive to viewport width
       for (const p of driftParticles) {
         p.x += p.vx;
@@ -79,18 +114,16 @@ export default function ParticleWave() {
           p.vy = -0.1 + Math.random() * 0.2;
           p.life = 0;
           p.maxLife = 240 + Math.random() * 120;
-          p.size = isDark
-            ? 0.9 + Math.random() * 1.8
-            : 0.6 + Math.random() * 1.4;
+          p.size = 0.9 + Math.random() * 1.8;
         }
         const alpha = 1 - p.life / p.maxLife;
         const edgeBoost =
           1 +
           Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDetectDistance) *
             0.7;
-        ctx.fillStyle = `${driftColor},${(isDark ? 0.5 : 0.35) * alpha * edgeBoost})`;
+        ctx.fillStyle = rgba(primary, 0.5 * alpha * edgeBoost);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * (isDark ? 1.15 : 1), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * 1.15, 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -105,14 +138,19 @@ export default function ParticleWave() {
       };
     };
 
-    const drawMesh = (time: number, phaseOffset: number, isDark: boolean) => {
-      const linePrimary = isDark
-        ? "rgba(65,100,140,0.3)"
-        : "rgba(50,70,160,0.4)";
-      const lineSecondary = isDark
-        ? "rgba(95,145,190,0.24)"
-        : "rgba(70,90,180,0.3)";
-      const nodeColor = isDark ? "rgba(105,155,205" : "rgba(60,80,170";
+    const drawMesh = (
+      time: number,
+      phaseOffset: number,
+      primary: RGB,
+      secondary: RGB,
+    ) => {
+      /* Lines and nodes use the theme's primary/secondary. We dim them
+         by ~50–70% so the wave reads as a subtle background, not a
+         foreground element. The node uses the primary at low alpha so
+         it blends with the line tint. */
+      const linePrimary = rgba(primary, 0.28);
+      const lineSecondary = rgba(secondary, 0.22);
+      const nodeRgb: RGB = primary;
 
       const { cols, rows, depth, amplitude, freqX, freqZ, waveOffset } = config;
       const xSpan = width * 0.72;
@@ -215,7 +253,7 @@ export default function ParticleWave() {
           const y = waveY(xNorm, zNorm);
           const p = project(x, y, z);
           const glow = 0.3 + 0.7 * (1 - zNorm);
-          ctx.fillStyle = `${nodeColor},${0.16 * glow})`;
+          ctx.fillStyle = rgba(nodeRgb, 0.16 * glow);
           ctx.beginPath();
           ctx.arc(p.x, p.y, 1.4 * p.scale, 0, Math.PI * 2);
           ctx.fill();
@@ -228,25 +266,40 @@ export default function ParticleWave() {
     ).matches;
 
     const render = (time: number) => {
+      /* Skip when scrolled off-screen — single biggest perf win on the
+         home page since the canvas was previously burning 4,680+ line
+         strokes per frame even after the hero was out of view. */
+      if (!visible) {
+        animationId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
-      const isDark = document.documentElement.classList.contains("dark");
-      const bgColor = isDark ? "rgba(0, 0, 0, 1)" : "rgba(255, 255, 255, 1)";
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, width, height);
+      /* All 8 themes are dark-based, so we always render in dark mode:
+         transparent canvas (no opaque fill that would mask the hero's
+         bg-[var(--color-surface)]) and "lighter" composite for the
+         additive light-on-dark particle look. */
+      ctx.globalCompositeOperation = "lighter";
 
-      ctx.globalCompositeOperation = isDark ? "lighter" : "darken";
+      /* Re-read the active theme's accent colors every frame so the
+         wave re-tints instantly when the user switches themes in the
+         dashboard (no reload needed). */
+      const primary = readThemeColor("--color-primary");
+      const secondary = readThemeColor("--color-secondary");
 
-      drawMesh(time * config.speed, 0, isDark);
-      drawMesh(time * config.speed, Math.PI, isDark);
+      drawMesh(time * config.speed, 0, primary, secondary);
+      drawMesh(time * config.speed, Math.PI, primary, secondary);
 
       if (width > 768) {
-        drawDrift(isDark);
+        drawDrift(primary);
       }
 
       ctx.globalCompositeOperation = "source-over";
 
       if (!prefersReducedMotion) {
         animationId = requestAnimationFrame(render);
+      } else {
+        animationId = 0;
       }
     };
 
@@ -260,9 +313,25 @@ export default function ParticleWave() {
       animationId = requestAnimationFrame(render);
     }
 
+    /* Pause the render loop whenever the canvas scrolls out of view.
+       On re-entry we kick off a fresh RAF so the wave continues from
+       its current `time` cursor (no jump). */
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const wasVisible = visible;
+        visible = entries[0].isIntersecting;
+        if (visible && !wasVisible && !prefersReducedMotion) {
+          animationId = requestAnimationFrame(render);
+        }
+      },
+      { threshold: 0 },
+    );
+    observer.observe(canvas);
+
     return () => {
       window.removeEventListener("resize", resize);
-      cancelAnimationFrame(animationId);
+      observer.disconnect();
+      if (animationId) cancelAnimationFrame(animationId);
     };
   }, []);
 
@@ -270,6 +339,7 @@ export default function ParticleWave() {
     <canvas
       ref={canvasRef}
       className="absolute inset-0 h-full w-full pointer-events-none"
+      style={{ willChange: "transform" }}
     />
   );
 }

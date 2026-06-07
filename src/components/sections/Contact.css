@@ -3,18 +3,14 @@
 /* --- Form card --- */
 .form-card {
   position: relative;
-  background: #13171e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--form-card-bg);
+  border: 1px solid var(--form-card-border);
   border-radius: 16px;
   padding: 28px;
   height: 340px;
   display: flex;
   flex-direction: column;
   transition: border-color 0.4s ease;
-}
-.light .form-card {
-  border-color: rgba(15, 23, 42, 0.1);
-  background: #13171e;
 }
 .form-card:hover {
   border-color: rgba(189, 157, 255, 0.22);

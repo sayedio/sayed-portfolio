@@ -39,19 +39,21 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const site = await getSite();
+  // The active theme is what the dashboard saved last. Falls back to
+  // `default` if the data file somehow has an empty value.
+  const initialTheme = site.theme.active || site.theme.default;
+  const htmlClass = initialTheme === "nebula" ? "" : `theme-${initialTheme}`;
+
   return (
     <html
       lang="en"
-      className={site.theme.default}
+      className={htmlClass}
       suppressHydrationWarning
     >
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} font-body antialiased bg-black`}
+        className={`${inter.variable} ${spaceGrotesk.variable} font-body antialiased`}
       >
-        <ThemeProvider
-          defaultTheme={site.theme.default}
-          storageKey={site.theme.storageKey}
-        >
+        <ThemeProvider defaultTheme={initialTheme}>
           <LoadingScreen shortName={site.shortName} />
           {children}
         </ThemeProvider>

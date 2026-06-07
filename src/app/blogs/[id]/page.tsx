@@ -12,6 +12,7 @@ import { BlogBody } from "@/components/sections/BlogBody";
 import { BlogCard } from "@/components/sections/BlogCard";
 import { BlogCover } from "@/components/sections/BlogCover";
 import { PageBrand } from "@/components/PageBrand";
+import PageFrame from "@/components/PageFrame";
 import "../blogs.css";
 
 interface PageProps {
@@ -49,89 +50,83 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   if (!post) notFound();
 
-  const authorName = post.author ?? site.author.name;
   const related = lab.posts
     .filter((p) => p.id !== post.id)
     .sort((a, b) => a.order - b.order)
     .slice(0, 2);
 
+  void site;
+
   return (
     <main className="blog-page">
       <PageBrand />
-      <div className="blog-shell">
-        <Link href="/blogs" className="blog-back">
-          <HiOutlineArrowLeft className="text-base" />
-          <span>All posts</span>
-        </Link>
+      <PageFrame width={1180}>
+        <div className="blog-shell">
+          <Link href="/blogs" className="blog-back">
+            <HiOutlineArrowLeft className="text-base" />
+            <span>All posts</span>
+          </Link>
 
-        <header className="blog-hero">
-          <div className="blog-hero-meta">
-            <span className="blog-hero-date">
-              <HiOutlineCalendarDays className="text-sm" />
-              {post.date}
-            </span>
-            {post.readMinutes ? (
-              <span className="blog-hero-read">
-                <HiOutlineClock className="text-sm" />
-                {post.readMinutes} min read
+          <div className="blog-hero">
+            <div className="blog-hero-meta">
+              <span className="blog-hero-date">
+                <HiOutlineCalendarDays className="text-sm" />
+                {post.date}
               </span>
-            ) : null}
-            {post.featured ? (
-              <span className="blog-hero-featured">Featured</span>
+              {post.readMinutes ? (
+                <span className="blog-hero-read">
+                  <HiOutlineClock className="text-sm" />
+                  {post.readMinutes} min read
+                </span>
+              ) : null}
+              {post.featured ? (
+                <span className="blog-hero-featured">Featured</span>
+              ) : null}
+            </div>
+            <h1 className="blog-hero-title">{post.title}</h1>
+            {post.excerpt ? (
+              <p className="blog-hero-excerpt">{post.excerpt}</p>
             ) : null}
           </div>
-          <h1 className="blog-hero-title">{post.title}</h1>
-          {post.excerpt ? (
-            <p className="blog-hero-excerpt">{post.excerpt}</p>
+
+          {post.cover && post.cover.type !== "none" ? (
+            <div className="blog-cover">
+              <BlogCover post={post} large />
+            </div>
           ) : null}
-          <div className="blog-hero-byline">
-            <span className="blog-hero-avatar" aria-hidden>
-              {authorName.slice(0, 1).toUpperCase()}
-            </span>
-            <div className="blog-hero-byline-text">
-              <span className="blog-hero-byline-name">{authorName}</span>
-              <span className="blog-hero-byline-sub">Author</span>
+
+          <article className="blog-article">
+            <BlogBody blocks={post.body} />
+          </article>
+
+          {post.tags && post.tags.length > 0 ? (
+            <div className="blog-tags">
+              <span className="blog-tags-label">Tags</span>
+              <ul className="blog-tags-list">
+                {post.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
             </div>
-          </div>
-        </header>
+          ) : null}
 
-        {post.cover && post.cover.type !== "none" ? (
-          <div className="blog-cover">
-            <BlogCover post={post} large />
-          </div>
-        ) : null}
-
-        <article className="blog-article">
-          <BlogBody blocks={post.body} />
-        </article>
-
-        {post.tags && post.tags.length > 0 ? (
-          <div className="blog-tags">
-            <span className="blog-tags-label">Tags</span>
-            <ul className="blog-tags-list">
-              {post.tags.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {related.length > 0 ? (
-          <section className="blog-related" aria-label="Related posts">
-            <header className="blog-related-head">
-              <h2>Keep reading</h2>
-              <Link href="/blogs" className="blog-related-all">
-                All posts <HiOutlineArrowUpRight className="text-base" />
-              </Link>
-            </header>
-            <div className="blog-related-grid">
-              {related.map((p) => (
-                <BlogCard key={p.id} post={p} variant="full" />
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </div>
+          {related.length > 0 ? (
+            <section className="blog-related" aria-label="Related posts">
+              <header className="blog-related-head">
+                <h2>Keep reading</h2>
+                <Link href="/blogs" className="blog-related-all">
+                  All posts <HiOutlineArrowUpRight className="text-base" />
+                </Link>
+              </header>
+              <div className="blog-related-grid">
+                {related.map((p) => (
+                  <BlogCard key={p.id} post={p} variant="full" />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </PageFrame>
     </main>
   );
 }

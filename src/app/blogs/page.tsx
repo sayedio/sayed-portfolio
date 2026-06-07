@@ -4,6 +4,7 @@ import { HiOutlineArrowLeft } from "react-icons/hi2";
 import { getLab } from "@/lib/data";
 import { BlogIndex } from "@/components/sections/BlogIndex";
 import { PageBrand } from "@/components/PageBrand";
+import PageFrame from "@/components/PageFrame";
 import "./blogs.css";
 
 export const metadata: Metadata = {
@@ -19,25 +20,27 @@ export default async function BlogsPage() {
   return (
     <main className="blogs-page">
       <PageBrand />
-      <div className="blogs-shell">
-        <Link href="/" className="blogs-back">
-          <HiOutlineArrowLeft className="text-base" />
-          <span>Back home</span>
-        </Link>
+      <PageFrame width={1180}>
+        <div className="blogs-shell">
+          <Link href="/" className="blogs-back">
+            <HiOutlineArrowLeft className="text-base" />
+            <span>Back home</span>
+          </Link>
 
-        <header className="blogs-hero">
-          <span className="blogs-eyebrow">{lab.pill}</span>
-          <h1 className="blogs-title">{lab.heading}</h1>
-          <p className="blogs-lede">
-            {allPosts.length} {allPosts.length === 1 ? "post" : "posts"} —
-            {featuredCount > 0
-              ? ` ${featuredCount} featured on the home page.`
-              : " none featured on the home page yet."}
-          </p>
-        </header>
+          <div className="blogs-hero">
+            <span className="blogs-eyebrow">{lab.pill}</span>
+            <h1 className="blogs-title">{lab.heading}</h1>
+            <p className="blogs-lede">
+              {allPosts.length} {allPosts.length === 1 ? "post" : "posts"} —
+              {featuredCount > 0
+                ? ` ${featuredCount} featured on the home page.`
+                : " none featured on the home page yet."}
+            </p>
+          </div>
 
-        <BlogIndex posts={allPosts} />
-      </div>
+          <BlogIndex posts={allPosts} />
+        </div>
+      </PageFrame>
     </main>
   );
 }

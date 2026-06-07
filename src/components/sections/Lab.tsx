@@ -47,29 +47,29 @@ export default function Lab({ data }: { data: LabData }) {
       <div className="relative w-full mb-0 flex justify-center">
         <div
           className="absolute left-0 right-0 h-px pointer-events-none"
-          style={{ top: 0, background: "#2A3140" }}
+          style={{ top: 0, background: "var(--lab-grid-line)" }}
         />
         <div
           className="absolute left-0 right-0 h-px hidden sm:block pointer-events-none"
-          style={{ top: "calc(50% - 14px)", background: "#2A3140" }}
+          style={{ top: "calc(50% - 14px)", background: "var(--lab-grid-line)" }}
         />
         <div
           className="absolute left-0 right-0 h-px hidden sm:block pointer-events-none"
-          style={{ top: "50.5%", background: "#2A3140" }}
+          style={{ top: "50.5%", background: "var(--lab-grid-line)" }}
         />
         <div
           className="absolute left-0 right-0 h-px pointer-events-none"
-          style={{ bottom: "14px", background: "#2A3140" }}
+          style={{ bottom: "14px", background: "var(--lab-grid-line)" }}
         />
 
         <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1024px] pointer-events-none hidden sm:block z-0">
           <div
             className="absolute w-px -top-[14px] bottom-0"
-            style={{ left: "calc(50% - 7px)", background: "#2A3140" }}
+            style={{ left: "calc(50% - 7px)", background: "var(--lab-grid-line)" }}
           />
           <div
             className="absolute w-px -top-[14px] bottom-0"
-            style={{ left: "calc(50% + 7px)", background: "#2A3140" }}
+            style={{ left: "calc(50% + 7px)", background: "var(--lab-grid-line)" }}
           />
         </div>
 

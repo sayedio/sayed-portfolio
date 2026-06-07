@@ -14,6 +14,11 @@ interface SaveBarProps {
   /** Friendly section name shown in the status text and the confirm modal. */
   resetLabel?: string;
   onReset?: () => void;
+  /** Extra className applied to the bar element. Use `dash-savebar--floating`
+   *  to pin the bar to the viewport (e.g. on the theme picker, where the
+   *  content is much taller than the screen and the user needs the
+   *  save action reachable from any scroll position). */
+  className?: string;
 }
 
 const KIND_TO_LABEL: Record<SaveableSlice["kind"], string> = {
@@ -31,7 +36,7 @@ const KIND_TO_LABEL: Record<SaveableSlice["kind"], string> = {
   footer: "Footer",
 };
 
-export function SaveBar({ slice, resetLabel, onReset }: SaveBarProps) {
+export function SaveBar({ slice, resetLabel, onReset, className }: SaveBarProps) {
   const { snapshot, status, save } = useEditor();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
@@ -62,7 +67,7 @@ export function SaveBar({ slice, resetLabel, onReset }: SaveBarProps) {
 
   return (
     <>
-      <div className="dash-savebar">
+      <div className={`dash-savebar${className ? ` ${className}` : ""}`}>
         <div className="dash-savebar-left">
           {status.state === "error" && !confirmOpen ? (
             <>

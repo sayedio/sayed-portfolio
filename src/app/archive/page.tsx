@@ -4,6 +4,7 @@ import { HiOutlineArrowLeft } from "react-icons/hi2";
 import { getWork } from "@/lib/data";
 import { ProjectIndex } from "@/components/sections/ProjectIndex";
 import { PageBrand } from "@/components/PageBrand";
+import PageFrame from "@/components/PageFrame";
 import "./archive.css";
 
 export const metadata: Metadata = {
@@ -21,25 +22,27 @@ export default async function ArchivePage() {
   return (
     <main className="archive-page">
       <PageBrand />
-      <div className="archive-shell">
-        <Link href="/" className="archive-back">
-          <HiOutlineArrowLeft className="text-base" />
-          <span>Back home</span>
-        </Link>
+      <PageFrame width={1180}>
+        <div className="archive-shell">
+          <Link href="/" className="archive-back">
+            <HiOutlineArrowLeft className="text-base" />
+            <span>Back home</span>
+          </Link>
 
-        <header className="archive-hero">
-          <span className="archive-eyebrow">{work.archive.counter}</span>
-          <h1 className="archive-title">{work.heading}</h1>
-          <p className="archive-lede">
-            {projects.length} {projects.length === 1 ? "project" : "projects"}
-            {liveCount > 0 ? ` · ${liveCount} live` : ""}
-            {betaCount > 0 ? ` · ${betaCount} in beta` : ""} — the full
-            archive of side projects, prototypes, and weekend builds.
-          </p>
-        </header>
+          <div className="archive-hero">
+            <span className="archive-eyebrow">{work.archive.counter}</span>
+            <h1 className="archive-title">{work.heading}</h1>
+            <p className="archive-lede">
+              {projects.length} {projects.length === 1 ? "project" : "projects"}
+              {liveCount > 0 ? ` · ${liveCount} live` : ""}
+              {betaCount > 0 ? ` · ${betaCount} in beta` : ""} — the full
+              archive of side projects, prototypes, and weekend builds.
+            </p>
+          </div>
 
-        <ProjectIndex projects={projects} />
-      </div>
+          <ProjectIndex projects={projects} />
+        </div>
+      </PageFrame>
     </main>
   );
 }

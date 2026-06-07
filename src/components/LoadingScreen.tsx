@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTheme } from "@/lib/ThemeContext";
 
 type AnimationPhase = "text" | "reveal" | "done";
 
@@ -24,7 +23,6 @@ interface LoadingScreenProps {
 
 export default function LoadingScreen({ shortName }: LoadingScreenProps) {
   const [animationPhase, setAnimationPhase] = useState<AnimationPhase>("text");
-  const { theme } = useTheme();
 
   useEffect(() => {
     const revealTimer = window.setTimeout(
@@ -47,7 +45,11 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
      behind the overlay; this just removes the blocker. */
   const dismiss = () => setAnimationPhase("done");
 
-  const blockColor = theme === "dark" ? "#00091f" : "#e0e0e0";
+  const blockColor =
+    "color-mix(in srgb, var(--color-background) 95%, var(--color-on-surface))";
+
+  const blockBorderColor =
+    "color-mix(in srgb, var(--color-outline-variant) 95%, var(--color-on-surface))";
   const letters = shortName.split("");
 
   return (
@@ -69,8 +71,7 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
         overflow: "hidden",
         pointerEvents: animationPhase === "reveal" ? "none" : "auto",
         cursor: animationPhase === "text" ? "pointer" : "default",
-      }}
-    >
+      }}>
       <div
         style={{
           position: "absolute",
@@ -79,8 +80,7 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
           display: "flex",
           margin: 0,
           padding: 0,
-        }}
-      >
+        }}>
         {Array.from({ length: BLOCK_COUNT }).map((_, i) => (
           <div
             key={i}
@@ -90,9 +90,7 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
               height: "100%",
               backgroundColor: blockColor,
               borderRight:
-                i < BLOCK_COUNT - 1
-                  ? `1px solid ${theme === "dark" ? "rgba(125,211,252,0.04)" : "rgba(0,0,0,0.06)"}`
-                  : "none",
+                i < BLOCK_COUNT - 1 ? `1px solid ${blockBorderColor}` : "none",
               animation:
                 animationPhase === "reveal"
                   ? `blockSlideDown 1s cubic-bezier(0.65, 0, 0.35, 1) forwards`
@@ -117,15 +115,13 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
           opacity: animationPhase === "reveal" ? 0 : 1,
           transition:
             animationPhase === "reveal" ? "opacity 1s ease-out 0.3s" : "none",
-        }}
-      >
+        }}>
         <div style={{ overflow: "hidden" }}>
           <h1 className="font-headline text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-tighter">
             {letters.map((letter, i) => (
               <span
                 key={`${letter}-${i}`}
-                className={`inline-block animate-slide-up-${Math.min(i + 1, LETTERS_PER_BLOCK * 9)}`}
-              >
+                className={`inline-block animate-slide-up-${Math.min(i + 1, LETTERS_PER_BLOCK * 9)}`}>
                 {letter}
               </span>
             ))}

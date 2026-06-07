@@ -2,15 +2,18 @@
 
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
+import Link from "next/link";
 import type { IconType } from "react-icons";
+import { HiX } from "react-icons/hi";
 import { useEditor } from "@/lib/admin/editor";
 import { PANEL_BY_SLUG } from "@/lib/admin/panels";
 import { getIcon } from "@/lib/icon-registry";
 import { useTheme } from "@/lib/ThemeContext";
+import { useDashboardNav } from "@/lib/admin/dashboard-nav";
 
-const SunIcon: IconType | null = getIcon("HiOutlineSun");
-const MoonIcon: IconType | null = getIcon("HiOutlineMoon");
+const PaletteIcon: IconType | null = getIcon("HiOutlinePaintBrush");
 const ExternalIcon: IconType | null = getIcon("HiOutlineArrowTopRightOnSquare");
+const MenuIcon: IconType | null = getIcon("HiOutlineMenuAlt4");
 
 function formatTime(ts: number): string {
   const d = new Date(ts);
@@ -24,7 +27,8 @@ function formatTime(ts: number): string {
 export function Topbar() {
   const pathname = usePathname();
   const { status, snapshot } = useEditor();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
+  const { isOpen, toggle } = useDashboardNav();
 
   const slug = useMemo(() => {
     if (!pathname) return "overview";
@@ -53,18 +57,29 @@ export function Topbar() {
           ? "is-error"
           : "is-idle";
 
-  const ThemeIcon = theme === "dark" ? SunIcon : MoonIcon;
-
   return (
     <header className="dashboard-topbar">
+      <button
+        type="button"
+        className="dashboard-burger"
+        onClick={toggle}
+        aria-label={isOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={isOpen}
+        aria-controls="dashboard-sidebar"
+      >
+        {isOpen ? <HiX aria-hidden="true" /> : MenuIcon ? <MenuIcon aria-hidden="true" /> : null}
+      </button>
+
       <div className="dashboard-topbar-left">
-        <div className="dashboard-topbar-eyebrow">
-          {panel?.group ? labelForGroup(panel.group) : "Dashboard"}
+        <div className="dashboard-topbar-text">
+          <div className="dashboard-topbar-eyebrow">
+            {panel?.group ? labelForGroup(panel.group) : "Dashboard"}
+          </div>
+          <h1 className="dashboard-topbar-title">{panel?.label ?? "Dashboard"}</h1>
+          {panel?.description ? (
+            <p className="dashboard-topbar-sub">{panel.description}</p>
+          ) : null}
         </div>
-        <h1 className="dashboard-topbar-title">{panel?.label ?? "Dashboard"}</h1>
-        {panel?.description ? (
-          <p className="dashboard-topbar-sub">{panel.description}</p>
-        ) : null}
       </div>
 
       <div className="dashboard-topbar-right">
@@ -77,15 +92,14 @@ export function Topbar() {
           <span>{statusLabel}</span>
         </div>
 
-        <button
-          type="button"
+        <Link
+          href="/dashboard/theme"
           className="dashboard-icon-btn"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-          title="Toggle theme"
+          aria-label="Manage themes"
+          title={`Theme: ${theme} · click to manage`}
         >
-          {ThemeIcon ? <ThemeIcon /> : null}
-        </button>
+          {PaletteIcon ? <PaletteIcon /> : null}
+        </Link>
 
         <a
           href="/"

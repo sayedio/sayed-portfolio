@@ -2,16 +2,19 @@
 
 import { useMemo, useState } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
-import type { JourneyData, JourneyEntry, JourneyTab } from "@/types";
+import type { JourneyData } from "@/types";
 
 export default function Journey({ data }: { data: JourneyData }) {
   const sortedTabs = useMemo(
     () => [...data.tabs].sort((a, b) => a.order - b.order),
     [data.tabs],
   );
-  const [activeTabId, setActiveTabId] = useState<string>(sortedTabs[0]?.id ?? "");
+  const [activeTabId, setActiveTabId] = useState<string>(
+    sortedTabs[0]?.id ?? "",
+  );
 
-  const activeTab = sortedTabs.find((t) => t.id === activeTabId) ?? sortedTabs[0];
+  const activeTab =
+    sortedTabs.find((t) => t.id === activeTabId) ?? sortedTabs[0];
 
   return (
     <section
@@ -26,15 +29,26 @@ export default function Journey({ data }: { data: JourneyData }) {
         </h2>
       </SectionHeader>
 
-      <div className="max-w-[1024px] mx-auto px-10 sm:px-12 md:px-14">
+      <div className="max-w-[1024px] mx-auto px-6 sm:px-8 md:px-12">
         {sortedTabs.length > 1 && (
-          <div className="flex justify-center mb-10 sm:mb-12 lg:mb-16">
-            <div className="glass-panel p-1 sm:p-1.5 rounded-full border border-white/10 flex gap-1 sm:gap-2">
+          <div
+            className="flex justify-center mb-10 sm:mb-12 lg:mb-16"
+            role="tablist"
+            aria-label="Journey sections"
+          >
+            <div
+              className="glass-panel p-1 sm:p-1.5 rounded-lg border flex gap-1 sm:gap-2"
+              style={{ borderColor: "var(--border-subtle)" }}
+            >
               {sortedTabs.map((tab) => (
                 <button
                   key={tab.id}
+                  role="tab"
+                  aria-selected={activeTabId === tab.id}
+                  aria-controls={`journey-panel-${tab.id}`}
+                  id={`journey-tab-${tab.id}`}
                   onClick={() => setActiveTabId(tab.id)}
-                  className={`px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold tracking-wide transition-all ${
+                  className={`px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-bold tracking-wide transition-all duration-200 ${
                     activeTabId === tab.id ? "active-tab" : "inactive-tab"
                   }`}
                 >
@@ -45,63 +59,58 @@ export default function Journey({ data }: { data: JourneyData }) {
           </div>
         )}
 
-        {activeTab && <TabPanel tab={activeTab} />}
+        {activeTab && (
+          <ol
+            key={activeTab.id}
+            id={`journey-panel-${activeTab.id}`}
+            role="tabpanel"
+            aria-labelledby={`journey-tab-${activeTab.id}`}
+            className="tab-content active journey-timeline"
+          >
+            {activeTab.entries
+              .slice()
+              .sort((a, b) => a.order - b.order)
+              .map((entry) => (
+                <li
+                  key={entry.id}
+                  className={`journey-entry${
+                    entry.isCurrent ? " journey-entry--current" : ""
+                  }`}
+                >
+                  <div className="journey-rail" aria-hidden>
+                    <div className="journey-dot" />
+                  </div>
+
+                  <div className="journey-content">
+                    <header className="journey-header">
+                      <div className="journey-meta">
+                        <h3 className="journey-title">{entry.title}</h3>
+                        <div className="journey-org">
+                          {entry.organization}
+                        </div>
+                      </div>
+                      <div className="journey-period">{entry.period}</div>
+                    </header>
+
+                    {entry.bullets && entry.bullets.length > 0 ? (
+                      <ul className="journey-bullets">
+                        {entry.bullets.map((bullet, i) => (
+                          <li key={i} className="journey-bullet">
+                            {bullet}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : entry.description ? (
+                      <p className="journey-description">
+                        {entry.description}
+                      </p>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+          </ol>
+        )}
       </div>
     </section>
-  );
-}
-
-function TabPanel({ tab }: { tab: JourneyTab }) {
-  const entries = [...tab.entries].sort((a, b) => a.order - b.order);
-
-  return (
-    <div
-      key={tab.id}
-      className="tab-content active space-y-8 sm:space-y-10 lg:space-y-12 relative before:absolute before:left-[9px] sm:before:left-[11px] before:top-2 before:bottom-2 before:w-[1px] before:bg-white/10"
-    >
-      {entries.map((entry) => (
-        <EntryItem key={entry.id} entry={entry} />
-      ))}
-    </div>
-  );
-}
-
-function EntryItem({ entry }: { entry: JourneyEntry }) {
-  const hasBullets = !!entry.bullets && entry.bullets.length > 0;
-
-  return (
-    <div className="relative pl-8 sm:pl-10 lg:pl-12 group">
-      <div
-        className={`absolute left-0 top-1.5 w-[20px] h-[20px] sm:w-[24px] sm:h-[24px] rounded-full bg-[var(--color-surface-container)] border-2 transition-all z-10 ${
-          entry.isCurrent
-            ? "border-[var(--color-primary)] group-hover:shadow-[0_0_15px_var(--color-primary)]"
-            : "border-white/20 group-hover:border-[var(--color-secondary)]"
-        }`}
-      ></div>
-      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2 mb-2">
-        <div>
-          <h3 className="font-headline text-base sm:text-lg lg:text-xl font-bold text-[var(--color-on-surface)]">
-            {entry.title}
-          </h3>
-          <div className="font-body text-sm sm:text-base text-[var(--color-secondary)] font-medium tracking-wide">
-            {entry.organization}
-          </div>
-        </div>
-        <div className="font-body text-[10px] sm:text-xs lg:text-sm font-bold uppercase tracking-widest text-[var(--color-on-surface-variant)] bg-white/5 px-2 sm:px-3 py-1 rounded-full w-fit">
-          {entry.period}
-        </div>
-      </div>
-      {hasBullets ? (
-        <ul className="font-body text-xs sm:text-sm lg:text-base text-[var(--color-on-surface-variant)] space-y-1 sm:space-y-2 list-disc list-inside">
-          {entry.bullets!.map((bullet, i) => (
-            <li key={i}>{bullet}</li>
-          ))}
-        </ul>
-      ) : entry.description ? (
-        <p className="font-body text-xs sm:text-sm lg:text-base text-[var(--color-on-surface-variant)]">
-          {entry.description}
-        </p>
-      ) : null}
-    </div>
   );
 }

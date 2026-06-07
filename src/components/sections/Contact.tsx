@@ -44,11 +44,12 @@ export default function Contact({ data }: { data: ContactData }) {
 
   return (
     <section
-      className="pb-6 sm:pb-8 lg:pb-10 overflow-hidden relative bg-[#030712]"
+      className="pb-6 sm:pb-8 lg:pb-10 overflow-hidden relative"
+      style={{ background: "var(--contact-bg)" }}
       id="contact"
     >
       <SectionHeader>
-        <h2 className="font-headline text-4xl sm:text-5xl lg:text-6xl font-bold text-white">
+        <h2 className="font-headline text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--color-on-surface)]">
           {data.heading}
         </h2>
       </SectionHeader>

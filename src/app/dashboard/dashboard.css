@@ -1,14 +1,19 @@
 /* Dashboard styles. Loaded once by the dashboard layout. */
 
 .dashboard-shell {
-  display: grid;
-  grid-template-columns: 260px 1fr;
+  display: block;
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-on-surface);
 }
 
 .dashboard-main {
+  /* Offset for the fixed sidebar. Using margin-left instead of a
+     CSS grid column means the offset survives even when the fixed
+     sidebar is taken out of the grid flow and would otherwise let
+     the main auto-place into the 260px column. */
+  margin-left: 260px;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -30,9 +35,16 @@
 /* ---------------- Sidebar ---------------- */
 
 .dashboard-sidebar {
-  position: sticky;
+  /* Fixed (not sticky) so the sidebar can never scroll out of view.
+     The shell uses a plain block layout, with `.dashboard-main`
+     offset by `margin-left: 260px` to keep all main-column content
+     strictly to the right of the sidebar. */
+  position: fixed;
   top: 0;
-  height: 100vh;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  z-index: 10;
   padding: 22px 16px;
   border-right: 1px solid var(--color-outline-variant);
   background: color-mix(in srgb, var(--color-surface-container) 70%, transparent);
@@ -49,6 +61,16 @@
   padding: 4px 8px;
   text-decoration: none;
   color: var(--color-on-surface);
+  /* Keep the brand pinned to the top of the sidebar so it's always
+     visible, even when the nav is scrolled. */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  margin: -22px -16px 0;
+  padding: 22px 16px 12px;
 }
 .dashboard-brand-mark {
   display: inline-flex;
@@ -147,6 +169,16 @@
 .dashboard-sidebar-footer {
   padding-top: 12px;
   border-top: 1px solid var(--color-outline-variant);
+  /* Keep the "View live site" link pinned to the bottom of the
+     sidebar so it's always reachable, even when the nav is scrolled. */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  margin: 0 -16px -22px;
+  padding: 12px 16px 22px;
 }
 
 /* ---------------- Topbar ---------------- */
@@ -163,6 +195,19 @@
   border-bottom: 1px solid var(--color-outline-variant);
   background: color-mix(in srgb, var(--color-background) 80%, transparent);
   backdrop-filter: blur(18px);
+}
+.dashboard-topbar-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dashboard-topbar-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 .dashboard-topbar-eyebrow {
   font-size: 10.5px;
@@ -576,6 +621,82 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* Floating save bar — pinned to the viewport.
+   On its own it sits in the bottom-right corner. The `compact` variant
+   pulls it up into the top-right (next to the page header) and slims it
+   down so it doesn't dominate the layout — used on the theme picker. */
+.dash-savebar--floating {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  margin-top: 0;
+  max-width: min(440px, calc(100vw - 48px));
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.32),
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  animation: dash-savebar-float-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dash-savebar--compact {
+  /* Pin to the top-right, just under the topbar. */
+  top: 88px;
+  right: 24px;
+  bottom: auto;
+  /* Slightly narrower and shorter so it doesn't dominate the page. */
+  max-width: min(360px, calc(100vw - 48px));
+  padding: 8px 10px 8px 14px;
+  gap: 8px;
+  font-size: 12px;
+  border-radius: 12px;
+  animation: dash-savebar-float-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dash-savebar--compact .dash-savebar-left {
+  font-size: 11.5px;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dash-savebar--compact .dash-savebar-right {
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dash-savebar--compact .dash-btn {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+.dash-savebar--compact .dash-btn--primary {
+  padding: 5px 12px;
+}
+
+@keyframes dash-savebar-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (max-width: 640px) {
+  .dash-savebar--floating {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    max-width: none;
+  }
+  .dash-savebar--compact {
+    top: 76px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+  }
 }
 
 /* ---------------- Confirm dialog (modal) ---------------- */
@@ -997,21 +1118,362 @@
   color: var(--color-on-surface-variant);
 }
 
+/* ============================================================
+   Theme picker — grid of selectable theme packages.
+   Visual language: DaisyUI-style stage card.
+   Top half is the live themed background with two pill swatches
+   (primary + secondary), two outlined input mocks (one resting, one
+   focused in primary), and four "A" swatches (primary, secondary,
+   border, accent). Bottom half is a clean white label area with the
+   theme name.
+   ============================================================ */
+
+/* The page wrapper fills the dashboard content column and keeps the
+   theme grid in a vertically scrollable region below the page header
+   so 38+ themes don't grow the page past the viewport. */
+.theme-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  /* room on the right for the floating compact save bar */
+  padding-right: 0;
+}
+.theme-page-header {
+  flex: 0 0 auto;
+}
+.theme-page-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Stop the inner scrollbar from sticking to the floating save bar */
+  padding: 8px 4px 96px 0;
+  scrollbar-gutter: stable;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.theme-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
+  isolation: isolate;
+}
+.theme-card:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-outline-variant));
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--color-on-surface) 12%, transparent);
+}
+.theme-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.theme-card--active {
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 1.5px var(--color-primary),
+    0 12px 30px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+.theme-card--active:hover {
+  border-color: var(--color-primary);
+}
+
+/* Top half — themed stage with the live palette in action. */
+.theme-card-stage {
+  position: relative;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid var(--color-outline-variant);
+  overflow: hidden;
+}
+.theme-card-stage::after {
+  /* Subtle scrim so the white "A" text reads on bright backgrounds. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04),
+    rgba(0, 0, 0, 0.06)
+  );
+  pointer-events: none;
+}
+
+/* Row 1 — primary + secondary pill swatches. */
+.theme-card-pills {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.theme-card-pill {
+  flex: 1 1 0;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Row 2 — outlined input mocks. One resting (border color), one
+   focused (primary color) — this is the visual that surfaces the
+   theme's border + accent treatment in the card. */
+.theme-card-inputs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.theme-card-input {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--color-outline-variant);
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.05);
+}
+.theme-card-input--active {
+  box-shadow:
+    inset 0 1px 0 rgba(0, 0, 0, 0.05),
+    0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+/* Row 3 — four "A" palette swatches: primary, secondary, border, accent. */
+.theme-card-palettes {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: auto;
+}
+.theme-card-palette {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  font-family: var(--font-headline);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+.theme-card-palette:nth-child(3) {
+  /* The 3rd swatch is the border color — give it a visible inner ring
+     so the swatch doesn't disappear on low-contrast themes (e.g. onyx). */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.theme-card:hover .theme-card-palette {
+  transform: translateY(-1px);
+}
+
+/* Bottom half — clean white label area. */
+.theme-card-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px 16px;
+  background: var(--color-surface);
+}
+.theme-card-name {
+  font-family: var(--font-headline);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.theme-card--active .theme-card-name {
+  color: var(--color-primary);
+}
+.theme-card-id {
+  font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--color-on-surface-variant);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* Status badges floating over the stage. */
+.theme-card-active-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-primary) 95%, transparent);
+  color: var(--color-on-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--font-label);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+.theme-card-active-badge svg {
+  width: 12px;
+  height: 12px;
+}
+.theme-card-preview-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-surface) 65%, transparent);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline-variant);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--font-label);
+  backdrop-filter: blur(6px);
+}
+
 /* Responsive */
+
+/* ---------------- Mobile burger button ----------------
+   Hidden on desktop, revealed by the `@media (max-width: 900px)` block
+   below. Visually identical to `.dashboard-icon-btn` so the burger sits
+   in line with the theme / view-live buttons when the topbar
+   rearranges on mobile. */
+.dashboard-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid var(--color-outline-variant);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.dashboard-burger:hover {
+  color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  transform: translateY(-1px);
+}
+.dashboard-burger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------------- Mobile drawer backdrop ----------------
+   Renders behind the sidebar in the DOM but covers the whole viewport
+   when the drawer is open on mobile. Hidden on desktop. */
+.dashboard-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, #000 55%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.dashboard-backdrop.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
 @media (max-width: 900px) {
-  .dashboard-shell {
-    grid-template-columns: 1fr;
+  .dashboard-burger {
+    display: inline-flex;
   }
-  .dashboard-sidebar {
-    position: relative;
-    height: auto;
-    flex-direction: column;
+  .dashboard-backdrop {
+    display: block;
   }
   .dashboard-topbar {
+    /* Keep the topbar (with the burger/X) above the drawer and backdrop. */
+    z-index: 70;
     padding: 16px 18px 12px;
+    align-items: center;
+  }
+  .dashboard-topbar-left {
+    align-items: center;
+  }
+  .dashboard-topbar-eyebrow {
+    margin-bottom: 4px;
+  }
+  /* On mobile the sidebar becomes a fixed drawer that slides in from
+     the left. It is hidden off-screen by default and revealed by
+     `.is-open`. Width is slightly wider than the desktop sidebar to
+     give tap targets more room. */
+  .dashboard-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 86vw);
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Make sure the drawer can never be tapped-through while it sits
+       off-screen. */
+    pointer-events: none;
+  }
+  .dashboard-sidebar.is-open {
+    transform: translateX(0);
+    pointer-events: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+  .dashboard-main {
+    margin-left: 0;
   }
   .dashboard-content {
     padding: 18px 18px 80px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-sidebar {
+    /* Full-width drawer on very small screens for thumb reach. */
+    width: min(320px, 100vw);
   }
 }
 

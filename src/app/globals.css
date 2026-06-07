@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@import "./themes.css";
 
-:root {
+html {
   --font-space-grotesk: "Space Grotesk", sans-serif;
   --font-inter: "Inter", sans-serif;
 }
@@ -63,8 +64,17 @@
   --color-surface-bright: var(--color-surface-bright);
 }
 
-/* Dark Theme (Default) */
-.dark {
+/* Default theme = Nebula (the project default when no .theme-* class is set).
+   The other 7 themes are defined in ./themes.css as .theme-{id} classes.
+
+   NOTE: We use the `html` type selector (specificity 0,0,0,1) instead of
+   `:root` (specificity 0,0,1,0) here on purpose. Each `.theme-{id}` class
+   in themes.css has the same specificity as `:root` (0,0,1,0), and since
+   this block comes AFTER the imported themes.css in the compiled output,
+   using `:root` would always win by source order — meaning every theme
+   would silently render in nebula's colors. By using `html`, the theme
+   classes outrank us and the active theme actually applies. */
+html {
   --color-surface-container: #151a24;
   --color-tertiary: #d7e6ff;
   --color-tertiary-container: #c8d8f3;
@@ -116,61 +126,19 @@
   --color-surface-container-highest: #202632;
   --color-on-primary-container: #2e006c;
   --color-surface-bright: #262c39;
-}
 
-/* Light Theme */
-.light {
-  --color-surface-container: #f5f5f7;
-  --color-tertiary: #1a3a5c;
-  --color-tertiary-container: #d6e4f5;
-  --color-secondary-dim: #0891b2;
-  --color-on-error-container: #8b0020;
-  --color-secondary-fixed: #0891b2;
-  --color-primary: #7c3aed;
-  --color-inverse-primary: #c4b5fd;
-  --color-on-surface-variant: #5c5f66;
-  --color-inverse-on-surface: #fafafa;
-  --color-tertiary-dim: #1e3a5f;
-  --color-on-tertiary-fixed: #e6f0fa;
-  --color-on-secondary: #ffffff;
-  --color-on-primary-fixed-variant: #f3e8ff;
-  --color-background: #ffffff;
-  --color-primary-fixed-dim: #8b5cf6;
-  --color-secondary-fixed-dim: #06b6d4;
-  --color-on-surface: #1a1a1a;
-  --color-surface-container-high: #e8e8ea;
-  --color-on-background: #1a1a1a;
-  --color-inverse-surface: #1a1a1a;
-  --color-on-primary: #ffffff;
-  --color-on-tertiary: #ffffff;
-  --color-tertiary-fixed: #d6e4f5;
-  --color-primary-fixed: #7c3aed;
-  --color-error-container: #fcd3db;
-  --color-on-secondary-fixed-variant: #e0f7fa;
-  --color-error-dim: #be123c;
-  --color-on-tertiary-fixed-variant: #f0f4f8;
-  --color-primary-dim: #6d28d9;
-  --color-outline-variant: #cacaca;
-  --color-surface-container-low: #f0f0f2;
-  --color-tertiary-fixed-dim: #d6e4f5;
-  --color-surface-variant: #e0e0e2;
-  --color-on-secondary-fixed: #e0f7fa;
-  --color-outline: #9ca3af;
-  --color-error: #e11d48;
-  --color-primary-container: #f3e8ff;
-  --color-secondary: #0891b2;
-  --color-on-secondary-container: #001f24;
-  --color-surface-container-lowest: #ffffff;
-  --color-secondary-container: #cffafe;
-  --color-surface-dim: #e8e8ea;
-  --color-on-tertiary-container: #1a3a5c;
-  --color-on-error: #ffffff;
-  --color-surface-tint: #7c3aed;
-  --color-surface: #ffffff;
-  --color-on-primary-fixed: #ffffff;
-  --color-surface-container-highest: #d4d4d8;
-  --color-on-primary-container: #3b0764;
-  --color-surface-bright: #fafafa;
+  --frame-bg: #030712;
+  --frame-line: #1A1E28;
+  --frame-pattern: #1A1E28;
+  --lab-grid-line: #2A3140;
+  --contact-bg: #030712;
+  --header-border: rgba(255, 255, 255, 0.1);
+  --footer-border: rgba(255, 255, 255, 0.05);
+  --form-card-bg: #13171e;
+  --form-card-border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-soft: rgba(255, 255, 255, 0.2);
+  --surface-subtle: rgba(255, 255, 255, 0.05);
 }
 
 * {
@@ -179,52 +147,36 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   background-color: var(--color-background);
   color: var(--color-on-surface);
   font-family: var(--font-inter);
+  /* Prevent any element from introducing a horizontal scrollbar. */
+  overflow-x: hidden;
   /* Short, snappy theme-switch transition. The previous 0.3s
      caused a noticeable 300ms re-paint of the whole page on
      every toggle (the lag the user reported). */
   transition: background-color 0.15s linear, color 0.15s linear;
 }
 
-body.light {
-  background-color: #ffffff;
-  color: #1a1a1a;
-}
-
-/* Custom Scrollbar - Dark */
+/* Custom Scrollbar - Dark (all themes are dark-based) */
 ::-webkit-scrollbar {
   width: 6px;
 }
 
-.dark ::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
   background: var(--color-surface);
 }
 
-.dark ::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb {
   background: var(--color-surface-variant);
   border-radius: 10px;
 }
 
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary);
-}
-
-/* Custom Scrollbar - Light */
-.light ::-webkit-scrollbar-track {
-  background: #ffffff;
-}
-
-.light ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
-  border-radius: 10px;
-}
-
-.light ::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover {
   background: var(--color-primary);
 }
 
@@ -232,10 +184,6 @@ body.light {
   background: rgba(32, 38, 50, 0.4);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-}
-
-.light .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
 }
 
 .vertical-text {
@@ -252,6 +200,23 @@ body.light {
   }
 }
 
+/* ============================================================
+   Journey/Lab frame
+   Decorative bordered "rail" around the Journey/Work/TechStack/
+   Lab/Contact sections. The rail (1px line + 38px diagonal
+   pattern + 1px line) is 40px per side on md+ and 20px on
+   mobile so the content area stays wide on small screens.
+   ============================================================ */
+.journey-lab-frame {
+  --frame-rail: 20px;
+}
+
+@media (min-width: 768px) {
+  .journey-lab-frame {
+    --frame-rail: 40px;
+  }
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;
@@ -265,17 +230,18 @@ body.light {
 .tab-content {
   display: none;
   opacity: 0;
-  transition: opacity 0.5s ease;
 }
 
 .tab-content.active {
   display: block;
-  opacity: 1;
+  animation: journey-tab-fade-in 0.4s ease forwards;
 }
 
 .active-tab {
   background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
   color: white;
+  box-shadow: 0 4px 14px color-mix(in srgb, #7c3aed 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .inactive-tab {
@@ -283,8 +249,218 @@ body.light {
   color: var(--color-on-surface-variant);
 }
 
-.light .inactive-tab {
-  background: rgba(0, 0, 0, 0.05);
+.inactive-tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-on-surface);
+}
+
+/* (light-mode overrides removed — all 8 themes are dark-based) */
+
+/* ============================================================
+   Journey timeline (paragraph style)
+   No cards, no borders, no backgrounds. Just flowing text
+   on a single continuous vertical line. The dot glows on
+   hover and stays lit for the `isCurrent` entry.
+   ============================================================ */
+.journey-timeline {
+  --rail-w: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+/* One continuous vertical line through every dot */
+.journey-timeline::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail-w) / 2);
+  transform: translateX(-50%);
+  top: 0.875rem;
+  bottom: 0.875rem;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-outline-variant) 55%, transparent) 8%,
+    color-mix(in srgb, var(--color-outline-variant) 55%, transparent) 92%,
+    transparent 100%
+  );
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.journey-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rail-w) 1fr;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+}
+
+.journey-rail {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.4375rem;
+  position: relative;
+}
+
+.journey-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-outline-variant);
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  transition: background 0.3s ease, border-color 0.3s ease,
+    box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* Glow: on hover OR on the current entry */
+.journey-entry--current .journey-dot,
+.journey-entry:hover .journey-dot {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px
+      color-mix(in srgb, var(--color-primary) 18%, transparent),
+    0 0 16px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  transform: scale(1.08);
+}
+
+.journey-content {
+  min-width: 0;
+}
+
+.journey-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.journey-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.journey-title {
+  font-family: var(--font-headline);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  line-height: 1.3;
+  margin: 0;
+  letter-spacing: -0.01em;
+  transition: color 0.25s ease;
+}
+
+.journey-entry:hover .journey-title {
+  color: var(--color-primary);
+}
+
+.journey-org {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-secondary);
+  line-height: 1.4;
+}
+
+.journey-period {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.4;
+  padding-top: 0.1875rem;
+  letter-spacing: 0.01em;
+}
+
+.journey-bullets {
+  list-style: none;
+  margin: 0.5rem 0 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+}
+
+.journey-bullet {
+  position: relative;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-on-surface-variant);
+  padding-left: 1rem;
+}
+
+.journey-bullet::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 2px;
+  background: var(--color-secondary);
+  border-radius: 1px;
+}
+
+.journey-description {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-on-surface-variant);
+  margin: 0.5rem 0 0 0;
+}
+
+@keyframes journey-tab-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 479px) {
+  .journey-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .journey-timeline {
+    --rail-w: 36px;
+  }
+  .journey-entry {
+    gap: 1rem;
+  }
+  .journey-title {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .journey-timeline {
+    --rail-w: 40px;
+  }
+  .journey-entry {
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+  }
+  .journey-title {
+    font-size: 1.125rem;
+  }
 }
 
 @keyframes spin {
@@ -341,10 +517,7 @@ body.light {
   color: white;
 }
 
-.light ::selection {
-  background-color: rgba(124, 58, 237, 0.3);
-  color: #1a1a1a;
-}
+/* (light-mode selection removed — all 8 themes are dark-based) */
 
 /* Loading Screen Animations */
 @keyframes slideUp {
@@ -729,4 +902,38 @@ body.light {
 .ui-select--md {
   height: 42px;
   min-width: 180px;
+}
+
+/* ============================================================
+   Performance utilities.
+   ============================================================ */
+
+/* Off-screen optimization. Sections below the fold that opt-in
+   to this class get a tiny intrinsic-size placeholder until they
+   scroll into view, so the browser can skip layout/paint for
+   them. Apply to a wrapping <section> only when its layout is
+   self-contained (no absolutely-positioned children that escape
+   the section's box). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 600px;
+}
+
+/* Global respect for the OS-level "reduce motion" preference.
+   Kills infinite animations, transitions, and smooth scrolling
+   so vestibular-sensitive users and low-end devices get a still
+   experience. Per-component overrides (e.g. ParticleWave,
+   LoadingScreen) still short-circuit their own loops. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
