@@ -5,6 +5,10 @@
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-on-surface);
+  /* Stop iOS from inflating text on landscape rotation — the default
+     `auto` value causes a visible text resize jump. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .dashboard-main {
@@ -54,6 +58,27 @@
   gap: 24px;
 }
 
+/* Sidebar header — the sticky bar at the top of the drawer that
+   holds the brand on the left and the close button on the right.
+   It is sticky inside the (fixed) sidebar so it stays visible while
+   the nav list is scrolled. */
+.dashboard-sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  /* Pull the bar to the edges of the sidebar (which has its own
+     22/16 padding) so the brand mark sits flush with the drawer
+     edge. */
+  margin: -22px -16px 0;
+  padding: 22px 16px 12px;
+}
+
 .dashboard-brand {
   display: flex;
   align-items: center;
@@ -61,16 +86,43 @@
   padding: 4px 8px;
   text-decoration: none;
   color: var(--color-on-surface);
-  /* Keep the brand pinned to the top of the sidebar so it's always
-     visible, even when the nav is scrolled. */
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  margin: -22px -16px 0;
-  padding: 22px 16px 12px;
+  /* Let the brand grow to fill the row so the close button is
+     pushed to the right edge of the drawer. */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Close button inside the drawer header. Hidden on desktop (where the
+   drawer concept doesn't exist) and only revealed on mobile when the
+   drawer is open. The button is removed from the layout entirely
+   when hidden so it doesn't take up tap-target space. */
+.dashboard-sidebar-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  margin-right: -4px;
+  border-radius: 9px;
+  border: 1px solid var(--color-outline-variant);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.dashboard-sidebar-close:hover {
+  color: var(--color-on-surface);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  transform: translateY(-1px);
+}
+.dashboard-sidebar-close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 .dashboard-brand-mark {
   display: inline-flex;
@@ -141,6 +193,8 @@
   font-size: 13.5px;
   color: var(--color-on-surface-variant);
   text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background 0.18s ease, color 0.18s ease;
 }
 .dashboard-nav-link:hover {
@@ -248,7 +302,25 @@
   font-weight: 500;
   color: var(--color-on-surface-variant);
   background: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
+  /* `min-width: 0` lets the inner spans shrink + ellipsis inside the
+     flex pill. */
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
   transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.dashboard-save-pill-primary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dashboard-save-pill-suffix {
+  color: var(--color-on-surface-variant);
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+  /* Collapsed by default on narrow screens — restored in the
+     `min-width: 700px` block below. */
+  display: none;
 }
 .dashboard-save-dot {
   width: 7px;
@@ -293,6 +365,8 @@
   color: var(--color-on-surface-variant);
   font-size: 16px;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 .dashboard-icon-btn:hover {
@@ -449,10 +523,18 @@
   border: 1px solid var(--color-outline-variant);
   border-radius: 9px;
   padding: 10px 12px;
-  font-size: 13.5px;
+  /* 16px minimum prevents iOS Safari from auto-zooming into the field on
+     focus (it triggers when the computed font-size is below 16px). The
+     value is still readable on desktop — it's the WCAG-recommended
+     minimum for body text on touch devices. */
+  font-size: 16px;
   font-family: var(--font-inter);
   outline: none;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  /* Avoid the iOS double-tap-to-zoom gesture triggering on tap-and-hold
+     over a field. Lets the user dismiss the keyboard / scroll the
+     viewport without surprising zoom. */
+  touch-action: manipulation;
 }
 .dash-textarea {
   min-height: 96px;
@@ -555,6 +637,11 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
+  /* Touch polish: kill the 300ms tap delay and the default iOS blue
+     flash, and prevent the page from being panned around when the user
+     taps inside a button. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease,
     border-color 0.18s ease;
 }
@@ -686,15 +773,18 @@
 }
 @media (max-width: 640px) {
   .dash-savebar--floating {
-    right: 12px;
-    bottom: 12px;
-    left: 12px;
+    /* Pull the bar up out from under the iOS home indicator /
+       Android gesture bar. `max()` falls back to 12px on devices
+       without a safe-area inset. */
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
     max-width: none;
   }
   .dash-savebar--compact {
     top: 76px;
-    right: 12px;
-    left: 12px;
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
     max-width: none;
   }
 }
@@ -822,6 +912,8 @@
   width: 100%;
   text-align: left;
   color: var(--color-on-surface);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .dash-item.is-open .dash-item-head {
   border-bottom-color: var(--color-outline-variant);
@@ -1052,6 +1144,57 @@
 @media (max-width: 1100px) {
   .dash-edit-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Overview secondary row — "Welcome back" + "Recent activity".
+   Default 1.4fr/1fr on desktop collapses to a single column below the
+   dashboard's mobile breakpoint so both cards span full width. */
+.dash-overview-secondary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+}
+@media (max-width: 900px) {
+  .dash-overview-secondary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* FieldArray item action bar (move up/down + remove).
+   Default is a space-between row. On phones the controls stack so
+   the move buttons aren't crushed and the remove button gets a full
+   tap target. */
+.dash-item-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-outline-variant);
+}
+.dash-item-actions-left {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .dash-item-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dash-item-actions-left {
+    width: 100%;
+  }
+  .dash-item-actions-left .dash-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .dash-item-actions > .dash-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -1389,6 +1532,8 @@
   font-size: 18px;
   cursor: pointer;
   padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 .dashboard-burger:hover {
@@ -1421,6 +1566,30 @@
   visibility: visible;
 }
 
+/* ============================================================
+   Responsive — mobile / tablet breakpoints.
+   900px  → drawer replaces fixed sidebar, burger shows
+   700px  → topbar becomes a two-row layout, description hides,
+            save pill text condenses, label chips wrap
+   600px  → touch targets bumped to 40×40, PageHeader actions
+            wrap below title, form grid gap tightens, card
+            padding reduces, sub-headline hidden
+   480px  → drawer goes full-width, save pill collapses to a
+            coloured dot, modal padding shrinks, even tighter
+            spacing across the board
+   ============================================================ */
+
+/* Show the save-pill suffix (timestamp / error message) on wider
+   screens where there's enough room. */
+@media (min-width: 701px) {
+  .dashboard-save-pill-suffix {
+    display: inline;
+  }
+  .dashboard-save-pill-suffix::before {
+    content: " · ";
+  }
+}
+
 @media (max-width: 900px) {
   .dashboard-burger {
     display: inline-flex;
@@ -1429,8 +1598,11 @@
     display: block;
   }
   .dashboard-topbar {
-    /* Keep the topbar (with the burger/X) above the drawer and backdrop. */
-    z-index: 70;
+    /* Sits above the backdrop so the burger remains visible when
+       the drawer is closed. The drawer is above the topbar (see
+       `.dashboard-sidebar` z-index below) so its close button is
+       always tappable while the drawer is open. */
+    z-index: 50;
     padding: 16px 18px 12px;
     align-items: center;
   }
@@ -1450,7 +1622,10 @@
     left: 0;
     bottom: 0;
     width: min(280px, 86vw);
-    z-index: 60;
+    /* Above the topbar (50) and the backdrop (40) so the close
+       button inside the drawer header is always tappable while the
+       drawer is open. */
+    z-index: 80;
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     /* Make sure the drawer can never be tapped-through while it sits
@@ -1461,12 +1636,124 @@
     transform: translateX(0);
     pointer-events: auto;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    /* Contain the scroll within the drawer so the page behind it
+       doesn't bounce when the user reaches the top/bottom of the
+       nav list (a common iOS Safari "rubber band" annoyance). */
+    overscroll-behavior: contain;
+  }
+  /* Reveal the drawer's close (X) button only when the drawer is
+     actually open. On desktop the drawer concept doesn't exist so
+     the button stays hidden. */
+  .dashboard-sidebar.is-open .dashboard-sidebar-close {
+    display: inline-flex;
   }
   .dashboard-main {
     margin-left: 0;
   }
   .dashboard-content {
-    padding: 18px 18px 80px;
+    /* Bottom padding clears the iOS home indicator on notched
+       devices. The 80px is the height of the floating save bar
+       plus breathing room. */
+    padding: 18px 18px calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  /* The nav links are the most-tapped element in the dashboard — give
+     them a touch-target bump (Apple HIG ≥ 44px) on touch devices. */
+  .dashboard-nav-link {
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+  .dashboard-icon-btn,
+  .dashboard-burger {
+    /* Bump from 36 → 40 to meet the 44px touch target with margin. */
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Topbar collapses to two rows on phones. Row 1 is burger + title,
+     row 2 is the save pill (compact) + secondary actions. The
+     description text is hidden because the title block already
+     conveys the section. */
+  .dashboard-topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 16px 10px;
+  }
+  .dashboard-topbar-left {
+    align-items: center;
+    gap: 10px;
+  }
+  .dashboard-topbar-right {
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    /* Indent the right column so its start aligns with the title
+       (burger 40 + 10 gap). */
+    padding-left: 50px;
+  }
+  .dashboard-topbar-title {
+    font-size: 21px;
+  }
+  .dashboard-topbar-sub {
+    display: none;
+  }
+  .dashboard-topbar-eyebrow {
+    margin-bottom: 2px;
+  }
+  /* Condense the save pill — keep the dot + short status, drop the
+     timestamp that breaks the line on narrow screens. The full label
+     is still available on hover (title attr on the pill itself). */
+  .dashboard-save-pill {
+    padding: 4px 10px 4px 8px;
+    font-size: 11.5px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* PageHeader with a trailing `.dash-section-actions` slot — the
+     actions wrap onto a new line below the title. */
+  .dash-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .dash-section-actions {
+    width: 100%;
+  }
+  .dash-section-actions .dash-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  /* Forms: tighten the column min so two columns fit on wider
+     phones (e.g. 414px), and shrink the gap. */
+  .dash-form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .dash-card {
+    padding: 18px;
+  }
+  .dash-item-body {
+    padding: 14px 14px 16px;
+    gap: 12px;
+  }
+  .dash-stat-card {
+    padding: 16px;
+  }
+  .dash-stat-value {
+    font-size: 24px;
+  }
+  .dash-item-head {
+    padding: 12px 14px;
+  }
+  /* Drag handle is a 22×22 grab area on desktop — bump to a more
+     touchable 28×28 below the 700px breakpoint. */
+  .dash-item-handle {
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -1475,6 +1762,112 @@
     /* Full-width drawer on very small screens for thumb reach. */
     width: min(320px, 100vw);
   }
+  .dashboard-content {
+    /* Bottom padding includes the iOS home-indicator safe-area on
+       notched devices so the save bar / toast can never sit on top
+       of content the user is reading. */
+    padding: 14px 14px calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .dashboard-topbar {
+    padding: 10px 12px 8px;
+    gap: 8px;
+  }
+  .dashboard-topbar-right {
+    padding-left: 0;
+  }
+  .dashboard-topbar-title {
+    font-size: 19px;
+  }
+  .dashboard-card {
+    padding: 16px;
+  }
+  .dash-card {
+    padding: 16px;
+  }
+  .dash-item-body {
+    padding: 12px 12px 14px;
+  }
+  .dash-overview-secondary {
+    gap: 14px;
+    margin-top: 18px;
+  }
+  /* The save pill collapses to a coloured dot + the most important
+     word ("Saved", "Saving…", "Ready", etc.) so it still telegraphs
+     state without taking up row space. */
+  .dashboard-save-pill {
+    padding: 4px 8px 4px 7px;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    max-width: 110px;
+  }
+  .dashboard-save-pill span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Modal: less padding on phones, the title is allowed to wrap. */
+  .dash-modal {
+    padding: 18px;
+    border-radius: 14px;
+  }
+  .dash-modal-backdrop {
+    padding: 12px;
+  }
+  .dash-modal-title {
+    font-size: 16px;
+  }
+  /* Activity rows: time gets a bit cramped at this width, so we
+     stack the row vertically and let the time wrap below. */
+  .dash-activity-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px 10px;
+    padding: 10px 12px;
+  }
+  .dash-activity-kind {
+    order: 0;
+  }
+  .dash-activity-message {
+    order: 2;
+    flex: 1 1 100%;
+    line-height: 1.4;
+  }
+  .dash-activity-time {
+    order: 1;
+    margin-left: auto;
+    font-size: 10.5px;
+  }
+  /* Section eyebrow gets a smaller font on phones. */
+  .dashboard-topbar-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* ============================================================
+   Safe-area & notched devices
+   ============================================================ */
+
+/* iOS home indicator + Android gesture bar safe-area support.
+   `env(safe-area-inset-*)` returns 0 on devices without a notch, so
+   the `max()` form is safe to use unconditionally and pushes
+   bottom-anchored UI out from under the home indicator. */
+.dash-savebar--floating {
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right));
+}
+.dash-savebar--compact {
+  bottom: auto;
+  top: 88px;
+  right: max(24px, env(safe-area-inset-right));
+}
+.dash-modal-backdrop {
+  /* The 20px is the visual gutter above the home indicator. */
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+.dash-toast {
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right));
 }
 
 /* ---------------- Featured-posts counter pill ---------------- */

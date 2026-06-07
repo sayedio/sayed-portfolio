@@ -169,17 +169,8 @@ export function FieldArray<T>({
             {opened ? (
               <div className="dash-item-body">
                 {renderBody(item, (next) => updateAt(i, next), i)}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginTop: 8,
-                    paddingTop: 12,
-                    borderTop: "1px dashed var(--color-outline-variant)",
-                  }}
-                >
-                  <div style={{ display: "flex", gap: 6 }}>
+                <div className="dash-item-actions">
+                  <div className="dash-item-actions-left">
                     {reorderable ? (
                       <>
                         <button

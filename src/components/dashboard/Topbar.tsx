@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import Link from "next/link";
 import type { IconType } from "react-icons";
-import { HiX } from "react-icons/hi";
 import { useEditor } from "@/lib/admin/editor";
 import { PANEL_BY_SLUG } from "@/lib/admin/panels";
 import { getIcon } from "@/lib/icon-registry";
@@ -39,23 +38,33 @@ export function Topbar() {
 
   const panel = PANEL_BY_SLUG[slug];
 
-  const statusLabel =
-    status.state === "saving"
-      ? "Saving…"
-      : status.state === "saved"
-        ? `Saved · ${formatTime(status.at)}`
-        : status.state === "error"
-          ? `Error: ${status.message}`
-          : "Ready";
-
+  const statusState = status.state;
   const statusTone =
-    status.state === "saving"
+    statusState === "saving"
       ? "is-saving"
-      : status.state === "saved"
+      : statusState === "saved"
         ? "is-saved"
-        : status.state === "error"
+        : statusState === "error"
           ? "is-error"
           : "is-idle";
+
+  // The pill text is split into a primary label (e.g. "Saved", "Saving…")
+  // and an optional suffix (e.g. the save timestamp). On narrow
+  // screens CSS hides the suffix so the pill never has to wrap.
+  const statusPrimary =
+    statusState === "saving"
+      ? "Saving…"
+      : statusState === "saved"
+        ? "Saved"
+        : statusState === "error"
+          ? "Error"
+          : "Ready";
+  const statusSuffix =
+    statusState === "saved"
+      ? formatTime(status.at)
+      : statusState === "error"
+        ? status.message
+        : null;
 
   return (
     <header className="dashboard-topbar">
@@ -63,11 +72,11 @@ export function Topbar() {
         type="button"
         className="dashboard-burger"
         onClick={toggle}
-        aria-label={isOpen ? "Close navigation" : "Open navigation"}
+        aria-label="Open navigation"
         aria-expanded={isOpen}
         aria-controls="dashboard-sidebar"
       >
-        {isOpen ? <HiX aria-hidden="true" /> : MenuIcon ? <MenuIcon aria-hidden="true" /> : null}
+        {MenuIcon ? <MenuIcon aria-hidden="true" /> : null}
       </button>
 
       <div className="dashboard-topbar-left">
@@ -89,7 +98,10 @@ export function Topbar() {
           aria-live="polite"
         >
           <span className="dashboard-save-dot" />
-          <span>{statusLabel}</span>
+          <span className="dashboard-save-pill-primary">{statusPrimary}</span>
+          {statusSuffix ? (
+            <span className="dashboard-save-pill-suffix">{statusSuffix}</span>
+          ) : null}
         </div>
 
         <Link

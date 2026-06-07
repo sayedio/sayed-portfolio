@@ -73,14 +73,7 @@ export function OverviewCards() {
         })}
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.4fr 1fr",
-          gap: 18,
-          marginTop: 24,
-        }}
-      >
+      <div className="dash-overview-secondary">
         <div className="dash-card">
           <div className="dash-card-title">Welcome back, {snapshot.site.author.name}</div>
           <div className="dash-card-sub">

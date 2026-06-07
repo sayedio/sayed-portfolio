@@ -44,6 +44,23 @@ export function DashboardNavProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // Escape closes the mobile drawer. The drawer is the only overlay that
+  // owns the Escape key in the dashboard — modals (ConfirmDialog) handle
+  // their own dismissal and stop propagation, so this listener only fires
+  // for plain key presses on the document while the drawer is open.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isOpen]);
+
   // Lock body scroll while the drawer is open so the page behind it
   // doesn't scroll on touch devices.
   useEffect(() => {
