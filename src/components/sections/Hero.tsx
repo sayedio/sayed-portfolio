@@ -1,7 +1,5 @@
 "use client";
 
- 
-
 // The icon registry in this file is a module-level Map. The looked-up
 // component reference is stable across renders, but the React 19
 // static-components rule cannot statically verify this and therefore flags
@@ -18,11 +16,10 @@ export default function Hero({ data }: { data: HeroData }) {
   return (
     <section
       className="sticky top-0 min-h-screen flex flex-col justify-center items-center px-4 sm:px-8 lg:px-24 overflow-hidden bg-[var(--color-surface)] z-0 w-full"
-      id="home"
-    >
+      id="home">
       <div className="absolute inset-0 overflow-hidden z-0">
         <ParticleWave />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[clamp(300px,70vw,800px)] h-[clamp(300px,70vw,800px)] bg-[var(--color-primary)]/5 rounded-full blur-[150px]"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[clamp(300px,70vw,800px)] h-[clamp(300px,70vw,800px)] bg-primary/8 rounded-full blur-[150px]"></div>
       </div>
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-[1024px] mx-auto px-4 w-full">
@@ -49,8 +46,7 @@ export default function Hero({ data }: { data: HeroData }) {
 
 function HeroButton({ cta }: { cta: HeroCTA }) {
   const Icon = useMemo(() => getIcon(cta.icon), [cta.icon]);
-  const className =
-    cta.variant === "primary" ? "btn-gh" : "btn-li";
+  const className = cta.variant === "primary" ? "btn-gh" : "btn-li";
 
   return (
     <a
@@ -58,8 +54,7 @@ function HeroButton({ cta }: { cta: HeroCTA }) {
       {...(cta.external
         ? { target: "_blank", rel: "noopener noreferrer" }
         : {})}
-      className={className}
-    >
+      className={className}>
       {Icon && <Icon />}
       {cta.label}
     </a>
