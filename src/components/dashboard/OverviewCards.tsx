@@ -77,9 +77,8 @@ export function OverviewCards() {
         <div className="dash-card">
           <div className="dash-card-title">Welcome back, {snapshot.site.author.name}</div>
           <div className="dash-card-sub">
-            {snapshot.site.tagline} — you can edit every section of your portfolio from the sidebar.
-            All edits are saved to <code>src/data/*.json</code> for now. Authentication and a real
-            backend will land in a follow-up.
+            {snapshot.site.tagline} - you can edit every section of your portfolio from the sidebar.
+            All edits are saved directly to Neon PostgreSQL and take effect immediately across the site.
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
             {PANELS.filter((p) => p.group === "content" && p.domain).map((p) => {
@@ -104,7 +103,7 @@ export function OverviewCards() {
             <div className="dash-activity-empty">Loading…</div>
           ) : activity.length === 0 ? (
             <div className="dash-activity-empty">
-              No activity yet — make a change on any panel to see it here.
+              No activity yet - make a change on any panel to see it here.
             </div>
           ) : (
             <div className="dash-activity">

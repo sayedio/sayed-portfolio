@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
 import type {
   AboutData,
   ContactData,
@@ -25,21 +27,23 @@ async function persistAndRecord(
   data: unknown,
 ): Promise<SaveResult> {
   try {
+    await requireAdmin();
     const mtime = await writeDomain(domain, data);
     const savedAt = Date.now();
-    recordActivity({
+    await recordActivity({
       kind: "save",
       domain,
       message: `Saved ${displayName}`,
     });
+    revalidatePath("/", "layout");
     return { ok: true, message: "Saved", savedAt, mtime };
   } catch (err) {
     const error = err instanceof Error ? err.message : "Unknown error";
-    recordActivity({
+    await recordActivity({
       kind: "save",
       domain,
       message: `Failed to save ${displayName}: ${error}`,
-    });
+    }).catch(() => {});
     return { ok: false, error };
   }
 }

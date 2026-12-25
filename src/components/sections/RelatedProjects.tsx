@@ -11,7 +11,7 @@ interface RelatedProjectsProps {
 
 /**
  * "Keep exploring" rail at the bottom of a case study. Shows the next
- * two projects (ordered) — or fewer if there aren't enough. Skips the
+ * two projects (ordered) - or fewer if there aren't enough. Skips the
  * current project.
  */
 export function RelatedProjects({ currentId, projects }: RelatedProjectsProps) {

@@ -317,7 +317,7 @@ function renderBlockFields(
     case "divider":
       return (
         <p className="dash-field dash-field--full" style={{ color: "#888" }}>
-          A horizontal rule — no content to edit.
+          A horizontal rule - no content to edit.
         </p>
       );
   }

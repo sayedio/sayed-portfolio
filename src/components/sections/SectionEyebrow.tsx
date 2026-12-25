@@ -12,7 +12,7 @@ interface SectionEyebrowProps {
 /**
  * Small, premium section header used throughout the case-study page.
  * Combines a mono index, a letter-spaced uppercase label, and a hairline
- * divider — Vercel/Linear-style.
+ * divider - Vercel/Linear-style.
  */
 export function SectionEyebrow({ label, index, hint }: SectionEyebrowProps) {
   return (

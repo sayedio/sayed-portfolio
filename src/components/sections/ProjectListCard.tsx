@@ -49,7 +49,6 @@ export function ProjectListCard({ project, highlightQuery }: ProjectListCardProp
   const StatusIcon = status.Icon;
   const q = highlightQuery?.trim() ?? "";
   const cover = project.images?.[0] ?? project.image;
-  const services = (project.services ?? []).slice(0, 3);
 
   return (
     <Link
@@ -91,25 +90,7 @@ export function ProjectListCard({ project, highlightQuery }: ProjectListCardProp
           {q ? <Highlight text={project.tagline} query={q} /> : project.tagline}
         </p>
         <div className="project-list-card-foot">
-          {services.length > 0 ? (
-            <ul className="project-list-card-services">
-              {services.map((s) => (
-                <li
-                  key={s}
-                  className="project-list-card-service"
-                >
-                  {q ? <Highlight text={s} query={q} /> : s}
-                </li>
-              ))}
-              {(project.services ?? []).length > 3 ? (
-                <li className="project-list-card-service project-list-card-service--muted">
-                  +{(project.services ?? []).length - 3}
-                </li>
-              ) : null}
-            </ul>
-          ) : (
-            <span />
-          )}
+          <span />
           <span className="project-list-card-cta">
             Read case study <HiOutlineArrowUpRight className="text-base" />
           </span>

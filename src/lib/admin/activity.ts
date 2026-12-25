@@ -1,32 +1,55 @@
 import "server-only";
 
+import { db, ensureSchema } from "@/lib/db";
 import type { ActivityEntry } from "@/lib/admin/types";
 
 /**
- * Tiny in-memory activity log for the dashboard. Resets on server restart.
- * When a real backend lands, swap this for a persisted log table.
+ * PostgreSQL-backed activity log for the admin dashboard.
  */
 
-const log: ActivityEntry[] = [];
-const MAX_ENTRIES = 200;
-
-let counter = 0;
-
-export function recordActivity(entry: Omit<ActivityEntry, "id" | "ts">): ActivityEntry {
-  const full: ActivityEntry = {
-    id: `act-${Date.now()}-${counter++}`,
-    ts: Date.now(),
+export async function recordActivity(
+  entry: Omit<ActivityEntry, "id" | "ts">,
+): Promise<ActivityEntry> {
+  await ensureSchema();
+  const res = await db.query<{ id: number; created_at: Date }>(
+    `INSERT INTO dashboard_activity (kind, domain, message)
+     VALUES ($1, $2, $3)
+     RETURNING id, created_at`,
+    [entry.kind, entry.domain ?? "system", entry.message],
+  );
+  const row = res.rows[0];
+  return {
+    id: `act-${row.id}`,
+    ts: new Date(row.created_at).getTime(),
     ...entry,
   };
-  log.unshift(full);
-  if (log.length > MAX_ENTRIES) log.length = MAX_ENTRIES;
-  return full;
 }
 
-export function getActivity(limit = 50): ActivityEntry[] {
-  return log.slice(0, limit);
+export async function getActivity(limit = 50): Promise<ActivityEntry[]> {
+  await ensureSchema();
+  const res = await db.query<{
+    id: number;
+    kind: ActivityEntry["kind"];
+    domain: string;
+    message: string;
+    created_at: Date;
+  }>(
+    `SELECT id, kind, domain, message, created_at
+     FROM dashboard_activity
+     ORDER BY created_at DESC
+     LIMIT $1`,
+    [limit],
+  );
+  return res.rows.map((r) => ({
+    id: `act-${r.id}`,
+    kind: r.kind,
+    domain: r.domain as ActivityEntry["domain"],
+    message: r.message,
+    ts: new Date(r.created_at).getTime(),
+  }));
 }
 
-export function clearActivity(): void {
-  log.length = 0;
+export async function clearActivity(): Promise<void> {
+  await ensureSchema();
+  await db.query(`DELETE FROM dashboard_activity`);
 }

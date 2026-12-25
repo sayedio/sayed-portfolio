@@ -7,7 +7,7 @@ import { Topbar } from "@/components/dashboard/Topbar";
 
 /**
  * Backdrop rendered behind the mobile drawer. Lives next to the sidebar
- * in the DOM and is hidden on desktop — CSS shows it only when the
+ * in the DOM and is hidden on desktop - CSS shows it only when the
  * drawer is open below the mobile breakpoint.
  */
 function DashboardBackdrop() {

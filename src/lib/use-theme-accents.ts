@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 export interface ThemeAccents {
   /** `--color-tertiary` (the theme's accent / third highlight color). */
@@ -70,14 +70,10 @@ export function useThemeAccents(
   themeIds: readonly string[],
 ): Record<string, ThemeAccents> {
   const key = useMemo(() => themeIds.join("|"), [themeIds]);
-  const [vars, setVars] = useState<Record<string, ThemeAccents>>(() =>
-    typeof document === "undefined" ? {} : readVars(themeIds),
-  );
 
-  useEffect(() => {
-    setVars(readVars(themeIds));
+  return useMemo(
+    () => (typeof document === "undefined" ? {} : readVars(themeIds)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-
-  return vars;
+    [key],
+  );
 }

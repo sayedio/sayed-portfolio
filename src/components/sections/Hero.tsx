@@ -15,26 +15,32 @@ import "./Hero.css";
 export default function Hero({ data }: { data: HeroData }) {
   return (
     <section
-      className="sticky top-0 min-h-screen flex flex-col justify-center items-center px-4 sm:px-8 lg:px-24 overflow-hidden bg-[var(--color-surface)] z-0 w-full"
+      className="hero-section sticky top-0 min-h-screen flex flex-col justify-center items-center px-4 sm:px-8 lg:px-24 overflow-hidden bg-[var(--color-surface)] z-0 w-full"
       id="home">
-      <div className="absolute inset-0 overflow-hidden z-0">
+      <div className="absolute inset-0 overflow-hidden z-0" aria-hidden>
         <ParticleWave />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[clamp(300px,70vw,800px)] h-[clamp(300px,70vw,800px)] bg-primary/8 rounded-full blur-[150px]"></div>
+        <div className="hero-ambient" />
+        <div className="hero-scrim" />
+        <div className="hero-vignette" />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center text-center max-w-[1024px] mx-auto px-4 w-full">
-        <h1 className="font-headline text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-4 sm:mb-6">
-          <span className="block">{data.headline}</span>
-          <span className="block mt-1 hero-gradient-text">
-            {data.highlight}
+      <div className="hero-content relative z-10 flex flex-col items-center text-center max-w-[1100px] mx-auto px-4 w-full">
+        <h1 className="hero-title">
+          <span className="hero-title-name hero-reveal" style={{ "--d": "80ms" } as React.CSSProperties}>
+            {data.headline}
+          </span>
+          <span className="hero-title-role hero-reveal" style={{ "--d": "160ms" } as React.CSSProperties}>
+            <span className="hero-gradient-text">{data.highlight}</span>
           </span>
         </h1>
 
-        <p className="font-body text-[var(--color-on-surface-variant)] text-sm sm:text-base md:text-lg max-w-md sm:max-w-lg leading-relaxed mb-8 sm:mb-10">
+        <div className="hero-horizon" data-wave-anchor aria-hidden />
+
+        <p className="hero-desc hero-reveal" style={{ "--d": "260ms" } as React.CSSProperties}>
           {data.description}
         </p>
 
-        <div className="hero-btns" data-reveal>
+        <div className="hero-btns hero-reveal" style={{ "--d": "360ms" } as React.CSSProperties}>
           {data.ctas.map((cta) => (
             <HeroButton key={cta.id} cta={cta} />
           ))}

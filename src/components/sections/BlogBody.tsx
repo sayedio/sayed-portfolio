@@ -65,7 +65,7 @@ function BlockRenderer({ block }: { block: BlogBlock }) {
       return (
         <blockquote className="blog-prose-quote">
           <p>{block.text}</p>
-          {block.cite ? <cite>— {block.cite}</cite> : null}
+          {block.cite ? <cite>,  {block.cite}</cite> : null}
         </blockquote>
       );
 

@@ -16,12 +16,7 @@ type RGB = [number, number, number];
 
 /**
  * Read a CSS custom property from <html> and parse it as an [r, g, b]
- * triple. We use this at the start of each frame to pick up the active
- * theme's primary/secondary colors so the wave re-tints instantly when
- * the user switches themes in the dashboard (no full reload needed).
- *
- * The CSS values are authored in `themes.css` as 6-digit hex like
- * `#bd9dff`; 3-digit shorthand is supported for resilience.
+ * triple so the wave re-tints instantly when the theme changes.
  */
 function readThemeColor(varName: string): RGB {
   if (typeof document === "undefined") return [135, 185, 235];
@@ -47,35 +42,87 @@ function readThemeColor(varName: string): RGB {
 const rgba = (rgb: RGB, alpha: number) =>
   `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
 
+const COLS = 90;
+const ROWS = 26;
+const DEPTH = 260;
+const AMPLITUDE = 52;
+const SPEED = 0.00085;
+const FREQ_X = 2.1;
+const FREQ_Z = 1.2;
+const WAVE_OFFSET = 14;
+const FOV = 420;
+const DRIFT_COUNT = 110;
+/** Frame budget used to normalise per-frame motion to 60fps units. */
+const FRAME_MS = 1000 / 60;
+
+/*
+ * Everything that depends only on the column/row index is computed once.
+ * Per frame we only evaluate two sines and one cosine per grid point and
+ * project each point a single time, then reuse it for rows, columns and
+ * node dots.
+ */
+const xNorms = new Float32Array(COLS);
+const shapes = new Float32Array(COLS);
+const leftW = new Float32Array(COLS);
+const rightW = new Float32Array(COLS);
+const gaps = new Float32Array(COLS);
+for (let c = 0; c < COLS; c++) {
+  const xNorm = c / (COLS - 1) - 0.5;
+  xNorms[c] = xNorm;
+  const taper = Math.pow(1 - Math.abs(xNorm), 5);
+  const collision = 1 + 1.6 * Math.exp(-xNorm * xNorm * 24);
+  shapes[c] = taper * collision;
+  leftW[c] = 0.5 * (1 - Math.tanh((xNorm + 0.02) * 5));
+  rightW[c] = 0.5 * (1 + Math.tanh((xNorm - 0.02) * 5));
+  gaps[c] = Math.pow(1 - Math.abs(xNorm) * 2, 3);
+}
+const zNorms = new Float32Array(ROWS);
+const rowScale = new Float32Array(ROWS);
+const rowGlow = new Float32Array(ROWS);
+for (let r = 0; r < ROWS; r++) {
+  const zNorm = r / (ROWS - 1);
+  zNorms[r] = zNorm;
+  rowScale[r] = FOV / (FOV + zNorm * DEPTH);
+  rowGlow[r] = 0.3 + 0.7 * (1 - zNorm);
+}
+
 export default function ParticleWave() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     let animationId = 0;
     let width = 0;
     let height = 0;
-    let visible = true;
+    let inView = true;
+    let pageVisible = !document.hidden;
+    let lastTime = 0;
 
-    const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const dpr = Math.min(1.75, Math.max(1, window.devicePixelRatio || 1));
 
-    const config = {
-      cols: 90,
-      rows: 26,
-      depth: 260,
-      amplitude: 52,
-      speed: 0.00085,
-      freqX: 2.1,
-      freqZ: 1.2,
-      waveOffset: 14,
-    };
-
+    const px = new Float32Array(COLS * ROWS);
+    const py = new Float32Array(COLS * ROWS);
     const driftParticles: DriftParticle[] = [];
-    const driftCount = 120;
+    /* Optional horizon anchor: an element marked `data-wave-anchor` inside
+       the same section. The wave's centre line is aligned to its vertical
+       midpoint so it never strikes through the copy. */
+    const anchorEl =
+      canvas.closest("section")?.querySelector<HTMLElement>("[data-wave-anchor]") ?? null;
+    let horizon = 0;
+
+    const measureHorizon = () => {
+      if (!anchorEl) {
+        horizon = height / 2;
+        return;
+      }
+      const a = anchorEl.getBoundingClientRect();
+      const c = canvas.getBoundingClientRect();
+      horizon = a.top + a.height / 2 - c.top;
+    };
 
     const resize = () => {
       width = canvas.clientWidth;
@@ -83,254 +130,220 @@ export default function ParticleWave() {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measureHorizon();
+    };
+
+    const respawn = (p: DriftParticle, initial: boolean) => {
+      const fromLeft = Math.random() < 0.5;
+      p.x = initial ? (fromLeft ? 0 : width) : fromLeft ? -20 : width + 20;
+      p.y = horizon - height * 0.1 + Math.random() * height * 0.2;
+      const speed = 0.2 + Math.random() * 0.62;
+      p.vx = (fromLeft ? 1 : -1) * speed;
+      p.vy = (-0.1 + Math.random() * 0.2) * (0.5 + speed);
+      p.life = initial ? Math.random() * 200 : 0;
+      p.maxLife = 240 + Math.random() * 120;
+      /* Skewed so most bubbles are small, a handful are noticeably large. */
+      p.size = 0.5 + Math.pow(Math.random(), 2.3) * 4.3;
     };
 
     const seedDrift = () => {
       driftParticles.length = 0;
-      for (let i = 0; i < driftCount; i++) {
-        const edge = Math.random() < 0.5 ? 0 : width;
-        driftParticles.push({
-          x: edge,
-          y: height * 0.4 + Math.random() * height * 0.2,
-          vx: (edge === 0 ? 1 : -1) * (0.2 + Math.random() * 0.4),
-          vy: -0.1 + Math.random() * 0.2,
-          life: Math.random() * 200,
-          maxLife: 240 + Math.random() * 120,
-          size: 0.6 + Math.random() * 1.4,
-        });
+      for (let i = 0; i < DRIFT_COUNT; i++) {
+        const p = { x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, size: 1 };
+        respawn(p, true);
+        driftParticles.push(p);
       }
     };
 
-    const drawDrift = (primary: RGB) => {
-      const edgeDetectDistance = Math.max(80, width * 0.1); // Responsive to viewport width
+    const drawDrift = (primary: RGB, step: number) => {
+      const edgeDistance = Math.max(80, width * 0.1);
+      ctx.fillStyle = rgba(primary, 1);
       for (const p of driftParticles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life += 1;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        p.life += step;
         if (p.life > p.maxLife || p.x < -40 || p.x > width + 40) {
-          p.x = Math.random() < 0.5 ? -20 : width + 20;
-          p.y = height * 0.4 + Math.random() * height * 0.2;
-          p.vx = (p.x < 0 ? 1 : -1) * (0.2 + Math.random() * 0.4);
-          p.vy = -0.1 + Math.random() * 0.2;
-          p.life = 0;
-          p.maxLife = 240 + Math.random() * 120;
-          p.size = 0.9 + Math.random() * 1.8;
+          respawn(p, false);
         }
-        const alpha = 1 - p.life / p.maxLife;
+        const fade = 1 - p.life / p.maxLife;
         const edgeBoost =
-          1 +
-          Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDetectDistance) *
-            0.7;
-        ctx.fillStyle = rgba(primary, 0.5 * alpha * edgeBoost);
+          1 + Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDistance) * 0.7;
+        /* Larger bubbles are softer so they read as depth, not blobs. */
+        const sizeSoftness = p.size > 1.6 ? 1 - Math.min(0.5, (p.size - 1.6) * 0.14) : 1;
+        ctx.globalAlpha = Math.min(1, 0.5 * fade * edgeBoost * sizeSoftness);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * 1.15, 0, Math.PI * 2);
         ctx.fill();
       }
-    };
-
-    const project = (x: number, y: number, z: number) => {
-      const fov = 420;
-      const scale = fov / (fov + z);
-      return {
-        x: width / 2 + x * scale,
-        y: height / 2 + y * scale,
-        scale,
-      };
+      ctx.globalAlpha = 1;
     };
 
     const drawMesh = (
       time: number,
       phaseOffset: number,
+      linePrimary: string,
+      lineSecondary: string,
       primary: RGB,
-      secondary: RGB,
     ) => {
-      /* Lines and nodes use the theme's primary/secondary. We dim them
-         by ~50–70% so the wave reads as a subtle background, not a
-         foreground element. The node uses the primary at low alpha so
-         it blends with the line tint. */
-      const linePrimary = rgba(primary, 0.28);
-      const lineSecondary = rgba(secondary, 0.22);
-      const nodeRgb: RGB = primary;
-
-      const { cols, rows, depth, amplitude, freqX, freqZ, waveOffset } = config;
-      const xSpan = width * 0.72;
-      const zSpan = depth;
       const sideSign = phaseOffset === 0 ? -1 : 1;
+      const xSpan = width * 0.72;
+      const cx = width / 2;
+      const cy = horizon;
 
-      const collisionBoost = (xNorm: number) =>
-        1 + 1.6 * Math.exp(-xNorm * xNorm * 24);
-
-      const taper = (xNorm: number) => Math.pow(1 - Math.abs(xNorm), 5);
-
-      const leftWeight = (xNorm: number) =>
-        0.5 * (1 - Math.tanh((xNorm + 0.02) * 5));
-
-      const rightWeight = (xNorm: number) =>
-        0.5 * (1 + Math.tanh((xNorm - 0.02) * 5));
-
-      // Gap between the two waves:
-      // - Exactly 0 at the outer edges (|xNorm| = 0.5) → waves overlap perfectly
-      // - Smoothly grows toward the center (xNorm = 0) → full waveOffset separation
-      // Uses a power curve that is truly zero at |xNorm|=0.5
-      const gapRamp = (xNorm: number): number => {
-        const absX = Math.abs(xNorm); // 0 = center, 0.5 = edge
-        // invert: 0 at edge → 1 at center
-        const fromCenter = absX * 2; // 1 at edge, 0 at center
-        // power curve: 0 at edge, grows steeply only near center
-        // exponent 3 keeps edges truly flat and opens gap sharply near center
-        return Math.pow(1 - fromCenter, 3);
-      };
-
-      const waveY = (xNorm: number, zNorm: number) => {
-        const gap = waveOffset * gapRamp(xNorm) * sideSign;
-
-        const waveLeft = Math.sin(
-          -xNorm * Math.PI * 2 * freqX + time + zNorm * freqZ + phaseOffset,
-        );
-        const waveRight = Math.sin(
-          xNorm * Math.PI * 2 * freqX + time + zNorm * freqZ + phaseOffset,
-        );
-        const blend =
-          waveLeft * leftWeight(xNorm) + waveRight * rightWeight(xNorm);
-        const ripple = Math.cos(zNorm * Math.PI * 1.6 - time * 0.7);
-        const shape = taper(xNorm) * collisionBoost(xNorm);
-        return blend * amplitude * shape + ripple * 8 * shape + gap;
-      };
-
-      // Horizontal rows
-      ctx.beginPath();
-      for (let r = 0; r < rows; r++) {
-        const zNorm = r / (rows - 1);
-        const z = zNorm * zSpan;
-        let first = true;
-        for (let c = 0; c < cols; c++) {
-          const xNorm = c / (cols - 1) - 0.5;
-          const x = xNorm * xSpan;
-          const y = waveY(xNorm, zNorm);
-          const p = project(x, y, z);
-          if (first) {
-            ctx.moveTo(p.x, p.y);
-            first = false;
-          } else {
-            ctx.lineTo(p.x, p.y);
-          }
+      for (let r = 0; r < ROWS; r++) {
+        const zNorm = zNorms[r];
+        const scale = rowScale[r];
+        const zPhase = time + zNorm * FREQ_Z + phaseOffset;
+        const ripple = Math.cos(zNorm * Math.PI * 1.6 - time * 0.7) * 8;
+        const base = r * COLS;
+        for (let c = 0; c < COLS; c++) {
+          const xNorm = xNorms[c];
+          const k = xNorm * Math.PI * 2 * FREQ_X;
+          const blend =
+            Math.sin(-k + zPhase) * leftW[c] + Math.sin(k + zPhase) * rightW[c];
+          const shape = shapes[c];
+          const y =
+            blend * AMPLITUDE * shape +
+            ripple * shape +
+            WAVE_OFFSET * gaps[c] * sideSign;
+          px[base + c] = cx + xNorm * xSpan * scale;
+          py[base + c] = cy + y * scale;
         }
+      }
+
+      ctx.beginPath();
+      for (let r = 0; r < ROWS; r++) {
+        const base = r * COLS;
+        ctx.moveTo(px[base], py[base]);
+        for (let c = 1; c < COLS; c++) ctx.lineTo(px[base + c], py[base + c]);
       }
       ctx.strokeStyle = linePrimary;
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Vertical columns
-      for (let c = 0; c < cols; c += 2) {
-        ctx.beginPath();
-        let first = true;
-        for (let r = 0; r < rows; r++) {
-          const zNorm = r / (rows - 1);
-          const z = zNorm * zSpan;
-          const xNorm = c / (cols - 1) - 0.5;
-          const x = xNorm * xSpan;
-          const y = waveY(xNorm, zNorm);
-          const p = project(x, y, z);
-          if (first) {
-            ctx.moveTo(p.x, p.y);
-            first = false;
-          } else {
-            ctx.lineTo(p.x, p.y);
-          }
-        }
-        ctx.strokeStyle = lineSecondary;
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
+      ctx.beginPath();
+      for (let c = 0; c < COLS; c += 2) {
+        ctx.moveTo(px[c], py[c]);
+        for (let r = 1; r < ROWS; r++) ctx.lineTo(px[r * COLS + c], py[r * COLS + c]);
       }
+      ctx.strokeStyle = lineSecondary;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
 
-      // Node dots
-      for (let r = 0; r < rows; r += 2) {
-        for (let c = 0; c < cols; c += 2) {
-          const zNorm = r / (rows - 1);
-          const z = zNorm * zSpan;
-          const xNorm = c / (cols - 1) - 0.5;
-          const x = xNorm * xSpan;
-          const y = waveY(xNorm, zNorm);
-          const p = project(x, y, z);
-          const glow = 0.3 + 0.7 * (1 - zNorm);
-          ctx.fillStyle = rgba(nodeRgb, 0.16 * glow);
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.4 * p.scale, 0, Math.PI * 2);
-          ctx.fill();
+      ctx.fillStyle = rgba(primary, 1);
+      for (let r = 0; r < ROWS; r += 2) {
+        ctx.globalAlpha = 0.2 * rowGlow[r];
+        const size = 2.4 * rowScale[r];
+        const half = size / 2;
+        const base = r * COLS;
+        for (let c = 0; c < COLS; c += 2) {
+          ctx.fillRect(px[base + c] - half, py[base + c] - half, size, size);
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
+    let primary = readThemeColor("--color-primary");
+    let secondary = readThemeColor("--color-secondary");
+    let linePrimary = rgba(primary, 0.34);
+    let lineSecondary = rgba(secondary, 0.27);
+    const themeObserver = new MutationObserver(() => {
+      primary = readThemeColor("--color-primary");
+      secondary = readThemeColor("--color-secondary");
+      linePrimary = rgba(primary, 0.34);
+      lineSecondary = rgba(secondary, 0.27);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style"],
+    });
+
+    const draw = (time: number, step: number) => {
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
+      if (width > 768) {
+        const t = time * SPEED;
+        drawMesh(t, 0, linePrimary, lineSecondary, primary);
+        drawMesh(t, Math.PI, linePrimary, lineSecondary, primary);
+      }
+      drawDrift(primary, step);
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    const shouldRun = () => inView && pageVisible && !prefersReducedMotion;
+
     const render = (time: number) => {
-      /* Skip when scrolled off-screen — single biggest perf win on the
-         home page since the canvas was previously burning 4,680+ line
-         strokes per frame even after the hero was out of view. */
-      if (!visible) {
+      if (!shouldRun()) {
         animationId = 0;
+        lastTime = 0;
         return;
       }
+      const step = lastTime ? Math.min(3, (time - lastTime) / FRAME_MS) : 1;
+      lastTime = time;
+      draw(time, step);
+      animationId = requestAnimationFrame(render);
+    };
 
-      ctx.clearRect(0, 0, width, height);
-      /* All 8 themes are dark-based, so we always render in dark mode:
-         transparent canvas (no opaque fill that would mask the hero's
-         bg-[var(--color-surface)]) and "lighter" composite for the
-         additive light-on-dark particle look. */
-      ctx.globalCompositeOperation = "lighter";
-
-      /* Re-read the active theme's accent colors every frame so the
-         wave re-tints instantly when the user switches themes in the
-         dashboard (no reload needed). */
-      const primary = readThemeColor("--color-primary");
-      const secondary = readThemeColor("--color-secondary");
-
-      drawMesh(time * config.speed, 0, primary, secondary);
-      drawMesh(time * config.speed, Math.PI, primary, secondary);
-
-      if (width > 768) {
-        drawDrift(primary);
-      }
-
-      ctx.globalCompositeOperation = "source-over";
-
-      if (!prefersReducedMotion) {
+    const start = () => {
+      if (!animationId && shouldRun()) {
         animationId = requestAnimationFrame(render);
-      } else {
-        animationId = 0;
       }
+    };
+
+    /* The hero is `position: sticky`, so it stays "intersecting" while the
+       rest of the page slides over it. Track how far the page has scrolled
+       instead and pause once the hero is fully covered. */
+    const onScroll = () => {
+      const next = window.scrollY < height + 40;
+      if (next === inView) return;
+      inView = next;
+      if (inView) start();
+    };
+
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) start();
+    };
+
+    let resizeFrame = 0;
+    const onResize = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        resize();
+        onScroll();
+        if (!animationId) draw(performance.now(), 0);
+      });
     };
 
     resize();
     seedDrift();
-    render(0);
+    inView = window.scrollY < height + 40;
+    draw(performance.now(), 0);
+    start();
 
-    window.addEventListener("resize", resize);
+    /* Copy can reflow after web fonts load or the viewport changes; keep the
+       horizon locked to the anchor without touching the canvas size. */
+    const anchorObserver = anchorEl
+      ? new ResizeObserver(() => measureHorizon())
+      : null;
+    if (anchorEl?.parentElement) anchorObserver?.observe(anchorEl.parentElement);
+    document.fonts?.ready.then(() => measureHorizon()).catch(() => {});
 
-    if (!prefersReducedMotion) {
-      animationId = requestAnimationFrame(render);
-    }
-
-    /* Pause the render loop whenever the canvas scrolls out of view.
-       On re-entry we kick off a fresh RAF so the wave continues from
-       its current `time` cursor (no jump). */
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const wasVisible = visible;
-        visible = entries[0].isIntersecting;
-        if (visible && !wasVisible && !prefersReducedMotion) {
-          animationId = requestAnimationFrame(render);
-        }
-      },
-      { threshold: 0 },
-    );
-    observer.observe(canvas);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      window.removeEventListener("resize", resize);
-      observer.disconnect();
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("visibilitychange", onVisibility);
+      anchorObserver?.disconnect();
+      themeObserver.disconnect();
+      cancelAnimationFrame(resizeFrame);
       if (animationId) cancelAnimationFrame(animationId);
     };
   }, []);
@@ -338,8 +351,8 @@ export default function ParticleWave() {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 h-full w-full pointer-events-none"
-      style={{ willChange: "transform" }}
+      className="hero-wave-canvas absolute inset-0 h-full w-full pointer-events-none"
+      aria-hidden
     />
   );
 }

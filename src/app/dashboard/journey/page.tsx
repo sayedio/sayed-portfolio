@@ -22,7 +22,7 @@ export default function JourneyPage() {
       <PageHeader
         eyebrow="Content"
         title="Journey"
-        description="Tabs of experience and education. Each tab is a self-contained list of entries — bullets appear under the title, description under the title for education."
+        description="Tabs of experience and education. Each tab is a self-contained list of entries - bullets appear under the title, description under the title for education."
       />
 
       <div className="dash-card">
@@ -92,7 +92,7 @@ export default function JourneyPage() {
                     id: newId("entry"),
                     title: "New entry",
                     organization: "Organization",
-                    period: "Year — Year",
+                    period: "Year - Year",
                     order: tab.entries.length + 1,
                   })}
                   renderBody={(entry, updateEntry) => (
@@ -108,10 +108,34 @@ export default function JourneyPage() {
                         onChange={(v) => updateEntry({ ...entry, organization: v })}
                       />
                       <TextField
+                        label="Employment type"
+                        value={entry.employmentType ?? ""}
+                        onChange={(v) => updateEntry({ ...entry, employmentType: v })}
+                        placeholder="Full-time, Internship…"
+                      />
+                      <TextField
                         label="Period"
                         value={entry.period}
                         onChange={(v) => updateEntry({ ...entry, period: v })}
-                        placeholder="2020 — Present"
+                        placeholder="2020 - Present"
+                      />
+                      <TextField
+                        label="Location"
+                        value={entry.location ?? ""}
+                        onChange={(v) => updateEntry({ ...entry, location: v })}
+                        placeholder="Dhaka, Bangladesh"
+                      />
+                      <TextField
+                        label="Work mode"
+                        value={entry.workMode ?? ""}
+                        onChange={(v) => updateEntry({ ...entry, workMode: v })}
+                        placeholder="On-site, Remote, Hybrid"
+                      />
+                      <TextField
+                        label="Grade (education)"
+                        value={entry.grade ?? ""}
+                        onChange={(v) => updateEntry({ ...entry, grade: v })}
+                        placeholder="3.91"
                       />
                       <NumberField
                         label="Order"
@@ -138,6 +162,14 @@ export default function JourneyPage() {
                           onChange={(b) => updateEntry({ ...entry, bullets: b })}
                         />
                       </div>
+                      <div className="dash-field dash-field--full">
+                        <BulletList
+                          label="Skills"
+                          addLabel="+ Add skill"
+                          bullets={entry.skills ?? []}
+                          onChange={(s) => updateEntry({ ...entry, skills: s })}
+                        />
+                      </div>
                     </div>
                   )}
                 />
@@ -155,13 +187,17 @@ export default function JourneyPage() {
 function BulletList({
   bullets,
   onChange,
+  label = "Bullets",
+  addLabel = "+ Add bullet",
 }: {
   bullets: string[];
   onChange: (next: string[]) => void;
+  label?: string;
+  addLabel?: string;
 }) {
   return (
     <div className="dash-field">
-      <div className="dash-label">Bullets</div>
+      <div className="dash-label">{label}</div>
       {bullets.map((b, i) => (
         <div
           key={i}
@@ -181,7 +217,7 @@ function BulletList({
             type="button"
             className="dash-btn dash-btn--sm dash-btn--danger"
             onClick={() => onChange(bullets.filter((_, j) => j !== i))}
-            aria-label="Remove bullet"
+            aria-label={`Remove ${label.toLowerCase()} item`}
           >
             ×
           </button>
@@ -192,7 +228,7 @@ function BulletList({
         className="dash-btn dash-btn--sm"
         onClick={() => onChange([...bullets, ""])}
       >
-        + Add bullet
+        {addLabel}
       </button>
     </div>
   );

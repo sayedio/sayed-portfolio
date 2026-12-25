@@ -43,14 +43,14 @@ export default function ActivityPage() {
       <PageHeader
         eyebrow="System"
         title="Activity"
-        description="A live tail of saves and changes from this server session. Clears when the server restarts — a real log will be added with the backend."
+        description="A live tail of saves and changes from this server session. Clears when the server restarts - a real log will be added with the backend."
       />
       <div className="dash-card">
         {entries == null ? (
           <div className="dash-activity-empty">Loading…</div>
         ) : entries.length === 0 ? (
           <div className="dash-activity-empty">
-            No activity yet — make a change on any panel to see it here.
+            No activity yet - make a change on any panel to see it here.
           </div>
         ) : (
           <div className="dash-activity">

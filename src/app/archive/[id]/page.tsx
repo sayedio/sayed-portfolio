@@ -10,6 +10,7 @@ import { ProjectStory } from "@/components/sections/ProjectStory";
 import { ProjectFeatures } from "@/components/sections/ProjectFeatures";
 import { ProjectTechStack } from "@/components/sections/ProjectTechStack";
 import { ProjectRoadmap } from "@/components/sections/ProjectRoadmap";
+import { ProjectChallenges } from "@/components/sections/ProjectChallenges";
 import { ProjectLinks } from "@/components/sections/ProjectLinks";
 import { RelatedProjects } from "@/components/sections/RelatedProjects";
 import { PageBrand } from "@/components/PageBrand";
@@ -27,7 +28,7 @@ export async function generateMetadata({
   const project = await getProjectById(id);
   if (!project) return { title: "Project not found" };
   return {
-    title: `${project.title} — Case study`,
+    title: `${project.title} - Case study`,
     description: project.tagline,
     openGraph: {
       title: project.title,
@@ -81,6 +82,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             <ProjectStory text={project.description} />
             <ProjectFeatures features={project.features ?? []} />
             <ProjectTechStack items={project.techStack} />
+            <ProjectChallenges items={project.challenges ?? []} />
             <ProjectRoadmap items={project.futureUpgrades ?? []} />
             <ProjectLinks links={project.links} />
           </div>

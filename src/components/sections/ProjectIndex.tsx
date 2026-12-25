@@ -110,10 +110,10 @@ export function ProjectIndex({ projects }: ProjectIndexProps) {
     const sorted = list.slice();
     switch (sort) {
       case "newest":
-        sorted.sort((a, b) => b.order - a.order || b.year.localeCompare(a.year));
+        sorted.sort((a, b) => b.year.localeCompare(a.year) || a.order - b.order);
         break;
       case "oldest":
-        sorted.sort((a, b) => a.order - b.order || a.year.localeCompare(b.year));
+        sorted.sort((a, b) => a.year.localeCompare(b.year) || b.order - a.order);
         break;
       case "az":
         sorted.sort((a, b) => a.title.localeCompare(b.title));

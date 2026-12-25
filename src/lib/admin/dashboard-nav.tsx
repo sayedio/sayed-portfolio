@@ -26,15 +26,17 @@ const DashboardNavContext = createContext<DashboardNavContextValue | null>(
 export function DashboardNavProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const [lastPathname, setLastPathname] = useState(pathname);
 
-  // Close the drawer whenever the route changes — a click on a nav
+  // Close the drawer whenever the route changes - a click on a nav
   // link should land the user on the new page with the drawer gone.
-  useEffect(() => {
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setIsOpen(false);
-  }, [pathname]);
+  }
 
   // If the viewport grows past the mobile breakpoint while the drawer
-  // is open, close it — the fixed sidebar takes over at that width.
+  // is open, close it - the fixed sidebar takes over at that width.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleResize = () => {
@@ -45,7 +47,7 @@ export function DashboardNavProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Escape closes the mobile drawer. The drawer is the only overlay that
-  // owns the Escape key in the dashboard — modals (ConfirmDialog) handle
+  // owns the Escape key in the dashboard - modals (ConfirmDialog) handle
   // their own dismissal and stop propagation, so this listener only fires
   // for plain key presses on the document while the drawer is open.
   useEffect(() => {

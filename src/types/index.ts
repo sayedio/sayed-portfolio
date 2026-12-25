@@ -3,6 +3,20 @@ import type { IconType } from "react-icons";
 /**
  * Site-wide metadata used by the root layout, header, footer and SEO.
  */
+export interface VideoResumeData {
+  pill: string;
+  heading: string;
+  subtitle: string;
+  durationLabel: string;
+  embedUrl?: string;
+  chapters: Array<{
+    id: string;
+    time: string;
+    title: string;
+    summary: string;
+  }>;
+}
+
 export interface SiteData {
   name: string;
   shortName: string;
@@ -11,6 +25,7 @@ export interface SiteData {
   tagline: string;
   url: string;
   ogImage?: string;
+  videoResume?: VideoResumeData;
   author: {
     name: string;
     role: string;
@@ -125,10 +140,17 @@ export interface JourneyEntry {
   id: string;
   title: string;
   organization: string;
+  /** e.g. "Full-time", "Internship". */
+  employmentType?: string;
   period: string;
+  location?: string;
+  /** e.g. "On-site", "Remote", "Hybrid". */
+  workMode?: string;
   isCurrent?: boolean;
   bullets?: string[];
   description?: string;
+  skills?: string[];
+  grade?: string;
   order: number;
 }
 
@@ -153,6 +175,8 @@ export type ProjectSize = "featured" | "medium" | "small";
 export interface ProjectLink {
   type: "live" | "code";
   url: string;
+  /** Button text override, e.g. "Client", "Server", "npm". */
+  label?: string;
 }
 
 export interface ProjectTech {
@@ -190,6 +214,10 @@ export interface Project {
    * dashboard.
    */
   features?: ProjectFeature[];
+  /**
+   * "Challenges Faced" section on the case-study page.
+   */
+  challenges?: string[];
   /**
    * "What's Next" / roadmap section on the case-study page. Bulleted list of
    * planned upgrades, in display order.
@@ -251,6 +279,8 @@ export interface AboutData {
   pill: string;
   heading: string;
   githubUsername: string;
+  avatarUrl?: string;
+  interests?: string[];
   paragraphs: AboutParagraph[];
   buttons: AboutButton[];
   githubActivity: {
@@ -330,6 +360,10 @@ export interface BlogPost {
     image?: string;
     iconSvg?: string;
     iconLabel?: string;
+    /** Icon registry name rendered on "icon-box" / "logo" covers. */
+    icon?: string;
+    label?: string;
+    subtitle?: string;
   };
   /** One-line summary used on cards and the meta description. */
   excerpt: string;

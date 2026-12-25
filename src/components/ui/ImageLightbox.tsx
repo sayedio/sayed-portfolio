@@ -32,7 +32,7 @@ interface ImageLightboxProps {
 /**
  * Universal full-screen image lightbox with keyboard + click navigation.
  * Used by the project case-study page to walk through every project image
- * — designed to scale from 1 to many without layout churn.
+ * - designed to scale from 1 to many without layout churn.
  */
 export function ImageLightbox({
   images,
@@ -111,7 +111,7 @@ export function ImageLightbox({
       className="ui-lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={label ? `${label} — image ${index + 1} of ${images.length}` : undefined}
+      aria-label={label ? `${label} - image ${index + 1} of ${images.length}` : undefined}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

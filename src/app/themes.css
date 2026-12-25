@@ -1,7 +1,7 @@
 /* ============================================================
    32 Theme Packages (daisyUI-inspired)
    ============================================================
-   Each theme is a complete design-system override — primary,
+   Each theme is a complete design-system override - primary,
    secondary, surfaces, borders, and frame colors all switch
    together. The active theme is selected by adding
    `.theme-{id}` to <html>.
@@ -9,7 +9,7 @@
    The default theme (Nebula) is defined in :root in
    globals.css, so removing the class falls back to it.
 
-   Token set per theme (kept minimal — the rest of the M3
+   Token set per theme (kept minimal - the rest of the M3
    surface stack falls back to nebula values unless overridden):
    - --color-primary              main accent
    - --color-secondary            second accent
@@ -25,10 +25,10 @@
    - --frame-bg, --frame-line, --lab-grid-line, --contact-bg
    ============================================================ */
 
-/* ----- 1. Nebula — project default (also in :root) ----- */
+/* ----- 1. Nebula - project default (also in :root) ----- */
 /* Defined in globals.css as the :root fallback. */
 
-/* ----- 2. Obsidian — Vercel/Linear black + blue ----- */
+/* ----- 2. Obsidian - Vercel/Linear black + blue ----- */
 .theme-obsidian {
   --color-primary: #0070f3;
   --color-secondary: #00d4ff;
@@ -47,7 +47,7 @@
   --contact-bg: #000000;
 }
 
-/* ----- 3. Forest — GitHub dark green/violet ----- */
+/* ----- 3. Forest - GitHub dark green/violet ----- */
 .theme-forest {
   --color-primary: #3fb950;
   --color-secondary: #d2a8ff;
@@ -66,7 +66,7 @@
   --contact-bg: #010409;
 }
 
-/* ----- 4. Sunset — Warm orange/pink (Dopamine Retro-Futurism) ----- */
+/* ----- 4. Sunset - Warm orange/pink (Dopamine Retro-Futurism) ----- */
 .theme-sunset {
   --color-primary: #f97316;
   --color-secondary: #ec4899;
@@ -85,7 +85,7 @@
   --contact-bg: #0a0613;
 }
 
-/* ----- 5. Midnight — Terminal green/cyan ----- */
+/* ----- 5. Midnight - Terminal green/cyan ----- */
 .theme-midnight {
   --color-primary: #00ff9c;
   --color-secondary: #00d4ff;
@@ -104,7 +104,7 @@
   --contact-bg: #000000;
 }
 
-/* ----- 6. Aurora — Nord-inspired frost cyan / aurora purple ----- */
+/* ----- 6. Aurora - Nord-inspired frost cyan / aurora purple ----- */
 .theme-aurora {
   --color-primary: #88c0d0;
   --color-secondary: #b48ead;
@@ -123,7 +123,7 @@
   --contact-bg: #1a1f28;
 }
 
-/* ----- 7. Carbon — Dracula-inspired purple/cyan ----- */
+/* ----- 7. Carbon - Dracula-inspired purple/cyan ----- */
 .theme-carbon {
   --color-primary: #bd93f9;
   --color-secondary: #8be9fd;
@@ -142,7 +142,7 @@
   --contact-bg: #1a1c24;
 }
 
-/* ----- 8. Onyx — Pure monochrome grayscale ----- */
+/* ----- 8. Onyx - Pure monochrome grayscale ----- */
 .theme-onyx {
   --color-primary: #ffffff;
   --color-secondary: #aaaaaa;
@@ -161,7 +161,7 @@
   --contact-bg: #000000;
 }
 
-/* ----- 9. light — bright daisyUI light theme ----- */
+/* ----- 9. light - bright daisyUI light theme ----- */
 .theme-light {
   --color-primary: #491eff;
   --color-secondary: #9333ea;
@@ -180,7 +180,7 @@
   --contact-bg: #f5f5f7;
 }
 
-/* ----- 10. dark — daisyUI standard dark ----- */
+/* ----- 10. dark - daisyUI standard dark ----- */
 .theme-dark {
   --color-primary: #661ae6;
   --color-secondary: #d926aa;
@@ -199,7 +199,7 @@
   --contact-bg: #161b20;
 }
 
-/* ----- 11. cupcake — pastel cream / mint / rose ----- */
+/* ----- 11. cupcake - pastel cream / mint / rose ----- */
 .theme-cupcake {
   --color-primary: #65c3c8;
   --color-secondary: #ef9fbc;
@@ -218,7 +218,7 @@
   --contact-bg: #efe9e0;
 }
 
-/* ----- 12. bumblebee — sunny yellow / black ----- */
+/* ----- 12. bumblebee - sunny yellow / black ----- */
 .theme-bumblebee {
   --color-primary: #f9d71c;
   --color-secondary: #e0a82e;
@@ -237,7 +237,7 @@
   --contact-bg: #fdf6d3;
 }
 
-/* ----- 13. emerald — vibrant green / blue ----- */
+/* ----- 13. emerald - vibrant green / blue ----- */
 .theme-emerald {
   --color-primary: #22c55e;
   --color-secondary: #79c0ff;
@@ -256,7 +256,7 @@
   --contact-bg: #f0fdf4;
 }
 
-/* ----- 14. corporate — professional blue/grey ----- */
+/* ----- 14. corporate - professional blue/grey ----- */
 .theme-corporate {
   --color-primary: #4b6bfb;
   --color-secondary: #7b92b2;
@@ -275,7 +275,7 @@
   --contact-bg: #f4f5f7;
 }
 
-/* ----- 15. synthwave — neon pink/cyan/purple ----- */
+/* ----- 15. synthwave - neon pink/cyan/purple ----- */
 .theme-synthwave {
   --color-primary: #e779c1;
   --color-secondary: #58c7f3;
@@ -294,7 +294,7 @@
   --contact-bg: #1f1145;
 }
 
-/* ----- 16. retro — warm cream/orange/olive ----- */
+/* ----- 16. retro - warm cream/orange/olive ----- */
 .theme-retro {
   --color-primary: #ff865b;
   --color-secondary: #e85aad;
@@ -313,7 +313,7 @@
   --contact-bg: #e8e0c8;
 }
 
-/* ----- 17. cyberpunk — neon yellow on near-black ----- */
+/* ----- 17. cyberpunk - neon yellow on near-black ----- */
 .theme-cyberpunk {
   --color-primary: #ff7598;
   --color-secondary: #75d1f0;
@@ -332,7 +332,7 @@
   --contact-bg: #0f0f0f;
 }
 
-/* ----- 18. valentine — soft pink/lavender ----- */
+/* ----- 18. valentine - soft pink/lavender ----- */
 .theme-valentine {
   --color-primary: #e96d7b;
   --color-secondary: #a991f7;
@@ -351,7 +351,7 @@
   --contact-bg: #e8d8d8;
 }
 
-/* ----- 19. halloween — orange/purple/black ----- */
+/* ----- 19. halloween - orange/purple/black ----- */
 .theme-halloween {
   --color-primary: #ff7a3d;
   --color-secondary: #9d3fe7;
@@ -370,7 +370,7 @@
   --contact-bg: #0a0a0a;
 }
 
-/* ----- 20. garden — sage / coral / peach ----- */
+/* ----- 20. garden - sage / coral / peach ----- */
 .theme-garden {
   --color-primary: #5c7f67;
   --color-secondary: #ec4d7a;
@@ -389,7 +389,7 @@
   --contact-bg: #dfdcd0;
 }
 
-/* ----- 21. aqua — cyan / blue / pink on cobalt ----- */
+/* ----- 21. aqua - cyan / blue / pink on cobalt ----- */
 .theme-aqua {
   --color-primary: #09ecf1;
   --color-secondary: #ff79c6;
@@ -408,7 +408,7 @@
   --contact-bg: #1e3a6b;
 }
 
-/* ----- 22. lofi — soft grayscale / beige ----- */
+/* ----- 22. lofi - soft grayscale / beige ----- */
 .theme-lofi {
   --color-primary: #808080;
   --color-secondary: #4d4d4d;
@@ -427,7 +427,7 @@
   --contact-bg: #f5f5f5;
 }
 
-/* ----- 23. pastel — soft pastel pinks / lavenders ----- */
+/* ----- 23. pastel - soft pastel pinks / lavenders ----- */
 .theme-pastel {
   --color-primary: #d1c1d7;
   --color-secondary: #f6d6d6;
@@ -446,7 +446,7 @@
   --contact-bg: #e8e8e8;
 }
 
-/* ----- 24. fantasy — royal purple on cream ----- */
+/* ----- 24. fantasy - royal purple on cream ----- */
 .theme-fantasy {
   --color-primary: #6e0b75;
   --color-secondary: #007ebe;
@@ -465,7 +465,7 @@
   --contact-bg: #efe4d0;
 }
 
-/* ----- 25. wireframe — pure grayscale wireframe ----- */
+/* ----- 25. wireframe - pure grayscale wireframe ----- */
 .theme-wireframe {
   --color-primary: #b8b8b8;
   --color-secondary: #b8b8b8;
@@ -484,7 +484,7 @@
   --contact-bg: #e0e0e0;
 }
 
-/* ----- 26. black — pure black / white ----- */
+/* ----- 26. black - pure black / white ----- */
 .theme-black {
   --color-primary: #ffffff;
   --color-secondary: #aaaaaa;
@@ -503,7 +503,7 @@
   --contact-bg: #000000;
 }
 
-/* ----- 27. luxury — black + gold ----- */
+/* ----- 27. luxury - black + gold ----- */
 .theme-luxury {
   --color-primary: #ffffff;
   --color-secondary: #d4af37;
@@ -522,7 +522,7 @@
   --contact-bg: #050507;
 }
 
-/* ----- 28. dracula — dark purple/cyan classic ----- */
+/* ----- 28. dracula - dark purple/cyan classic ----- */
 .theme-dracula {
   --color-primary: #ff79c6;
   --color-secondary: #bd93f9;
@@ -541,7 +541,7 @@
   --contact-bg: #21222c;
 }
 
-/* ----- 29. cmyk — printing process colors on near-white ----- */
+/* ----- 29. cmyk - printing process colors on near-white ----- */
 .theme-cmyk {
   --color-primary: #45aeee;
   --color-secondary: #e8488a;
@@ -560,7 +560,7 @@
   --contact-bg: #e8e8e8;
 }
 
-/* ----- 30. autumn — warm burgundy / rust on cream ----- */
+/* ----- 30. autumn - warm burgundy / rust on cream ----- */
 .theme-autumn {
   --color-primary: #8c0327;
   --color-secondary: #d85251;
@@ -579,7 +579,7 @@
   --contact-bg: #e8e2d8;
 }
 
-/* ----- 31. business — navy / steel / coral on white ----- */
+/* ----- 31. business - navy / steel / coral on white ----- */
 .theme-business {
   --color-primary: #1c4e80;
   --color-secondary: #7c909c;
@@ -598,7 +598,7 @@
   --contact-bg: #e0e8f0;
 }
 
-/* ----- 32. acid — neon magenta/orange/lime on near-black ----- */
+/* ----- 32. acid - neon magenta/orange/lime on near-black ----- */
 .theme-acid {
   --color-primary: #ff00f4;
   --color-secondary: #ff7400;
@@ -617,7 +617,7 @@
   --contact-bg: #050505;
 }
 
-/* ----- 33. lemonade — lime / yellow / orange on pale yellow ----- */
+/* ----- 33. lemonade - lime / yellow / orange on pale yellow ----- */
 .theme-lemonade {
   --color-primary: #519903;
   --color-secondary: #e9e92e;
@@ -636,7 +636,7 @@
   --contact-bg: #e8e8c8;
 }
 
-/* ----- 34. night — sky / indigo / pink on dark navy ----- */
+/* ----- 34. night - sky / indigo / pink on dark navy ----- */
 .theme-night {
   --color-primary: #38bdf8;
   --color-secondary: #818cf8;
@@ -655,7 +655,7 @@
   --contact-bg: #0f172a;
 }
 
-/* ----- 35. coffee — warm brown / tan on near-black ----- */
+/* ----- 35. coffee - warm brown / tan on near-black ----- */
 .theme-coffee {
   --color-primary: #db924b;
   --color-secondary: #263e3f;
@@ -674,7 +674,7 @@
   --contact-bg: #161015;
 }
 
-/* ----- 36. winter — frost blue / purple on near-white ----- */
+/* ----- 36. winter - frost blue / purple on near-white ----- */
 .theme-winter {
   --color-primary: #047aff;
   --color-secondary: #463aa2;
@@ -693,7 +693,7 @@
   --contact-bg: #e8eef5;
 }
 
-/* ----- 37. dim — dim green / coral / purple on dark slate ----- */
+/* ----- 37. dim - dim green / coral / purple on dark slate ----- */
 .theme-dim {
   --color-primary: #9fe88d;
   --color-secondary: #ff7d5c;
@@ -712,7 +712,7 @@
   --contact-bg: #161a1f;
 }
 
-/* ----- 38. nord — Arctic blue / grey on frost ----- */
+/* ----- 38. nord - Arctic blue / grey on frost ----- */
 .theme-nord {
   --color-primary: #5e81ac;
   --color-secondary: #81a1c1;

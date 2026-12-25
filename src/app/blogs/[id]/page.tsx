@@ -55,60 +55,75 @@ export default async function BlogPostPage({ params }: PageProps) {
     .sort((a, b) => a.order - b.order)
     .slice(0, 2);
 
-  void site;
+  const authorInitial = (site.author.name?.trim()[0] ?? "S").toUpperCase();
 
   return (
     <main className="blog-page">
       <PageBrand />
       <PageFrame width={1180}>
         <div className="blog-shell">
-          <Link href="/blogs" className="blog-back">
-            <HiOutlineArrowLeft className="text-base" />
-            <span>All posts</span>
-          </Link>
+          <div className="blog-reading-column">
+            <Link href="/blogs" className="blog-back">
+              <HiOutlineArrowLeft className="text-base" />
+              <span>All posts</span>
+            </Link>
 
-          <div className="blog-hero">
-            <div className="blog-hero-meta">
-              <span className="blog-hero-date">
-                <HiOutlineCalendarDays className="text-sm" />
-                {post.date}
-              </span>
-              {post.readMinutes ? (
-                <span className="blog-hero-read">
-                  <HiOutlineClock className="text-sm" />
-                  {post.readMinutes} min read
+            <header className="blog-hero">
+              <div className="blog-hero-meta">
+                <span className="blog-hero-date">
+                  <HiOutlineCalendarDays className="text-sm" />
+                  {post.date}
                 </span>
+                {post.readMinutes ? (
+                  <span className="blog-hero-read">
+                    <HiOutlineClock className="text-sm" />
+                    {post.readMinutes} min read
+                  </span>
+                ) : null}
+                {post.featured ? (
+                  <span className="blog-hero-featured">Featured</span>
+                ) : null}
+              </div>
+              <h1 className="blog-hero-title">{post.title}</h1>
+              {post.excerpt ? (
+                <p className="blog-hero-excerpt">{post.excerpt}</p>
               ) : null}
-              {post.featured ? (
-                <span className="blog-hero-featured">Featured</span>
-              ) : null}
-            </div>
-            <h1 className="blog-hero-title">{post.title}</h1>
-            {post.excerpt ? (
-              <p className="blog-hero-excerpt">{post.excerpt}</p>
+              <div className="blog-hero-byline">
+                <span className="blog-hero-avatar" aria-hidden="true">
+                  {authorInitial}
+                </span>
+                <div className="blog-hero-byline-text">
+                  <span className="blog-hero-byline-name">
+                    {site.author.name}
+                  </span>
+                  <span className="blog-hero-byline-sub">
+                    {site.author.role}
+                  </span>
+                </div>
+              </div>
+            </header>
+
+            {post.cover && post.cover.type !== "none" ? (
+              <div className="blog-cover">
+                <BlogCover post={post} large />
+              </div>
+            ) : null}
+
+            <article className="blog-article">
+              <BlogBody blocks={post.body} />
+            </article>
+
+            {post.tags && post.tags.length > 0 ? (
+              <div className="blog-tags">
+                <span className="blog-tags-label">Tags</span>
+                <ul className="blog-tags-list">
+                  {post.tags.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </div>
-
-          {post.cover && post.cover.type !== "none" ? (
-            <div className="blog-cover">
-              <BlogCover post={post} large />
-            </div>
-          ) : null}
-
-          <article className="blog-article">
-            <BlogBody blocks={post.body} />
-          </article>
-
-          {post.tags && post.tags.length > 0 ? (
-            <div className="blog-tags">
-              <span className="blog-tags-label">Tags</span>
-              <ul className="blog-tags-list">
-                {post.tags.map((tag) => (
-                  <li key={tag}>{tag}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
 
           {related.length > 0 ? (
             <section className="blog-related" aria-label="Related posts">

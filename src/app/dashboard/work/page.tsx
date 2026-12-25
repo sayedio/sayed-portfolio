@@ -421,7 +421,7 @@ function LinksEditor({
       {items.map((l, i) => (
         <div
           key={i}
-          style={{ display: "grid", gridTemplateColumns: "120px 1fr auto", gap: 6, marginBottom: 6 }}
+          style={{ display: "grid", gridTemplateColumns: "100px 120px 1fr auto", gap: 6, marginBottom: 6 }}
         >
           <select
             className="dash-select"
@@ -438,6 +438,20 @@ function LinksEditor({
           <input
             type="text"
             className="dash-input"
+            value={l.label ?? ""}
+            placeholder="Label"
+            aria-label="Link label"
+            onChange={(e) => {
+              const copy = items.slice();
+              copy[i] = { ...l, label: e.target.value || undefined };
+              onChange(copy);
+            }}
+          />
+          <input
+            type="text"
+            className="dash-input"
+            placeholder="https://"
+            aria-label="Link URL"
             value={l.url}
             onChange={(e) => {
               const copy = items.slice();

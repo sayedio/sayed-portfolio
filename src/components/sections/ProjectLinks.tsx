@@ -7,39 +7,46 @@ interface ProjectLinksProps {
 }
 
 /**
- * "Project links" section. Renders the project's live demo + source-code
- * buttons. Live gets the primary gradient pill; source gets the ghost
- * outline.
+ * "Project links" section. Renders every live link as a primary gradient
+ * pill and every source link as a ghost outline, live links first.
  */
 export function ProjectLinks({ links }: ProjectLinksProps) {
-  if (!links || links.length === 0) return null;
-  const live = links.find((l) => l.type === "live");
-  const code = links.find((l) => l.type === "code");
+  const usable = (links ?? []).filter((l) => l.url);
+  if (usable.length === 0) return null;
+  const ordered = [
+    ...usable.filter((l) => l.type === "live"),
+    ...usable.filter((l) => l.type === "code"),
+  ];
 
   return (
     <section className="project-links" aria-label="Project links">
-      <SectionEyebrow index="05" label="Project links" />
+      <SectionEyebrow index="06" label="Project links" />
       <div className="project-links-row">
-        {live ? (
-          <a
-            href={live.url || "#"}
-            target={live.url ? "_blank" : undefined}
-            rel={live.url ? "noreferrer" : undefined}
-            className="project-link project-link--primary"
-          >
-            View live <FiArrowUpRight className="text-base" />
-          </a>
-        ) : null}
-        {code ? (
-          <a
-            href={code.url || "#"}
-            target={code.url ? "_blank" : undefined}
-            rel={code.url ? "noreferrer" : undefined}
-            className="project-link"
-          >
-            <FiGithub className="text-base" /> Source
-          </a>
-        ) : null}
+        {ordered.map((link) =>
+          link.type === "live" ? (
+            <a
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+              className="project-link project-link--primary"
+            >
+              {link.label ? `View ${link.label}` : "View live"}{" "}
+              <FiArrowUpRight className="text-base" />
+            </a>
+          ) : (
+            <a
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+              className="project-link"
+            >
+              <FiGithub className="text-base" />{" "}
+              {link.label ? `${link.label} source` : "Source"}
+            </a>
+          ),
+        )}
       </div>
     </section>
   );

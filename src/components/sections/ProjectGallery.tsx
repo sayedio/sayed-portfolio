@@ -14,26 +14,19 @@ interface ProjectGalleryProps {
 }
 
 /**
- * Case-study image gallery. Shows the first image as a large hero (capped at
- * 75vh so it never dominates the viewport), with up to three thumbnails
- * beneath. A "+N more" tile is rendered as a real preview of the next image
- * so the visitor immediately understands that more photos exist; it opens
- * the lightbox at that index. If the project has four images or fewer, the
- * +N tile is omitted entirely.
+ * Two-part bento gallery:
+ * - Left: 1 large hero image
+ * - Right: 2x2 grid of up to 4 additional images (with +N more on the 4th tile if > 5 total)
+ * Falls back cleanly to a single full-width hero if there is only 1 image.
  */
 export function ProjectGallery({ images, title }: ProjectGalleryProps) {
   const [open, setOpen] = useState(false);
   const [start, setStart] = useState(0);
   const safeImages = images.length > 0 ? images : [];
   const hero = safeImages[0];
-  // Up to three visible thumbs; remaining count is hidden behind the +N tile.
-  const thumbs = safeImages.slice(1, 4);
-  // The image that the +N tile previews (the first one NOT in `thumbs`).
-  const nextPreview = safeImages[4];
-  // Show the +N tile only when there are more than the hero + 3 thumbs.
-  const showMoreTile = safeImages.length > 4;
-  // How many *additional* photos are still hidden behind the +N tile.
-  const extraCount = Math.max(0, safeImages.length - 4);
+  const sideImages = safeImages.slice(1, 5);
+  const hasSide = sideImages.length > 0;
+  const extraCount = Math.max(0, safeImages.length - 5);
 
   const openAt = (i: number) => {
     setStart(i);
@@ -44,59 +37,53 @@ export function ProjectGallery({ images, title }: ProjectGalleryProps) {
 
   return (
     <section className="project-gallery" aria-label={`${title} gallery`}>
-      <button
-        type="button"
-        onClick={() => openAt(0)}
-        className="project-gallery-hero"
-        aria-label="Open gallery at first image"
+      <div
+        className={`project-bento ${hasSide ? "project-bento--split" : "project-bento--single"}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={hero} alt="" className="project-gallery-hero-img" />
-        <span className="project-gallery-hero-zoom" aria-hidden>
-          <HiOutlinePlay className="text-base" />
-          <span>View gallery</span>
-        </span>
-      </button>
+        <button
+          type="button"
+          onClick={() => openAt(0)}
+          className="project-bento-hero"
+          aria-label="Open gallery at first image"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={hero} alt="" className="project-bento-img" />
+          <span className="project-gallery-hero-zoom" aria-hidden>
+            <HiOutlinePlay className="text-base" />
+            <span>View gallery</span>
+          </span>
+        </button>
 
-      {thumbs.length > 0 ? (
-        <div className="project-gallery-thumbs">
-          {thumbs.map((src, i) => (
-            <button
-              key={src}
-              type="button"
-              onClick={() => openAt(i + 1)}
-              className="project-gallery-thumb"
-              aria-label={`Open image ${i + 2} of ${safeImages.length}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="project-gallery-thumb-img" />
-            </button>
-          ))}
-          {showMoreTile && nextPreview ? (
-            <button
-              type="button"
-              onClick={() => openAt(4)}
-              className="project-gallery-thumb project-gallery-thumb--more"
-              aria-label={`Open image 5 of ${safeImages.length}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={nextPreview}
-                alt=""
-                className="project-gallery-thumb-img"
-              />
-              <span className="project-gallery-thumb-more-overlay" aria-hidden>
-                <span className="project-gallery-thumb-more-icon">
-                  <HiOutlinePlus />
-                </span>
-                <span className="project-gallery-thumb-more-text">
-                  {extraCount} more
-                </span>
-              </span>
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+        {hasSide ? (
+          <div className={`project-bento-grid project-bento-grid--${sideImages.length}`}>
+            {sideImages.map((src, idx) => {
+              const isMoreTile = idx === 3 && extraCount > 0;
+              return (
+                <button
+                  key={`${src}-${idx}`}
+                  type="button"
+                  onClick={() => openAt(idx + 1)}
+                  className={`project-bento-tile ${isMoreTile ? "project-bento-tile--more" : ""}`}
+                  aria-label={`Open image ${idx + 2} of ${safeImages.length}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" className="project-bento-img" />
+                  {isMoreTile ? (
+                    <span className="project-gallery-thumb-more-overlay" aria-hidden>
+                      <span className="project-gallery-thumb-more-icon">
+                        <HiOutlinePlus />
+                      </span>
+                      <span className="project-gallery-thumb-more-text">
+                        {extraCount} more
+                      </span>
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
 
       <div className="project-gallery-actions">
         <button

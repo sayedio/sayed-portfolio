@@ -50,22 +50,7 @@ export function BlogListCard({ post, highlightQuery }: BlogListCardProps) {
           <p className="blog-list-card-excerpt">{post.excerpt}</p>
         ) : null}
         <div className="blog-list-card-foot">
-          {post.tags && post.tags.length > 0 ? (
-            <ul className="blog-list-card-tags">
-              {post.tags.slice(0, 3).map((tag) => (
-                <li key={tag} className="blog-list-card-tag">
-                  {q ? <Highlight text={tag} query={q} /> : tag}
-                </li>
-              ))}
-              {post.tags.length > 3 ? (
-                <li className="blog-list-card-tag blog-list-card-tag--muted">
-                  +{post.tags.length - 3}
-                </li>
-              ) : null}
-            </ul>
-          ) : (
-            <span />
-          )}
+          <span />
           <span className="blog-list-card-cta">
             Read <HiOutlineArrowUpRight className="text-base" />
           </span>

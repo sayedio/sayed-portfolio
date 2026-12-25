@@ -38,13 +38,14 @@ export function BlogCard({
       >
         <BlogCover post={post} />
       </div>
-      <div className="flex items-center gap-2 mb-2 flex-wrap">
+      <div className="flex items-center gap-2 mb-2 min-w-0">
         <h3
-          className={`font-medium tracking-tight mb-0 flex items-center gap-3 ${
+          className={`font-medium tracking-tight mb-0 min-w-0 ${
             isCompact
-              ? "text-white text-lg sm:text-xl"
+              ? "text-white text-lg sm:text-xl truncate"
               : "text-white text-xl sm:text-2xl"
           }`}
+          title={isCompact ? post.title : undefined}
         >
           {post.title}
         </h3>

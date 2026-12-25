@@ -209,7 +209,7 @@ export default function ContactPage() {
                     });
                   }}
                   options={[
-                    { value: "", label: "— Custom —" },
+                    { value: "", label: ",  Custom , " },
                     ...socials.map((s) => ({ value: s.id, label: `${s.label} (${s.id})` })),
                   ]}
                   hint="Pick one to auto-fill the row, or leave blank to enter manually."

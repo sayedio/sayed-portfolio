@@ -33,6 +33,7 @@ import { getActivity, recordActivity } from "@/lib/admin/activity";
 import type { DashboardSnapshot } from "@/lib/admin/types";
 
 export async function loadSnapshot(): Promise<DashboardSnapshot> {
+  invalidateAll();
   const [
     site,
     socialsFile,
@@ -76,30 +77,25 @@ export async function loadSnapshot(): Promise<DashboardSnapshot> {
   };
 }
 
-/** Reset every domain back to the values on disk (no-op right now, but kept for future restore). */
+/** Reload every domain fresh from PostgreSQL. */
 export async function resetSnapshot(): Promise<DashboardSnapshot> {
   invalidateAll();
-  recordActivity({ kind: "reset", message: "Reloaded snapshot from disk" });
+  await recordActivity({ kind: "reset", message: "Reloaded snapshot from database" });
   return loadSnapshot();
 }
 
 /** Export the current snapshot as a JSON blob the user can download. */
 export async function exportSnapshot(): Promise<string> {
   const snap = await loadSnapshot();
-  recordActivity({ kind: "export", message: "Exported snapshot" });
+  await recordActivity({ kind: "export", message: "Exported snapshot" });
   return JSON.stringify(snap, null, 2);
 }
 
-/** Recent activity entries (in-memory). */
-export function fetchActivity(limit = 50) {
+/** Recent activity entries persisted in PostgreSQL. */
+export async function fetchActivity(limit = 50) {
   return getActivity(limit);
 }
 
-/**
- * Re-export every getter from the read layer for the editor's import flow. We
- * do this through the existing accessors so the public site keeps a single
- * source of truth.
- */
 export const readback = {
   getSite,
   getSocials,

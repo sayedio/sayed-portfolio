@@ -10,7 +10,7 @@ import type { Project, ProjectSize, ProjectStatus, WorkData } from "@/types";
 import "./Work.css";
 
 const SIZE_CLASSES: Record<ProjectSize, string> = {
-  featured: "md:col-span-2 lg:col-span-8 lg:row-span-2",
+  featured: "md:col-span-1 lg:col-span-8 lg:row-span-2",
   medium: "md:col-span-1 lg:col-span-4 lg:row-span-2",
   small: "md:col-span-1 lg:col-span-6 lg:row-span-1",
 };
@@ -21,17 +21,17 @@ const STATUS_STYLES: Record<
 > = {
   live: {
     dot: "bg-emerald-400 shadow-[0_0_10px_#34d399]",
-    pill: "bg-emerald-500/10 text-emerald-300 border-emerald-400/40",
+    pill: "bg-emerald-950/75 text-emerald-300 border-emerald-400/40",
     label: "LIVE",
   },
   beta: {
     dot: "bg-amber-400 shadow-[0_0_10px_#fbbf24]",
-    pill: "bg-amber-500/10 text-amber-300 border-amber-400/40",
+    pill: "bg-amber-950/75 text-amber-300 border-amber-400/40",
     label: "BETA",
   },
   archived: {
     dot: "bg-slate-400",
-    pill: "bg-slate-500/10 text-slate-300 border-slate-400/40",
+    pill: "bg-slate-900/75 text-slate-300 border-slate-400/40",
     label: "ARCHIVED",
   },
 };
@@ -62,18 +62,17 @@ function WorkBody({
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            observer.disconnect();
-          }
+          if (entry.isIntersecting) setIsVisible(true);
         });
       },
       { threshold: 0.08 },
     );
-    if (sectionRef.current) observer.observe(sectionRef.current);
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
@@ -83,7 +82,8 @@ function WorkBody({
       className={`work-section py-8 sm:py-12 lg:py-16 relative overflow-hidden ${
         isVisible ? "is-visible" : ""
       }`}
-      id="work">
+      id="work"
+    >
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] sm:w-[1000px] lg:w-[1300px] h-[500px] bg-[var(--color-primary)]/5 rounded-full blur-[150px] -z-10 pointer-events-none" />
 
       <SectionHeader pill={data.pill}>
@@ -95,7 +95,7 @@ function WorkBody({
       </SectionHeader>
 
       <div className="max-w-[1024px] mx-auto px-10 sm:px-12 md:px-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 auto-rows-[240px] sm:auto-rows-[260px] lg:auto-rows-[260px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 auto-rows-[270px] md:auto-rows-[260px] lg:auto-rows-[220px]">
           {featured.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
@@ -133,25 +133,25 @@ function ProjectCard({ project }: { project: Project }) {
           ["--mouse-x" as string]: `${mouse.x}%`,
           ["--mouse-y" as string]: `${mouse.y}%`,
         } as React.CSSProperties
-      }>
+      }
+    >
       <div className="card-inner">
         <div className="card-bg">
           <Image
             src={project.image}
             alt={project.title}
             fill
-            className="card-image"
+            className="card-image object-top"
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
           <div className="card-bg-overlay" />
         </div>
 
         <div className="card-top">
-          <span className="card-number">{project.number}</span>
+          <span className="card-number px-2 py-0.5 rounded-md bg-black/55 backdrop-blur-md">
+            {project.number}
+          </span>
           <div className="card-meta">
-            <span className="card-year">
-              {project.year} · {project.category}
-            </span>
             <span className={`status-pill ${status.pill}`}>
               <span className={`status-dot ${status.dot}`} />
               {status.label}
@@ -160,54 +160,41 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
 
         <div className="card-content">
-          <div>
+          <div className="space-y-1.5">
             <h3
               className={`card-title font-headline font-bold tracking-tight ${
                 isLarge
-                  ? "text-3xl sm:text-4xl lg:text-5xl"
-                  : "text-2xl sm:text-3xl"
-              }`}>
+                  ? "text-2xl sm:text-3xl lg:text-[2.1rem]"
+                  : "text-xl sm:text-2xl"
+              }`}
+            >
               {project.title}
             </h3>
-            <p
-              className={`card-tagline font-body text-[var(--color-on-surface-variant)] ${
-                isLarge ? "text-sm sm:text-base" : "text-xs sm:text-sm"
-              } mt-2`}>
+            <p className="card-tagline text-xs sm:text-sm text-[var(--color-on-surface)]/85 line-clamp-2">
               {project.tagline}
             </p>
-            {isLarge && (
-              <p className="card-description font-body text-sm text-[var(--color-on-surface-variant)] mt-4 max-w-md leading-relaxed">
-                {project.description}
-              </p>
-            )}
           </div>
 
           <div className="card-bottom">
-            {project.techStack.length > 0 && (
-              <div className="card-tech">
-                {project.techStack.map(({ icon: iconName, name }, i) => {
-                  const Icon = getIcon(iconName);
-                  if (!Icon) return null;
-                  return (
-                    <div
-                      key={`${name}-${i}`}
-                      className="card-tech-item"
-                      title={name}>
-                      <Icon className="text-sm" />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <div className="card-tech">
+              {project.techStack.slice(0, 4).map((tech) => (
+                <TechIcon key={tech.name} iconName={tech.icon} title={tech.name} />
+              ))}
+            </div>
             <div className="card-actions">
-              {project.links.map((link, i) => (
+              {project.links
+                .filter((link, i, all) => all.findIndex((l) => l.type === link.type) === i)
+                .map((link) => (
                 <span
-                  key={`${link.type}-${i}`}
+                  key={link.type}
                   className="card-action"
-                  aria-label={
-                    link.type === "live" ? "View live" : "Source code"
-                  }>
-                  {link.type === "live" ? <FiArrowUpRight /> : <FiGithub />}
+                  title={link.type === "live" ? "Live Demo" : "GitHub"}
+                >
+                  {link.type === "live" ? (
+                    <FiArrowUpRight className="text-sm" />
+                  ) : (
+                    <FiGithub className="text-sm" />
+                  )}
                 </span>
               ))}
             </div>
@@ -218,49 +205,53 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-function ArchiveCTA({
-  archive,
-}: {
-  archive: WorkData["archive"];
-}) {
+function TechIcon({ iconName, title }: { iconName: string; title: string }) {
+  const Icon = useMemo(() => getIcon(iconName), [iconName]);
+  if (!Icon) return null;
   return (
-    <div
-      className="mt-4 sm:mt-5 lg:mt-6"
-      style={
-        {
-          ["--mouse-x" as string]: "50%",
-          ["--mouse-y" as string]: "50%",
-        } as React.CSSProperties
-      }>
+    <span className="card-tech-item" title={title} aria-label={title}>
+      <Icon className="text-[13px]" />
+    </span>
+  );
+}
+
+function ArchiveCTA({ archive }: { archive: WorkData["archive"] }) {
+  const [mouse, setMouse] = useState({ x: 50, y: 50 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMouse({
+      x: ((e.clientX - rect.left) / rect.width) * 100,
+      y: ((e.clientY - rect.top) / rect.height) * 100,
+    });
+  };
+
+  return (
+    <div className="mt-4 sm:mt-5">
       <Link
         href={archive.href}
-        className="archive-cta"
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty(
-            "--mouse-x",
-            `${((e.clientX - rect.left) / rect.width) * 100}%`,
-          );
-          e.currentTarget.style.setProperty(
-            "--mouse-y",
-            `${((e.clientY - rect.top) / rect.height) * 100}%`,
-          );
-        }}>
-        <div className="archive-cta-inner">
-          <span className="archive-counter">{archive.counter}</span>
-          <div>
-            <div className="font-headline text-lg sm:text-xl font-bold text-[var(--color-on-surface)]">
-              {archive.title}
-            </div>
-            <div className="font-body text-xs sm:text-sm text-[var(--color-on-surface-variant)]">
-              {archive.description}
+        onMouseMove={handleMouseMove}
+        className="work-archive-card group"
+        style={
+          {
+            ["--mouse-x" as string]: `${mouse.x}%`,
+            ["--mouse-y" as string]: `${mouse.y}%`,
+          } as React.CSSProperties
+        }
+      >
+        <div className="work-archive-inner">
+          <div className="work-archive-left">
+            <span className="work-archive-counter">{archive.counter}</span>
+            <div className="work-archive-text">
+              <div className="work-archive-title">{archive.title}</div>
+              <div className="work-archive-desc">{archive.description}</div>
             </div>
           </div>
+          <span className="work-archive-btn">
+            <span>{archive.cta}</span>
+            <FiArrowUpRight className="work-archive-arrow text-base" />
+          </span>
         </div>
-        <span className="archive-cta-label">
-          {archive.cta}
-          <FiArrowUpRight className="text-lg" />
-        </span>
       </Link>
     </div>
   );

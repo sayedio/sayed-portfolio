@@ -91,7 +91,7 @@ export default function ThemePage() {
 
   const handleReset = () => {
     reset();
-    // After reset, the draft matches the saved value — revert the live
+    // After reset, the draft matches the saved value - revert the live
     // theme class to whatever the data file says.
     setTheme(savedActive);
   };
@@ -102,7 +102,7 @@ export default function ThemePage() {
         <PageHeader
           eyebrow="System"
           title="Theme"
-          description="Pick a theme package. Each one is a full design-system override — primary, secondary, accent, surfaces, borders, and frame colors all switch together. Live preview is on; click Save to apply across the public site."
+          description="Pick a theme package. Each one is a full design-system override - primary, secondary, accent, surfaces, borders, and frame colors all switch together. Live preview is on; click Save to apply across the public site."
         />
       </div>
 

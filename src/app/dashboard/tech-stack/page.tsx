@@ -111,7 +111,7 @@ export default function TechStackPage() {
           getKey={(item) => item.id}
           defaultOpen={() => false}
           titleFor={(item) =>
-            `Row ${item.order} — ${item.technologyIds.length} techs`
+            `Row ${item.order} - ${item.technologyIds.length} techs`
           }
           metaFor={(item) => item.technologyIds.join(", ")}
           addItem={() => ({

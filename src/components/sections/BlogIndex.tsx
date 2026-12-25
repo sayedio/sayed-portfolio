@@ -84,10 +84,10 @@ export function BlogIndex({ posts, initialTag = null }: BlogIndexProps) {
     const sorted = list.slice();
     switch (sort) {
       case "newest":
-        sorted.sort((a, b) => b.order - a.order || b.date.localeCompare(a.date));
+        sorted.sort((a, b) => a.order - b.order);
         break;
       case "oldest":
-        sorted.sort((a, b) => a.order - b.order || a.date.localeCompare(b.date));
+        sorted.sort((a, b) => b.order - a.order);
         break;
       case "az":
         sorted.sort((a, b) => a.title.localeCompare(b.title));

@@ -37,11 +37,9 @@ interface ProjectHeaderProps {
  */
 export function ProjectHeader({ project }: ProjectHeaderProps) {
   const status = STATUS_STYLES[project.status];
-  const live = project.links?.find((l) => l.type === "live");
-  const code = project.links?.find((l) => l.type === "code");
-  const hasLive = Boolean(live?.url);
-  const hasCode = Boolean(code?.url);
-  const showLinks = hasLive || hasCode;
+  const codeLinks = (project.links ?? []).filter((l) => l.type === "code" && l.url);
+  const liveLinks = (project.links ?? []).filter((l) => l.type === "live" && l.url);
+  const showLinks = codeLinks.length > 0 || liveLinks.length > 0;
   return (
     <header className="project-header">
       <div className="project-header-eyebrow">
@@ -59,32 +57,34 @@ export function ProjectHeader({ project }: ProjectHeaderProps) {
         </span>
         {showLinks ? (
           <div className="project-header-links">
-            {hasCode ? (
+            {codeLinks.map((link) => (
               <a
-                href={code!.url}
+                key={link.url}
+                href={link.url}
                 target="_blank"
                 rel="noreferrer"
                 className="project-header-link"
-                aria-label={`${project.title} — Source on GitHub`}
-                title="Source on GitHub"
+                aria-label={`${project.title} - ${link.label ?? "Source"} on GitHub`}
+                title={`${link.label ?? "Source"} on GitHub`}
               >
                 <FiGithub className="text-base" />
-                <span>Source</span>
+                <span>{link.label ?? "Source"}</span>
               </a>
-            ) : null}
-            {hasLive ? (
+            ))}
+            {liveLinks.map((link) => (
               <a
-                href={live!.url}
+                key={link.url}
+                href={link.url}
                 target="_blank"
                 rel="noreferrer"
                 className="project-header-link project-header-link--primary"
-                aria-label={`${project.title} — View live demo`}
-                title="View live demo"
+                aria-label={`${project.title} - ${link.label ?? "View live demo"}`}
+                title={link.label ?? "View live demo"}
               >
-                <span>Live</span>
+                <span>{link.label ?? "Live"}</span>
                 <FiArrowUpRight className="text-base" />
               </a>
-            ) : null}
+            ))}
           </div>
         ) : null}
       </div>

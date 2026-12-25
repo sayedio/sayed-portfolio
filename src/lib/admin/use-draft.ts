@@ -56,7 +56,7 @@ export type DraftReturn<K extends SaveableKind> = [
  *
  * If the editor's snapshot for this slice ever changes from outside the
  * page (e.g. another tab, or an external reset), we deep-compare and only
- * pull the new value in if it actually differs — otherwise the form would
+ * pull the new value in if it actually differs - otherwise the form would
  * "blink" back to the saved value on every save.
  */
 export function useDraft<K extends SaveableKind>(kind: K): DraftReturn<K> {
@@ -89,7 +89,7 @@ interface UseAutoSaveOptions<K extends SaveableKind> {
 /**
  * Debounced auto-save: any time `data` deep-differs from the editor's
  * baseline snapshot, schedule a server action `delay` ms later. The save
- * itself is fire-and-forget — the page never blocks on it and the snapshot
+ * itself is fire-and-forget - the page never blocks on it and the snapshot
  * is updated via `acceptSave` on success.
  */
 export function useAutoSave<K extends SaveableKind>({

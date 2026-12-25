@@ -86,11 +86,24 @@ export default function Journey({ data }: { data: JourneyData }) {
                       <div className="journey-meta">
                         <h3 className="journey-title">{entry.title}</h3>
                         <div className="journey-org">
-                          {entry.organization}
+                          {[entry.organization, entry.employmentType]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </div>
+                        {entry.location || entry.workMode ? (
+                          <div className="journey-location">
+                            {[entry.location, entry.workMode]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </div>
+                        ) : null}
                       </div>
                       <div className="journey-period">{entry.period}</div>
                     </header>
+
+                    {entry.grade ? (
+                      <p className="journey-grade">Grade: {entry.grade}</p>
+                    ) : null}
 
                     {entry.bullets && entry.bullets.length > 0 ? (
                       <ul className="journey-bullets">
@@ -104,6 +117,16 @@ export default function Journey({ data }: { data: JourneyData }) {
                       <p className="journey-description">
                         {entry.description}
                       </p>
+                    ) : null}
+
+                    {entry.skills?.some(Boolean) ? (
+                      <ul className="journey-skills" aria-label="Skills">
+                        {entry.skills.filter(Boolean).map((skill) => (
+                          <li key={skill} className="journey-skill">
+                            {skill}
+                          </li>
+                        ))}
+                      </ul>
                     ) : null}
                   </div>
                 </li>

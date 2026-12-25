@@ -1,9 +1,10 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import Link from "next/link";
 import type { IconType } from "react-icons";
+import { FiLogOut } from "react-icons/fi";
 import { useEditor } from "@/lib/admin/editor";
 import { PANEL_BY_SLUG } from "@/lib/admin/panels";
 import { getIcon } from "@/lib/icon-registry";
@@ -25,9 +26,16 @@ function formatTime(ts: number): string {
 
 export function Topbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { status, snapshot } = useEditor();
   const { theme } = useTheme();
   const { isOpen, toggle } = useDashboardNav();
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/dashboard/login");
+    router.refresh();
+  };
 
   const slug = useMemo(() => {
     if (!pathname) return "overview";
@@ -123,6 +131,16 @@ export function Topbar() {
         >
           {ExternalIcon ? <ExternalIcon /> : null}
         </a>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="dashboard-icon-btn"
+          aria-label="Sign out"
+          title="Sign out"
+        >
+          <FiLogOut />
+        </button>
       </div>
     </header>
   );

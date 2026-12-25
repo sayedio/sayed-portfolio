@@ -5,7 +5,7 @@
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-on-surface);
-  /* Stop iOS from inflating text on landscape rotation — the default
+  /* Stop iOS from inflating text on landscape rotation - the default
      `auto` value causes a visible text resize jump. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -58,7 +58,7 @@
   gap: 24px;
 }
 
-/* Sidebar header — the sticky bar at the top of the drawer that
+/* Sidebar header - the sticky bar at the top of the drawer that
    holds the brand on the left and the close button on the right.
    It is sticky inside the (fixed) sidebar so it stays visible while
    the nav list is scrolled. */
@@ -318,7 +318,7 @@
   color: var(--color-on-surface-variant);
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
-  /* Collapsed by default on narrow screens — restored in the
+  /* Collapsed by default on narrow screens - restored in the
      `min-width: 700px` block below. */
   display: none;
 }
@@ -525,7 +525,7 @@
   padding: 10px 12px;
   /* 16px minimum prevents iOS Safari from auto-zooming into the field on
      focus (it triggers when the computed font-size is below 16px). The
-     value is still readable on desktop — it's the WCAG-recommended
+     value is still readable on desktop - it's the WCAG-recommended
      minimum for body text on touch devices. */
   font-size: 16px;
   font-family: var(--font-inter);
@@ -710,10 +710,10 @@
   gap: 8px;
 }
 
-/* Floating save bar — pinned to the viewport.
+/* Floating save bar - pinned to the viewport.
    On its own it sits in the bottom-right corner. The `compact` variant
    pulls it up into the top-right (next to the page header) and slims it
-   down so it doesn't dominate the layout — used on the theme picker. */
+   down so it doesn't dominate the layout - used on the theme picker. */
 .dash-savebar--floating {
   position: fixed;
   right: 24px;
@@ -1147,7 +1147,7 @@
   }
 }
 
-/* Overview secondary row — "Welcome back" + "Recent activity".
+/* Overview secondary row - "Welcome back" + "Recent activity".
    Default 1.4fr/1fr on desktop collapses to a single column below the
    dashboard's mobile breakpoint so both cards span full width. */
 .dash-overview-secondary {
@@ -1262,7 +1262,7 @@
 }
 
 /* ============================================================
-   Theme picker — grid of selectable theme packages.
+   Theme picker - grid of selectable theme packages.
    Visual language: DaisyUI-style stage card.
    Top half is the live themed background with two pill swatches
    (primary + secondary), two outlined input mocks (one resting, one
@@ -1338,7 +1338,7 @@
   border-color: var(--color-primary);
 }
 
-/* Top half — themed stage with the live palette in action. */
+/* Top half - themed stage with the live palette in action. */
 .theme-card-stage {
   position: relative;
   min-height: 180px;
@@ -1362,7 +1362,7 @@
   pointer-events: none;
 }
 
-/* Row 1 — primary + secondary pill swatches. */
+/* Row 1 - primary + secondary pill swatches. */
 .theme-card-pills {
   position: relative;
   z-index: 1;
@@ -1377,8 +1377,8 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Row 2 — outlined input mocks. One resting (border color), one
-   focused (primary color) — this is the visual that surfaces the
+/* Row 2 - outlined input mocks. One resting (border color), one
+   focused (primary color) - this is the visual that surfaces the
    theme's border + accent treatment in the card. */
 .theme-card-inputs {
   position: relative;
@@ -1400,7 +1400,7 @@
     0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
-/* Row 3 — four "A" palette swatches: primary, secondary, border, accent. */
+/* Row 3 - four "A" palette swatches: primary, secondary, border, accent. */
 .theme-card-palettes {
   position: relative;
   z-index: 1;
@@ -1427,7 +1427,7 @@
   transition: transform 0.2s ease;
 }
 .theme-card-palette:nth-child(3) {
-  /* The 3rd swatch is the border color — give it a visible inner ring
+  /* The 3rd swatch is the border color - give it a visible inner ring
      so the swatch doesn't disappear on low-contrast themes (e.g. onyx). */
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.18),
@@ -1437,7 +1437,7 @@
   transform: translateY(-1px);
 }
 
-/* Bottom half — clean white label area. */
+/* Bottom half - clean white label area. */
 .theme-card-label {
   position: relative;
   z-index: 1;
@@ -1567,7 +1567,7 @@
 }
 
 /* ============================================================
-   Responsive — mobile / tablet breakpoints.
+   Responsive - mobile / tablet breakpoints.
    900px  → drawer replaces fixed sidebar, burger shows
    700px  → topbar becomes a two-row layout, description hides,
             save pill text condenses, label chips wrap
@@ -1656,7 +1656,7 @@
        plus breathing room. */
     padding: 18px 18px calc(80px + env(safe-area-inset-bottom, 0px));
   }
-  /* The nav links are the most-tapped element in the dashboard — give
+  /* The nav links are the most-tapped element in the dashboard - give
      them a touch-target bump (Apple HIG ≥ 44px) on touch devices. */
   .dashboard-nav-link {
     padding: 11px 12px;
@@ -1702,7 +1702,7 @@
   .dashboard-topbar-eyebrow {
     margin-bottom: 2px;
   }
-  /* Condense the save pill — keep the dot + short status, drop the
+  /* Condense the save pill - keep the dot + short status, drop the
      timestamp that breaks the line on narrow screens. The full label
      is still available on hover (title attr on the pill itself). */
   .dashboard-save-pill {
@@ -1713,7 +1713,7 @@
 }
 
 @media (max-width: 600px) {
-  /* PageHeader with a trailing `.dash-section-actions` slot — the
+  /* PageHeader with a trailing `.dash-section-actions` slot - the
      actions wrap onto a new line below the title. */
   .dash-section-header {
     flex-direction: column;
@@ -1749,7 +1749,7 @@
   .dash-item-head {
     padding: 12px 14px;
   }
-  /* Drag handle is a 22×22 grab area on desktop — bump to a more
+  /* Drag handle is a 22×22 grab area on desktop - bump to a more
      touchable 28×28 below the 700px breakpoint. */
   .dash-item-handle {
     width: 28px;

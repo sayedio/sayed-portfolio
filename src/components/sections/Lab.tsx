@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { FiArrowUpRight } from "react-icons/fi";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { BlogCard } from "@/components/sections/BlogCard";
-import type { LabData } from "@/types";
+import type { BlogPost, LabData } from "@/types";
 
 export default function Lab({ data }: { data: LabData }) {
   // Home page only shows posts marked `featured` in the dashboard, capped at
@@ -19,6 +19,14 @@ export default function Lab({ data }: { data: LabData }) {
         .slice(0, 4),
     [data.posts],
   );
+
+  const rows = useMemo(() => {
+    const out: BlogPost[][] = [];
+    for (let i = 0; i < featuredPosts.length; i += 2) {
+      out.push(featuredPosts.slice(i, i + 2));
+    }
+    return out;
+  }, [featuredPosts]);
 
   return (
     <section className="flex flex-col" id="lab">
@@ -44,42 +52,80 @@ export default function Lab({ data }: { data: LabData }) {
         </h2>
       </SectionHeader>
 
-      <div className="relative w-full mb-0 flex justify-center">
+      <div className="relative w-full mb-[14px]">
         <div
-          className="absolute left-0 right-0 h-px pointer-events-none"
-          style={{ top: 0, background: "var(--lab-grid-line)" }}
-        />
-        <div
-          className="absolute left-0 right-0 h-px hidden sm:block pointer-events-none"
-          style={{ top: "calc(50% - 14px)", background: "var(--lab-grid-line)" }}
-        />
-        <div
-          className="absolute left-0 right-0 h-px hidden sm:block pointer-events-none"
-          style={{ top: "50.5%", background: "var(--lab-grid-line)" }}
-        />
-        <div
-          className="absolute left-0 right-0 h-px pointer-events-none"
-          style={{ bottom: "14px", background: "var(--lab-grid-line)" }}
-        />
-
-        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1024px] pointer-events-none hidden sm:block z-0">
+          className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1024px] pointer-events-none hidden sm:block z-0"
+          aria-hidden
+        >
           <div
-            className="absolute w-px -top-[14px] bottom-0"
-            style={{ left: "calc(50% - 7px)", background: "var(--lab-grid-line)" }}
+            className="absolute w-px"
+            style={{
+              top: -14,
+              bottom: -14,
+              left: "calc(50% - 8px)",
+              background: "var(--lab-grid-line)",
+            }}
           />
           <div
-            className="absolute w-px -top-[14px] bottom-0"
-            style={{ left: "calc(50% + 7px)", background: "var(--lab-grid-line)" }}
+            className="absolute w-px"
+            style={{
+              top: -14,
+              bottom: -14,
+              left: "calc(50% + 7px)",
+              background: "var(--lab-grid-line)",
+            }}
           />
         </div>
 
-        <div className="max-w-[1024px] w-full px-[39px] pb-[14px] relative z-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-[14px]">
-            {featuredPosts.map((post) => (
-              <BlogCard key={post.id} post={post} variant="compact" />
-            ))}
-          </div>
-        </div>
+        <div
+          className="w-full h-px"
+          style={{ background: "var(--lab-grid-line)" }}
+          aria-hidden
+        />
+
+        {rows.map((row, rowIdx) => (
+          <Fragment key={row[0]?.id ?? rowIdx}>
+            {rowIdx > 0 ? (
+              <div aria-hidden>
+                <div
+                  className="w-full h-px"
+                  style={{ background: "var(--lab-grid-line)" }}
+                />
+                <div className="hidden sm:block h-[14px]" />
+                <div
+                  className="hidden sm:block w-full h-px"
+                  style={{ background: "var(--lab-grid-line)" }}
+                />
+              </div>
+            ) : null}
+
+            <div
+              className="max-w-[1024px] w-full mx-auto relative z-10"
+              style={{ paddingInline: "calc(var(--frame-rail, 40px) + 1px)" }}
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-[16px]">
+                {row.map((post, colIdx) => (
+                  <Fragment key={post.id}>
+                    {colIdx > 0 ? (
+                      <div
+                        className="sm:hidden w-full h-px"
+                        style={{ background: "var(--lab-grid-line)" }}
+                        aria-hidden
+                      />
+                    ) : null}
+                    <BlogCard post={post} variant="compact" />
+                  </Fragment>
+                ))}
+              </div>
+            </div>
+          </Fragment>
+        ))}
+
+        <div
+          className="w-full h-px"
+          style={{ background: "var(--lab-grid-line)" }}
+          aria-hidden
+        />
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
 import {
   HiOutlineUserCircle,
   HiOutlineBuildingOffice2,
@@ -14,50 +15,84 @@ interface ProjectInfoBarProps {
 
 /**
  * Quick-glance metadata strip for a case study. Renders as a horizontal
- * row of cells (Client · Role · Year · Services · Status) with monospace
- * values — a common premium-UI pattern (Vercel / Linear / Stripe case
- * studies). Sits between the project header and the story content.
+ * row of cells (Client · Role · Year · Services) that adapts its column
+ * count to the fields actually present so no empty grid track is exposed.
  */
 export function ProjectInfoBar({ project }: ProjectInfoBarProps) {
   const services = (project.services ?? []).filter(Boolean);
-  return (
-    <dl className="project-info">
-      {project.client ? (
-        <div className="project-info-cell">
-          <dt className="project-info-label">
-            <HiOutlineBuildingOffice2 className="text-sm" /> Client
-          </dt>
-          <dd className="project-info-value">{project.client}</dd>
-        </div>
-      ) : null}
-      {project.role ? (
-        <div className="project-info-cell">
-          <dt className="project-info-label">
-            <HiOutlineUserCircle className="text-sm" /> Role
-          </dt>
-          <dd className="project-info-value">{project.role}</dd>
-        </div>
-      ) : null}
-      <div className="project-info-cell">
-        <dt className="project-info-label">
+  const cells: { key: string; label: ReactNode; value: ReactNode; services?: boolean }[] = [];
+
+  if (project.client) {
+    cells.push({
+      key: "client",
+      label: (
+        <>
+          <HiOutlineBuildingOffice2 className="text-sm" /> Client
+        </>
+      ),
+      value: project.client,
+    });
+  }
+  if (project.role) {
+    cells.push({
+      key: "role",
+      label: (
+        <>
+          <HiOutlineUserCircle className="text-sm" /> Role
+        </>
+      ),
+      value: project.role,
+    });
+  }
+  if (project.year) {
+    cells.push({
+      key: "year",
+      label: (
+        <>
           <HiOutlineCalendarDays className="text-sm" /> Year
-        </dt>
-        <dd className="project-info-value">{project.year}</dd>
-      </div>
-      {services.length > 0 ? (
-        <div className="project-info-cell project-info-cell--wide">
-          <dt className="project-info-label">
-            <HiOutlineSparkles className="text-sm" /> Services
-          </dt>
-          <dd className="project-info-value project-info-services">
-            {services.map((s) => (
-              <span key={s} className="project-info-pill">
-                {s}
-              </span>
-            ))}
+        </>
+      ),
+      value: project.year,
+    });
+  }
+  if (services.length > 0) {
+    cells.push({
+      key: "services",
+      services: true,
+      label: (
+        <>
+          <HiOutlineSparkles className="text-sm" /> Services
+        </>
+      ),
+      value: services.map((s) => (
+        <span key={s} className="project-info-pill">
+          {s}
+        </span>
+      )),
+    });
+  }
+
+  if (cells.length === 0) return null;
+
+  return (
+    <dl
+      className="project-info"
+      style={{ "--project-info-cols": cells.length } as CSSProperties}
+    >
+      {cells.map((cell) => (
+        <div key={cell.key} className="project-info-cell">
+          <dt className="project-info-label">{cell.label}</dt>
+          <dd
+            className={
+              cell.services
+                ? "project-info-value project-info-services"
+                : "project-info-value"
+            }
+          >
+            {cell.value}
           </dd>
         </div>
-      ) : null}
+      ))}
     </dl>
   );
 }

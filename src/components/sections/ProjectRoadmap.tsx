@@ -14,7 +14,7 @@ export function ProjectRoadmap({ items }: ProjectRoadmapProps) {
   return (
     <section className="project-roadmap" aria-label="What's next">
       <SectionEyebrow
-        index="04"
+        index="05"
         label="What's next"
         hint="planned upgrades"
       />

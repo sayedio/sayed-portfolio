@@ -1,0 +1,505 @@
+[
+  {
+    "id": "spectra",
+    "number": "01",
+    "title": "Spectra",
+    "tagline": "AQ-10 screening support for parents in Bangladesh",
+    "description": "A guided AQ-10 screening for parents in Bangladesh, with help for every question and a clear report you can print. Ten questions cover five parts of daily life, shown one per screen with four simple choices, in English or Bangla. Spectra is screening support, not a medical diagnosis.",
+    "image": "/projects/spectra/01-hero.jpg",
+    "images": [
+      "/projects/spectra/01-hero.jpg",
+      "/projects/spectra/02-how.jpg",
+      "/projects/spectra/03-aq10.jpg",
+      "/projects/spectra/04-screening.jpg",
+      "/projects/spectra/05-research.jpg"
+    ],
+    "status": "live",
+    "year": "2026",
+    "category": "Healthcare · Bilingual",
+    "size": "featured",
+    "role": "Full Stack Developer",
+    "services": ["Next.js", "English & Bangla UI", "Printable report"],
+    "techStack": [
+      { "icon": "SiNextdotjs", "name": "Next.js" },
+      { "icon": "SiReact", "name": "React" },
+      { "icon": "SiTailwindcss", "name": "Tailwind CSS" }
+    ],
+    "links": [{ "type": "live", "url": "https://aq10spectra.vercel.app/" }],
+    "features": [
+      {
+        "icon": "HiOutlineClipboardCheck",
+        "title": "Ten questions, five parts of daily life",
+        "body": "Noticing details, shifting focus, communication, imagination and social understanding, one question per screen."
+      },
+      {
+        "icon": "HiOutlineSparkles",
+        "title": "Ask Spectra helper",
+        "body": "Explains confusing words in a question. It never picks an answer; the answer is always the parent's."
+      },
+      {
+        "icon": "HiOutlinePrinter",
+        "title": "Printable screening summary",
+        "body": "A clear report parents can print and bring to a qualified child specialist."
+      },
+      {
+        "icon": "HiOutlineChartBar",
+        "title": "Patterns, not just a score",
+        "body": "Looks at how answers combine, since two children with the same score can answer very differently."
+      },
+      {
+        "icon": "HiOutlineTranslate",
+        "title": "English and Bangla",
+        "body": "Switch language at any time from the header."
+      }
+    ],
+    "challenges": [
+      "Translating clinical AQ-10 phrasing into natural, everyday Bangla without losing meaning or sounding intimidating to parents.",
+      "Keeping the animated question visual smooth on lower-end phones while maintaining strong text contrast in both dark and light themes."
+    ],
+    "futureUpgrades": [
+      "Add verified local child specialist directory filters by district.",
+      "Support offline PWA caching for low-connectivity clinics."
+    ],
+    "featured": true,
+    "order": 1
+  },
+  {
+    "id": "ainpath",
+    "number": "02",
+    "title": "AinPath",
+    "tagline": "Wrong item delivered? Know exactly what to do next, with proof.",
+    "description": "A Bangla and English web app for e-commerce disputes. You tell what happened, add the order, chat and seller terms, confirm the facts, and get a next-step roadmap plus a multi-page PDF report. It compares buyer and seller positions against the evidence and links every finding to the exact document page. It does not file anything for you and is not a lawyer.",
+    "image": "/projects/ainpath/01-hero.jpg",
+    "images": [
+      "/projects/ainpath/01-hero.jpg",
+      "/projects/ainpath/02-case.jpg",
+      "/projects/ainpath/03-demo.jpg",
+      "/projects/ainpath/04-problem.jpg",
+      "/projects/ainpath/05-docs.jpg"
+    ],
+    "status": "live",
+    "year": "2026",
+    "category": "LegalTech · Full Stack",
+    "size": "medium",
+    "role": "Full Stack Developer",
+    "client": "International AI Builders Congress 2026",
+    "services": ["Next.js 16 App Router", "OCR (unpdf + Tesseract.js)", "PDFKit reports"],
+    "techStack": [
+      { "icon": "SiNextdotjs", "name": "Next.js 16" },
+      { "icon": "SiTypescript", "name": "TypeScript" },
+      { "icon": "SiPostgresql", "name": "Neon Postgres" },
+      { "icon": "SiTailwindcss", "name": "Tailwind CSS v4" }
+    ],
+    "links": [
+      { "type": "live", "url": "https://ain-path.vercel.app/" },
+      { "type": "code", "url": "https://github.com/sayedio/ainPath" }
+    ],
+    "features": [
+      {
+        "icon": "HiOutlineDocumentSearch",
+        "title": "Documents and OCR",
+        "body": "Reads PDFs, images and text with unpdf and Tesseract.js. Bad OCR can be fixed, and injected instructions are flagged, not followed."
+      },
+      {
+        "icon": "HiOutlineScale",
+        "title": "Compare both sides",
+        "body": "Puts the buyer's and the seller's positions side by side against the evidence."
+      },
+      {
+        "icon": "HiOutlineClock",
+        "title": "Roadmap with separate deadline clocks",
+        "body": "Ordered next steps with each filing window tracked on its own, not merged into one fake countdown."
+      },
+      {
+        "icon": "HiOutlineDocumentText",
+        "title": "Sourced memo and PDF export",
+        "body": "Findings quote the exact page and authority link; approve the draft and download the PDF report."
+      }
+    ],
+    "challenges": [
+      "Handling mixed Bangla and English text extraction reliably during OCR and rendering Bangla Unicode cleanly inside PDFKit.",
+      "Supporting Neon Postgres in hosted deployments and local SQLite for laptop demos behind the same storage layer."
+    ],
+    "futureUpgrades": [
+      "Add direct templates for additional consumer protection portals.",
+      "Include guided audio narration for first-time complainants."
+    ],
+    "featured": true,
+    "order": 2
+  },
+  {
+    "id": "crux",
+    "number": "03",
+    "title": "Crux",
+    "tagline": "Know who is caring for whom. A doctor, patient and assignment portal.",
+    "description": "Crux Doctor Tracker is a secure admin portal for managing doctors and the patients they care for: fast search and filters over thousands of records, a many-to-many care roster with full history, and a dashboard that shows where care is stretched. The Next.js 16 web client talks to a separate Express 5 + MongoDB REST API.",
+    "image": "/projects/crux/01-landing.jpg",
+    "images": [
+      "/projects/crux/01-landing.jpg",
+      "/projects/crux/02-dashboard.jpg",
+      "/projects/crux/03-dashboard-charts.jpg",
+      "/projects/crux/04-doctors.jpg",
+      "/projects/crux/05-patients.jpg",
+      "/projects/crux/06-inside.jpg"
+    ],
+    "status": "live",
+    "year": "2026",
+    "category": "HealthOps · Full Stack",
+    "size": "small",
+    "role": "Full Stack Developer",
+    "services": ["Next.js 16 client", "Express 5 REST API", "MongoDB"],
+    "techStack": [
+      { "icon": "SiNextdotjs", "name": "Next.js 16" },
+      { "icon": "SiTypescript", "name": "TypeScript" },
+      { "icon": "SiReactquery", "name": "TanStack Query" },
+      { "icon": "SiExpress", "name": "Express 5" },
+      { "icon": "SiMongodb", "name": "MongoDB" }
+    ],
+    "links": [
+      { "type": "live", "url": "https://crux-client.vercel.app/" },
+      { "type": "code", "url": "https://github.com/sayedio/crux-client", "label": "Client" },
+      { "type": "code", "url": "https://github.com/sayedio/crux-backend", "label": "Server" }
+    ],
+    "features": [
+      {
+        "icon": "HiOutlineChartBar",
+        "title": "Live dashboard",
+        "body": "Totals, intake, severity mix, caseload by doctor and patient profile. Every number links to the list behind it."
+      },
+      {
+        "icon": "HiOutlineFilter",
+        "title": "Every view is a link",
+        "body": "Filters, sort and page live in the URL through nuqs, so a view can be bookmarked or shared."
+      },
+      {
+        "icon": "HiOutlineUserGroup",
+        "title": "Many-to-many care roster",
+        "body": "A patient can have more than one doctor, and assignments keep their full history."
+      },
+      {
+        "icon": "HiOutlineTerminal",
+        "title": "Keyboard-first and accessible",
+        "body": "Ctrl K command palette and shortcuts, with WCAG 2.2 AA verified by axe scans in both themes."
+      },
+      {
+        "icon": "HiOutlineLockClosed",
+        "title": "Secure cookie sessions",
+        "body": "httpOnly cookies with refresh rotation, CSRF protection, and super admin, admin and viewer roles."
+      }
+    ],
+    "challenges": [
+      "Keeping denormalized doctor and patient counters correct: every assignment write goes through one service inside a single MongoDB transaction.",
+      "Handling concurrent edits with version checks, so a stale write returns 409 VERSION_CONFLICT and opens a 'changed by someone else' dialog instead of overwriting.",
+      "Proxying the API through the web app's own origin, so cookie sessions work without CORS or tokens in JavaScript."
+    ],
+    "futureUpgrades": [
+      "Add role-based shift scheduling and automated handoff notes.",
+      "Real-time alerts for urgent caseload changes."
+    ],
+    "featured": true,
+    "order": 3
+  },
+  {
+    "id": "arclane",
+    "number": "04",
+    "title": "ArcLane",
+    "tagline": "Building management web app with role-based dashboards",
+    "description": "A building management system built with React, Firebase, Node.js, Express, MongoDB and Tailwind CSS with Flowbite. Admins, members and users each get their own dashboard for managing apartments, agreements, rent payments, announcements, coupons and users.",
+    "image": "/projects/arclane/01-hero.jpg",
+    "images": [
+      "/projects/arclane/01-hero.jpg",
+      "/projects/arclane/02-featured.jpg",
+      "/projects/arclane/03-apartments.jpg",
+      "/projects/arclane/04-offers.jpg",
+      "/projects/arclane/05-location.jpg",
+      "/projects/arclane/06-about.jpg"
+    ],
+    "status": "live",
+    "year": "2025",
+    "category": "PropTech · MERN",
+    "size": "small",
+    "role": "MERN Stack Developer",
+    "services": ["React", "Node.js & Express", "Stripe payments"],
+    "techStack": [
+      { "icon": "SiReact", "name": "React 19" },
+      { "icon": "SiFirebase", "name": "Firebase Auth" },
+      { "icon": "SiExpress", "name": "Express" },
+      { "icon": "SiMongodb", "name": "MongoDB" },
+      { "icon": "SiStripe", "name": "Stripe" }
+    ],
+    "links": [
+      { "type": "live", "url": "https://arclane.web.app/" },
+      { "type": "code", "url": "https://github.com/sayedio/ArcLane-CLient", "label": "Client" },
+      { "type": "code", "url": "https://github.com/sayedio/ArcLane-server", "label": "Server" }
+    ],
+    "features": [
+      {
+        "icon": "HiOutlineShieldCheck",
+        "title": "Admin, member and user roles",
+        "body": "Separate dashboards and private route guards, with verifyAdmin and verifyMember checks on the API."
+      },
+      {
+        "icon": "HiOutlineCreditCard",
+        "title": "Stripe rent payments",
+        "body": "Members pay monthly rent with Stripe, apply coupon discounts and view their payment history."
+      },
+      {
+        "icon": "HiOutlineSpeakerphone",
+        "title": "Announcements and rent reminders",
+        "body": "Admins post announcements, and a rent due checker reminds members with a popup."
+      },
+      {
+        "icon": "HiOutlineMap",
+        "title": "Apartments, agreements and map",
+        "body": "Browse and filter apartments by rent, request an agreement, and see the location on a React Leaflet map."
+      }
+    ],
+    "challenges": [
+      "Working out each member's unpaid months per agreement so rent reminders and payments stay accurate.",
+      "Protecting three roles on both sides: private route guards in React and Firebase-verified JWT middleware on every private Express route."
+    ],
+    "futureUpgrades": [
+      "Add maintenance ticket photo attachments and SMS reminders.",
+      "Export monthly building revenue statements as CSV."
+    ],
+    "featured": true,
+    "order": 4
+  },
+  {
+    "id": "trustsync",
+    "number": "05",
+    "title": "TrustSync.AI",
+    "tagline": "AI-powered webhook failure prediction and payment recovery",
+    "description": "An intelligent payment recovery platform built by team The Overfitters for the AI Innovation Hackathon 2026 (Dept. of CSE, DIU). It analyzes cluster telemetry with an Isolation Forest model, predicts webhook failures before they happen, intercepts them, and schedules smart retries through Celery. A Duplicate Guard and per-merchant retry budget prevent double charges and retry storms.",
+    "image": "/projects/trustsync/01-home.jpg",
+    "images": [
+      "/projects/trustsync/01-home.jpg",
+      "/projects/trustsync/02-architecture.jpg",
+      "/projects/trustsync/03-intelligence.jpg",
+      "/projects/trustsync/04-vault.jpg",
+      "/projects/trustsync/05-guard.jpg",
+      "/projects/trustsync/06-repo.jpg"
+    ],
+    "status": "beta",
+    "year": "2026",
+    "category": "FinTech · ML Systems",
+    "size": "medium",
+    "role": "Full Stack & ML Engineer",
+    "client": "AI Innovation Hackathon 2026 (CSE, DIU)",
+    "services": ["FastAPI + Celery", "scikit-learn models", "Next.js dashboard"],
+    "techStack": [
+      { "icon": "SiPython", "name": "Python" },
+      { "icon": "SiFastapi", "name": "FastAPI" },
+      { "icon": "SiScikitlearn", "name": "scikit-learn" },
+      { "icon": "SiRedis", "name": "Redis" },
+      { "icon": "SiPostgresql", "name": "PostgreSQL" },
+      { "icon": "SiNextdotjs", "name": "Next.js" }
+    ],
+    "links": [
+      { "type": "live", "url": "https://trust-sync.vercel.app/" },
+      { "type": "code", "url": "https://github.com/sayedio/TrustSync" }
+    ],
+    "features": [
+      {
+        "icon": "HiOutlineLightningBolt",
+        "title": "Predicts failures before they happen",
+        "body": "Isolation Forest outlier detection on latency, error rate, payload size and time of day, with XGBoost SHAP feature weights."
+      },
+      {
+        "icon": "HiOutlineServer",
+        "title": "Recovery Vault",
+        "body": "Intercepted webhooks wait in a Celery and Redis queue and are retried when the merchant is predicted to be healthy."
+      },
+      {
+        "icon": "HiOutlineBan",
+        "title": "Duplicate Guard and retry budget",
+        "body": "Idempotency keys block duplicate payments (409), and more than 5 failed retries per minute pauses that merchant."
+      },
+      {
+        "icon": "HiOutlineChartBar",
+        "title": "Mission Control dashboard",
+        "body": "Live telemetry, saved revenue, architecture flow and a Chaos Lab for fault injection."
+      }
+    ],
+    "challenges": [
+      "Guaranteeing exactly-once delivery: idempotency is checked before AI inference and dispatch, so a retried payment is never sent twice.",
+      "Stopping retry storms with a sliding 60-second budget per merchant instead of one system-wide limit."
+    ],
+    "futureUpgrades": [
+      "Add live merchant webhook inspector and signature debugger.",
+      "Expose Prometheus metrics for Grafana alerting."
+    ],
+    "featured": false,
+    "order": 5
+  },
+  {
+    "id": "rulekitx",
+    "number": "06",
+    "title": "RuleKitX",
+    "tagline": "Composable AI engineering governance for coding agents",
+    "description": "A lightweight, global engineering governance layer for AI coding agents, published on npm (npm install -g rulekitx). It installs once and gives OpenCode, Claude Code, Cursor, VS Code and JetBrains the same /rulekitx-* slash-command skills plus a strict, XML-wrapped system prompt, loading only the rules relevant to each prompt.",
+    "image": "/projects/rulekitx/01-site-hero.jpg",
+    "images": [
+      "/projects/rulekitx/01-site-hero.jpg",
+      "/projects/rulekitx/02-site-section-2.jpg",
+      "/projects/rulekitx/03-site-section-3.jpg",
+      "/projects/rulekitx/04-github-readme.jpg"
+    ],
+    "status": "live",
+    "year": "2026",
+    "category": "DevTools · Open Source",
+    "size": "small",
+    "role": "Author & Maintainer",
+    "client": "Open Source (npm)",
+    "services": ["TypeScript CLI", "npm package", "Stack detection"],
+    "techStack": [
+      { "icon": "SiTypescript", "name": "TypeScript" },
+      { "icon": "SiNodedotjs", "name": "Node.js" },
+      { "icon": "SiNpm", "name": "npm" }
+    ],
+    "links": [
+      { "type": "live", "url": "https://rulekitx.vercel.app/", "label": "Website" },
+      { "type": "live", "url": "https://www.npmjs.com/package/rulekitx", "label": "npm package" },
+      { "type": "code", "url": "https://github.com/sayedio/rulekitx" }
+    ],
+    "features": [
+      {
+        "icon": "HiOutlineCollection",
+        "title": "3-layer memory",
+        "body": "Always-on core, on-demand domain skills, and project memory, so only relevant rules load."
+      },
+      {
+        "icon": "HiOutlineLightningBolt",
+        "title": "Token-efficient context",
+        "body": "Cuts unnecessary context and token usage by up to 70% in Cursor and agent CLIs."
+      },
+      {
+        "icon": "HiOutlineTerminal",
+        "title": "One install, every agent",
+        "body": "Skills register with OpenCode, Claude Code and Cursor, with snippets for VS Code and JetBrains."
+      },
+      {
+        "icon": "HiOutlineDocumentSearch",
+        "title": "Project memory autodetection",
+        "body": "rulekitx init --local scans your dependencies and scaffolds .rulekitx/project-memory.md."
+      }
+    ],
+    "challenges": [
+      "Normalizing configuration formats across multiple editors and IDEs without breaking existing user files.",
+      "Skipping tools that are not installed silently, so the CLI never creates stray config."
+    ],
+    "futureUpgrades": ["Add interactive TUI setup wizard and rule validation checks."],
+    "featured": false,
+    "order": 6
+  },
+  {
+    "id": "spare-a-bite",
+    "number": "07",
+    "title": "Spare A Bite",
+    "tagline": "Community food-sharing platform to reduce food waste",
+    "description": "A community-driven food-sharing platform that connects donors and recipients to reduce food waste. Built with React and Firebase on the front end and an Express + MongoDB API, it lets people share, browse and request surplus food and leave reviews.",
+    "image": "/projects/spare-a-bite/01-hero.jpg",
+    "images": [
+      "/projects/spare-a-bite/01-hero.jpg",
+      "/projects/spare-a-bite/02-featured.jpg",
+      "/projects/spare-a-bite/03-available.jpg",
+      "/projects/spare-a-bite/04-reviews.jpg"
+    ],
+    "status": "live",
+    "year": "2025",
+    "category": "Social Good · MERN",
+    "size": "small",
+    "role": "Full Stack Developer",
+    "services": ["React", "Firebase Auth", "Express & MongoDB"],
+    "techStack": [
+      { "icon": "SiReact", "name": "React" },
+      { "icon": "SiFirebase", "name": "Firebase" },
+      { "icon": "SiExpress", "name": "Express" },
+      { "icon": "SiMongodb", "name": "MongoDB" },
+      { "icon": "SiTailwindcss", "name": "Tailwind CSS" }
+    ],
+    "links": [
+      { "type": "live", "url": "https://spare-a-bite.web.app/" },
+      { "type": "code", "url": "https://github.com/sayedio/SpareABite", "label": "Client" },
+      { "type": "code", "url": "https://github.com/sayedio/SpareABite-server", "label": "Server" }
+    ],
+    "features": [
+      {
+        "icon": "HiOutlineHeart",
+        "title": "Share and manage food",
+        "body": "Donors add, edit and delete their food listings and see them under My Foods."
+      },
+      {
+        "icon": "HiOutlineSearch",
+        "title": "Browse and request",
+        "body": "Search and sort available food, see who shared it, and request it when signed in."
+      },
+      {
+        "icon": "HiOutlineStar",
+        "title": "Community reviews",
+        "body": "Users leave ratings and feedback that everyone can read."
+      },
+      {
+        "icon": "HiOutlineLockClosed",
+        "title": "Protected routes",
+        "body": "Firebase Auth on the client, and Firebase Admin token checks on the API."
+      }
+    ],
+    "challenges": [
+      "Making sure users can only see and edit their own requests and listings, with token and email checks on every private API route."
+    ],
+    "futureUpgrades": ["Add map-based pickup radius filtering and expiry push alerts."],
+    "featured": false,
+    "order": 7
+  },
+  {
+    "id": "flatify",
+    "number": "08",
+    "title": "Flatify",
+    "tagline": "Roommate and flat listing platform",
+    "description": "A modern roommate and rental listing platform for browsing, posting and managing flat or roommate listings. Built with React, Tailwind CSS and Firebase on the front end and an Express + MongoDB API, for students, professionals and anyone looking to share space.",
+    "image": "/projects/flatify/01-services.jpg",
+    "images": ["/projects/flatify/01-services.jpg", "/projects/flatify/02-about.jpg"],
+    "status": "live",
+    "year": "2025",
+    "category": "Housing Tech · MERN",
+    "size": "small",
+    "role": "Full Stack Developer",
+    "services": ["React", "Firebase Auth", "Express & MongoDB"],
+    "techStack": [
+      { "icon": "SiReact", "name": "React" },
+      { "icon": "SiFirebase", "name": "Firebase" },
+      { "icon": "SiExpress", "name": "Express" },
+      { "icon": "SiMongodb", "name": "MongoDB" },
+      { "icon": "SiTailwindcss", "name": "Tailwind CSS" }
+    ],
+    "links": [
+      { "type": "live", "url": "https://flatify-6a56c.web.app/" },
+      { "type": "code", "url": "https://github.com/sayedio/Flatify-client", "label": "Client" },
+      { "type": "code", "url": "https://github.com/sayedio/flatify-server", "label": "Server" }
+    ],
+    "features": [
+      {
+        "icon": "HiOutlineHome",
+        "title": "Browse and post listings",
+        "body": "Find flats and roommates, post your own listing, and manage it from My Listings."
+      },
+      {
+        "icon": "HiOutlineThumbUp",
+        "title": "Likes and reviews",
+        "body": "Like listings and read or leave reviews."
+      },
+      {
+        "icon": "HiOutlineFilter",
+        "title": "Filtering and sorting",
+        "body": "Browse listings by rent, room type and location."
+      }
+    ],
+    "challenges": [
+      "Designing clean query parameters and pagination for multi-filter flat searches without slow MongoDB scans."
+    ],
+    "futureUpgrades": ["Add verified student ID badges and roommate compatibility tags."],
+    "featured": false,
+    "order": 8
+  }
+]

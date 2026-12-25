@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     ],
     localPatterns: [
       {
-        pathname: "/S-logo.png",
+        pathname: "/**",
       },
     ],
   },

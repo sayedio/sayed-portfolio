@@ -1,4 +1,5 @@
 import {
+  getAbout,
   getContact,
   getFooter,
   getHeader,
@@ -12,6 +13,7 @@ import {
 import SideNav from "@/components/sections/SideNav";
 import Header from "@/components/sections/Header";
 import Hero from "@/components/sections/Hero";
+import About from "@/components/sections/About";
 import Journey from "@/components/sections/Journey";
 import Work from "@/components/sections/Work";
 import TechStack from "@/components/sections/TechStack";
@@ -21,18 +23,29 @@ import Footer from "@/components/sections/Footer";
 import PageFrame from "@/components/PageFrame";
 
 export default async function Home() {
-  const [sideNav, header, hero, journey, work, techStack, lab, contact, footer] =
-    await Promise.all([
-      getSideNav(),
-      getHeader(),
-      getHero(),
-      getJourney(),
-      getWork(),
-      getTechStack(),
-      getLab(),
-      getContact(),
-      getFooter(),
-    ]);
+  const [
+    sideNav,
+    header,
+    hero,
+    about,
+    journey,
+    work,
+    techStack,
+    lab,
+    contact,
+    footer,
+  ] = await Promise.all([
+    getSideNav(),
+    getHeader(),
+    getHero(),
+    getAbout(),
+    getJourney(),
+    getWork(),
+    getTechStack(),
+    getLab(),
+    getContact(),
+    getFooter(),
+  ]);
 
   return (
     <>
@@ -44,6 +57,7 @@ export default async function Home() {
         </div>
 
         <PageFrame>
+          <About data={about} />
           <Journey data={journey} />
           <Work data={work} />
           <TechStack data={techStack} />

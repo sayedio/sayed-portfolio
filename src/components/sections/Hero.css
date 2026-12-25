@@ -1,6 +1,144 @@
-/* Hero section — button styles and gradient text.
-   The class names are unique enough to be global; this file is imported
-   once from the Hero component. */
+/* Hero section - layered depth (wave → ambient glow → scrim → text),
+   typography, entrance motion and buttons. The class names are unique
+   enough to be global; this file is imported once from the Hero component. */
+
+/* ---- Background layers (all static; only the canvas animates) ---- */
+
+.hero-ambient {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(320px, 70vw, 880px);
+  height: clamp(320px, 70vw, 880px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-primary) 9%, transparent) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+/* Soft halo of the page colour sitting between the wave and the copy, so
+   the text reads as floating in front of the mesh rather than tangled in
+   it. The wave stays fully visible at the sides. */
+.hero-scrim {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(1080px, 92vw);
+  height: min(560px, 74vh);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--color-surface) 72%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface) 50%, transparent) 40%,
+    color-mix(in srgb, var(--color-surface) 18%, transparent) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-surface) 55%, transparent) 0%,
+      transparent 22%,
+      transparent 78%,
+      color-mix(in srgb, var(--color-surface) 70%, transparent) 100%
+    );
+  pointer-events: none;
+}
+
+/* ---- Copy ---- */
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+/* Gap between title and description; the wave's horizon is aligned to its
+   centre (see ParticleWave `data-wave-anchor`). */
+.hero-horizon {
+  width: 100%;
+  height: clamp(30px, 5vh, 52px);
+  flex-shrink: 0;
+}
+.hero-title-name,
+.hero-title-role {
+  display: block;
+}
+.hero-title-name {
+  font-size: clamp(2.1rem, 4.6vw, 4rem);
+  background: linear-gradient(
+    180deg,
+    var(--color-on-surface) 0%,
+    var(--color-on-surface) 45%,
+    color-mix(in srgb, var(--color-on-surface) 74%, var(--color-surface)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(
+    0 10px 40px color-mix(in srgb, var(--color-surface) 45%, rgba(0, 0, 0, 0.55))
+  );
+}
+.hero-title-role {
+  margin-top: 0.12em;
+  font-size: clamp(1.35rem, 3vw, 2.7rem);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  filter: drop-shadow(
+    0 0 34px color-mix(in srgb, var(--color-primary) 28%, transparent)
+  );
+}
+
+@media (max-width: 640px) {
+  .hero-title-role {
+    font-size: clamp(1.3rem, 6vw, 1.6rem);
+  }
+}
+
+.hero-desc {
+  max-width: 40rem;
+  margin: 0 0 clamp(28px, 4vh, 44px);
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  line-height: 1.65;
+  letter-spacing: 0.002em;
+  color: color-mix(in srgb, var(--color-on-surface) 80%, transparent);
+  text-wrap: balance;
+  text-shadow: 0 2px 18px color-mix(in srgb, var(--color-surface) 35%, rgba(0, 0, 0, 0.65));
+}
+
+/* ---- Entrance motion (transform + opacity only) ---- */
+
+.hero-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: heroReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--d, 0ms) + 250ms);
+}
+
+@keyframes heroReveal {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
 
 .hero-gradient-text {
   background: linear-gradient(
@@ -27,9 +165,9 @@
 .btn-li {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 26px;
-  border-radius: 6px;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 8px;
   font-size: 13px;
   font-family: var(--font-body, inherit);
   text-decoration: none;
@@ -61,13 +199,13 @@
     color-mix(in srgb, var(--color-primary) 24%, transparent);
 }
 .btn-gh svg {
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .btn-li {
   background: var(--btn-li-bg, transparent);
   color: var(--btn-li-color, var(--color-on-surface-variant));
-  border: 2px solid var(
+  border: 1px solid var(
     --btn-li-border,
     color-mix(in srgb, var(--color-outline-variant) 60%, transparent)
   );
@@ -86,6 +224,6 @@
   transform: translateY(-2px);
 }
 .btn-li svg {
-  font-size: 17px;
+  font-size: 15px;
   color: #0a66c2;
 }

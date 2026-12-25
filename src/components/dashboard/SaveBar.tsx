@@ -86,7 +86,7 @@ export function SaveBar({ slice, resetLabel, onReset, className }: SaveBarProps)
                 />
               )}
               <span style={{ color: "var(--color-error)" }}>
-                Save failed — try again.
+                Save failed - try again.
               </span>
             </>
           ) : status.state === "saving" ? (
@@ -166,7 +166,7 @@ export function SaveBar({ slice, resetLabel, onReset, className }: SaveBarProps)
           <p>
             These edits will overwrite the saved {sectionLabel.toLowerCase()}{" "}
             JSON on disk. Other open tabs will pick up the new value the next
-            time they read it — this page updates in place with no reload.
+            time they read it - this page updates in place with no reload.
           </p>
         }
         confirmLabel="Save changes"

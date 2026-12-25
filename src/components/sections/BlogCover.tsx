@@ -1,6 +1,9 @@
 "use client";
 
+import { useMemo, type CSSProperties } from "react";
+import { getIcon } from "@/lib/icon-registry";
 import type { BlogPost } from "@/types";
+import "./BlogCover.css";
 
 interface BlogCoverProps {
   post: BlogPost;
@@ -18,7 +21,7 @@ export function BlogCover({ post, large = false }: BlogCoverProps) {
 
   const heightClass = large ? "min-h-[280px] sm:min-h-[360px]" : "h-full";
 
-  switch (cover.type) {
+  switch (cover.type as string) {
     case "vercel":
       return <VercelCover label={cover.iconLabel} large={large} />;
     case "twitter":
@@ -35,7 +38,17 @@ export function BlogCover({ post, large = false }: BlogCoverProps) {
         />
       ) : null;
     case "icon-box":
-      return <IconBoxCover label={cover.iconLabel} large={large} />;
+    case "logo":
+      return (
+        <BrandCover
+          icon={cover.icon}
+          label={cover.iconLabel ?? cover.label ?? post.title}
+          subtitle={cover.subtitle ?? post.tags?.[0]}
+          seed={post.id || post.slug || post.title}
+          order={post.order}
+          large={large}
+        />
+      );
     case "none":
     default:
       return (
@@ -166,15 +179,53 @@ function SvgIconCover({ d, large }: { d?: string; large?: boolean }) {
   );
 }
 
-function IconBoxCover({ label, large }: { label?: string; large?: boolean }) {
+const BRAND_PALETTES = [
+  { a: "#8b5cf6", b: "#22d3ee" },
+  { a: "#0ea5e9", b: "#34d399" },
+  { a: "#f59e0b", b: "#f43f5e" },
+  { a: "#ec4899", b: "#8b5cf6" },
+] as const;
+
+function paletteFor(seed: string, order?: number) {
+  if (typeof order === "number" && Number.isFinite(order) && order >= 1) {
+    return BRAND_PALETTES[(order - 1) % BRAND_PALETTES.length];
+  }
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  return BRAND_PALETTES[Math.abs(hash) % BRAND_PALETTES.length];
+}
+
+function BrandCover({
+  icon,
+  label,
+  subtitle,
+  seed,
+  order,
+  large,
+}: {
+  icon?: string;
+  label: string;
+  subtitle?: string;
+  seed: string;
+  order?: number;
+  large?: boolean;
+}) {
+  const Icon = useMemo(() => (icon ? getIcon(icon) : null), [icon]);
+  const palette = paletteFor(seed, order);
+
   return (
-    <div className="flex items-center justify-center h-full w-full">
-      <div
-        className={`${
-          large ? "w-20 h-20 text-base" : "w-14 h-14 text-sm"
-        } rounded-xl bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] flex items-center justify-center text-[var(--color-on-surface)] shadow-lg`}
-      >
-        <span className="font-semibold">{label ?? ""}</span>
+    <div
+      className={`brand-cover ${large ? "brand-cover--large" : ""}`}
+      style={{ "--bc-a": palette.a, "--bc-b": palette.b } as CSSProperties}
+    >
+      <div className="brand-cover-grid" aria-hidden />
+      <div className="brand-cover-glow" aria-hidden />
+      <div className="brand-cover-content">
+        <span className="brand-cover-tile">
+          {Icon ? <Icon /> : <span className="brand-cover-initial">{label.charAt(0)}</span>}
+        </span>
+        <span className="brand-cover-label">{label}</span>
+        {subtitle ? <span className="brand-cover-subtitle">{subtitle}</span> : null}
       </div>
     </div>
   );

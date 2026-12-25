@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { FiSend, FiGithub, FiLinkedin, FiTwitter, FiFacebook } from "react-icons/fi";
+import {
+  FiSend,
+  FiGithub,
+  FiLinkedin,
+  FiTwitter,
+  FiFacebook,
+  FiMail,
+  FiPhone,
+  FiMessageCircle,
+} from "react-icons/fi";
 import SectionHeader from "@/components/ui/SectionHeader";
 import type { ContactData, SocialStyle } from "@/types";
 import "./Contact.css";
@@ -31,13 +40,34 @@ const STYLE_CLASS: Record<SocialStyle, string> = {
 export default function Contact({ data }: { data: ContactData }) {
   const [form, setForm] = useState<FormState>({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: wire to backend POST endpoint when the dashboard is ready.
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4000);
-    setForm({ name: "", email: "", message: "" });
+    if (sending) return;
+    setSending(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setErrorMsg(json.error || "Failed to send message.");
+        setSending(false);
+        return;
+      }
+      setSubmitted(true);
+      setForm({ name: "", email: "", message: "" });
+      setTimeout(() => setSubmitted(false), 5000);
+    } catch {
+      setErrorMsg("Network error. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   const maxChars = data.form.maxChars;
@@ -124,17 +154,23 @@ export default function Contact({ data }: { data: ContactData }) {
 
               <div className="form-footer">
                 <div className="form-counter">
-                  {submitted ? data.form.successMessage : `${form.message.length} / ${maxChars}`}
+                  {errorMsg ? (
+                    <span className="text-rose-400">{errorMsg}</span>
+                  ) : submitted ? (
+                    <span className="text-emerald-400">{data.form.successMessage}</span>
+                  ) : (
+                    `${form.message.length} / ${maxChars}`
+                  )}
                 </div>
-                <button type="submit" className="form-submit">
-                  {data.form.submitLabel}
+                <button type="submit" disabled={sending} className="form-submit">
+                  {sending ? "Sending..." : data.form.submitLabel}
                   <FiSend className="form-submit-icon text-sm" />
                 </button>
               </div>
             </form>
           </div>
 
-          <div className="lg:w-[30%] flex flex-col gap-4 sm:gap-5 lg:gap-6 lg:h-[340px]">
+          <div className="lg:w-[30%] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 sm:gap-5 lg:gap-6 lg:h-[340px]">
             <div className="contact-info-card flex-1">
               <div className="contact-info-label">
                 {data.statusCard.label}
@@ -156,6 +192,40 @@ export default function Contact({ data }: { data: ContactData }) {
               <div className="contact-info-value">
                 {data.responseCard.value}
               </div>
+              {(data.contactInfo?.email || data.contactInfo?.phone) ? (
+                <div className="flex flex-col gap-1 text-xs text-[var(--color-on-surface-variant)]">
+                  {data.contactInfo?.email ? (
+                    <a
+                      href={`mailto:${data.contactInfo.email}`}
+                      className="inline-flex items-center gap-1.5 hover:text-[var(--color-primary)] transition-colors truncate"
+                    >
+                      <FiMail className="shrink-0 text-[11px]" />
+                      <span className="truncate">{data.contactInfo.email}</span>
+                    </a>
+                  ) : null}
+                  {data.contactInfo?.phone ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href={`tel:${data.contactInfo.phone.replace(/\s+/g, "")}`}
+                        className="inline-flex items-center gap-1.5 hover:text-[var(--color-primary)] transition-colors"
+                      >
+                        <FiPhone className="shrink-0 text-[11px]" />
+                        <span>{data.contactInfo.phone}</span>
+                      </a>
+                      <a
+                        href={`https://wa.me/${data.contactInfo.phone.replace(/[^\d]/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-emerald-400 hover:underline"
+                        title="Chat on WhatsApp"
+                      >
+                        <FiMessageCircle className="shrink-0 text-[11px]" />
+                        <span>WhatsApp</span>
+                      </a>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
               <div className="contact-socials">
                 {data.responseCard.socials.map((social) => {
                   const Icon = ICON_MAP[social.icon] ?? FiGithub;

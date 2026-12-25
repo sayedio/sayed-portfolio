@@ -1,4 +1,4 @@
-/* Tech Stack section — brick grid of technology cards. */
+/* Tech Stack section - brick grid of technology cards. */
 
 .tech-stack-section {
   --tech-stack-label: rgba(148, 163, 184, 0.4);
@@ -52,6 +52,17 @@
   display: flex;
   gap: 10px;
   width: 100%;
+}
+/* Filtered (category) view: wrapping row of natural-width cards so the
+   technology name is always visible next to its icon. */
+.tech-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tech-flow .tech-card {
+  flex: 0 0 auto;
+  min-width: 140px;
 }
 .tech-card {
   position: relative;

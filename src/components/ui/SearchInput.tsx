@@ -20,7 +20,7 @@ interface SearchInputProps {
   onChange: (next: string) => void;
   /** Placeholder text. */
   placeholder?: string;
-  /** Visual size — `md` is the default for toolbars. */
+  /** Visual size - `md` is the default for toolbars. */
   size?: SearchInputSize;
   /** Accessible label; falls back to `placeholder`. */
   ariaLabel?: string;
@@ -41,7 +41,7 @@ interface SearchInputProps {
  * - Magnifying-glass icon on the left.
  * - Clear (×) button on the right that appears only when there's a value.
  * - `Esc` clears the field, `×` and `Backspace` (when empty) blur.
- * - Square corners with subtle rounding (8px) — matches the design system.
+ * - Square corners with subtle rounding (8px) - matches the design system.
  */
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   function SearchInput(

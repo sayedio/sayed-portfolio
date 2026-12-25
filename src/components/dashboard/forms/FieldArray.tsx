@@ -30,7 +30,7 @@ export interface FieldArrayProps<T> {
   /**
    * Optional custom add control. When provided, the default
    * `+ {addLabel}` button is hidden and this node is rendered in its
-   * place — useful for type-picker dropdowns, etc.
+   * place - useful for type-picker dropdowns, etc.
    */
   addMenu?: ReactNode;
 }
@@ -41,7 +41,7 @@ export function FieldArray<T>({
   getKey,
   defaultOpen,
   addLabel = "Add item",
-  emptyText = "No items yet — add one to get started.",
+  emptyText = "No items yet - add one to get started.",
   reorderable = true,
   titleFor,
   metaFor,

@@ -47,12 +47,10 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={htmlClass}
+      className={`${htmlClass} ${inter.variable} ${spaceGrotesk.variable}`.trim()}
       suppressHydrationWarning
     >
-      <body
-        className={`${inter.variable} ${spaceGrotesk.variable} font-body antialiased`}
-      >
+      <body className="font-body antialiased">
         <ThemeProvider defaultTheme={initialTheme}>
           <LoadingScreen shortName={site.shortName} />
           {children}
