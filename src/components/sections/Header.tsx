@@ -6,6 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { HiOutlineMenuAlt4, HiX } from "react-icons/hi";
 import type { HeaderData, NavItem } from "@/types";
 
+/** External links (e.g. the Google Drive resume) open in a new tab. */
+function externalProps(url: string) {
+  return /^https?:\/\//i.test(url)
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
+}
+
 export default function Header({ data }: { data: HeaderData }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -192,6 +199,7 @@ export default function Header({ data }: { data: HeaderData }) {
         <div className="flex items-center gap-3 shrink-0">
           <a
             href={data.cta.url}
+            {...externalProps(data.cta.url)}
             className="hidden sm:inline-flex items-center bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-[var(--color-on-primary-fixed)] px-4 py-1.5 rounded-full text-[11px] font-bold hover:opacity-95 active:scale-95 transition-[opacity,transform] duration-150 whitespace-nowrap"
           >
             {data.cta.label}
@@ -277,9 +285,10 @@ export default function Header({ data }: { data: HeaderData }) {
           <div className="absolute bottom-0 left-0 right-0 p-6 border-t border-white/10">
             <a
               href={data.cta.url}
+              {...externalProps(data.cta.url)}
               className="block w-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-[var(--color-on-primary-fixed)] px-6 py-3 rounded-xl text-sm font-bold text-center"
             >
-              Download {data.cta.label}
+              {data.cta.label}
             </a>
           </div>
         </div>

@@ -10,7 +10,8 @@ edited from a password-protected dashboard at `/dashboard`.
 - Landing page: hero with a canvas wave, about, journey, projects, tech stack,
   blog and contact sections, with 30+ switchable themes.
 - Project archive with a case-study page per project (`/archive/[id]`).
-- Blog (`/blogs`, `/blogs/[id]`) and a resume page (`/resume`).
+- Blog (`/blogs`, `/blogs/[id]`). The header's Resume button links to the
+  Google Drive PDF in a new tab (editable in Dashboard -> Header).
 - Dashboard for editing every section, with an activity log and web-based
   password change.
 - Contact form with rate limiting, stored in the database and optionally

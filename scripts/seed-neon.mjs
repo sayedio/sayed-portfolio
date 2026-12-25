@@ -121,14 +121,6 @@ async function run() {
     secondarySocialId: "linkedin",
     ctas: [
       {
-        id: "cta-resume",
-        label: "Resume",
-        url: "/resume",
-        variant: "primary",
-        icon: "HiOutlineDocumentArrowDown",
-        external: false,
-      },
-      {
         id: "cta-github",
         label: "GitHub",
         url: "https://github.com/sayedio",
@@ -148,6 +140,11 @@ async function run() {
   };
 
   const header = await readDataJson("header.json");
+  // The resume is hosted on Google Drive and opened in a new tab (no /resume page).
+  header.cta = {
+    ...header.cta,
+    url: "https://drive.google.com/file/d/1Www16UI15dM4IxGQVpnY9vdeZy4fe-8u/view?usp=sharing",
+  };
   const sideNav = await readDataJson("side-nav.json");
   const footer = await readDataJson("footer.json");
   const techStack = await readDataJson("tech-stack.json");
