@@ -199,9 +199,10 @@ export default function ParticleWave() {
     const drawMesh = (
       time: number,
       phaseOffset: number,
-      bandStrokes: string[],
-      bandNodes: string[],
-      colStroke: string,
+      rowStrokes: string[],
+      rowNodes: string[],
+      colFront: string,
+      colBack: string,
     ) => {
       const sideSign = phaseOffset === 0 ? -1 : 1;
       const scaleFactor = Math.min(1, width / 1440);
@@ -233,34 +234,37 @@ export default function ParticleWave() {
         }
       }
 
-      const bands = bandStrokes.length;
       ctx.lineWidth = 1;
-      for (let b = 0; b < bands; b++) {
-        const rStart = Math.floor((b * ROWS) / bands);
-        const rEnd = Math.floor(((b + 1) * ROWS) / bands);
+      for (let r = 0; r < ROWS; r++) {
+        const base = r * COLS;
         ctx.beginPath();
-        for (let r = rStart; r < rEnd; r++) {
-          const base = r * COLS;
-          ctx.moveTo(px[base], py[base]);
-          for (let c = 1; c < COLS; c++) ctx.lineTo(px[base + c], py[base + c]);
-        }
-        ctx.strokeStyle = bandStrokes[b];
+        ctx.moveTo(px[base], py[base]);
+        for (let c = 1; c < COLS; c++) ctx.lineTo(px[base + c], py[base + c]);
+        ctx.strokeStyle = rowStrokes[r];
         ctx.stroke();
       }
 
+      const midRow = Math.floor(ROWS / 2);
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
       for (let c = 0; c < COLS; c += 2) {
         ctx.moveTo(px[c], py[c]);
-        for (let r = 1; r < ROWS; r++) ctx.lineTo(px[r * COLS + c], py[r * COLS + c]);
+        for (let r = 1; r <= midRow; r++) ctx.lineTo(px[r * COLS + c], py[r * COLS + c]);
       }
-      ctx.strokeStyle = colStroke;
-      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = colFront;
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (let c = 0; c < COLS; c += 2) {
+        ctx.moveTo(px[midRow * COLS + c], py[midRow * COLS + c]);
+        for (let r = midRow + 1; r < ROWS; r++) ctx.lineTo(px[r * COLS + c], py[r * COLS + c]);
+      }
+      ctx.strokeStyle = colBack;
       ctx.stroke();
 
       for (let r = 0; r < ROWS; r += 2) {
-        const b = Math.min(bands - 1, Math.floor((r * bands) / ROWS));
-        ctx.fillStyle = bandNodes[b];
-        ctx.globalAlpha = Math.min(1, 0.2 * rowGlow[r] * waveOpacity);
+        ctx.fillStyle = rowNodes[r];
+        ctx.globalAlpha = Math.min(1, 0.22 * rowGlow[r] * waveOpacity);
         const size = 2.4 * rowScale[r];
         const half = size / 2;
         const base = r * COLS;
@@ -302,18 +306,27 @@ export default function ParticleWave() {
       const wp = readOptionalThemeColor("--wave-primary") ?? readThemeColor("--color-primary");
       const ws = readOptionalThemeColor("--wave-secondary") ?? readThemeColor("--color-secondary");
       const mid = mixRgb(wp, ws, 0.5);
-      const a1 = Math.min(1, 0.34 * waveOpacity);
-      const a2 = Math.min(1, 0.25 * waveOpacity);
+      const baseRowAlpha = 0.3 * waveOpacity;
+      const colAlpha = Math.min(1, 0.21 * waveOpacity);
 
-      /* Five smooth depth shades from primary -> blended midtones -> secondary,
-         applied identically to both waves so every fold shimmers with layered
-         primary/secondary shades symmetrically across the entire width. */
-      const stops = [0, 0.25, 0.5, 0.75, 1];
-      const bandStrokes = stops.map((t) => rgba(mixRgb(wp, ws, t), a1));
-      const bandNodes = stops.map((t) => rgba(mixRgb(wp, ws, t), 1));
-      const colStroke = rgba(mid, a2);
+      /* Continuous 26-row depth spectrum from primary -> blended midtones -> secondary
+         with gentle atmospheric depth fade so overlapping wing tips stay rich and
+         saturated instead of blowing out to white. */
+      const rowStrokes: string[] = [];
+      const rowNodes: string[] = [];
+      for (let r = 0; r < ROWS; r++) {
+        const t = r / (ROWS - 1);
+        const smooth = t * t * (3 - 2 * t);
+        const rgb = mixRgb(wp, ws, smooth);
+        const depthFade = 0.54 + 0.46 * (1 - t);
+        rowStrokes.push(rgba(rgb, Math.min(0.85, baseRowAlpha * depthFade)));
+        rowNodes.push(rgba(rgb, 1));
+      }
 
-      return { wp, ws, mid, bandStrokes, bandNodes, colStroke };
+      const colFront = rgba(mixRgb(wp, ws, 0.28), colAlpha);
+      const colBack = rgba(mixRgb(wp, ws, 0.72), colAlpha * 0.85);
+
+      return { wp, ws, mid, rowStrokes, rowNodes, colFront, colBack };
     };
 
     let waveOpacity = readWaveOpacity();
@@ -332,8 +345,8 @@ export default function ParticleWave() {
       ctx.globalCompositeOperation = "lighter";
       if (width > 768) {
         const t = time * SPEED;
-        drawMesh(t, 0, waveStyles.bandStrokes, waveStyles.bandNodes, waveStyles.colStroke);
-        drawMesh(t, Math.PI, waveStyles.bandStrokes, waveStyles.bandNodes, waveStyles.colStroke);
+        drawMesh(t, 0, waveStyles.rowStrokes, waveStyles.rowNodes, waveStyles.colFront, waveStyles.colBack);
+        drawMesh(t, Math.PI, waveStyles.rowStrokes, waveStyles.rowNodes, waveStyles.colFront, waveStyles.colBack);
       }
       drawDrift(waveStyles.wp, waveStyles.ws, waveStyles.mid, step);
       ctx.globalCompositeOperation = "source-over";
