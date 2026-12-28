@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { IconType } from "react-icons";
 import { HiOutlineCheck } from "react-icons/hi";
 import { useDraft } from "@/lib/admin/use-draft";
+import { useEditor } from "@/lib/admin/editor";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { SaveBar } from "@/components/dashboard/SaveBar";
 import { ColorField } from "@/components/dashboard/forms/ColorField";
@@ -82,6 +83,7 @@ function paletteFor(theme: ThemeDescriptor, accents: ThemeAccents): PaletteStop[
 
 export default function ThemePage() {
   const [site, setSite, reset] = useDraft("site");
+  const { snapshot } = useEditor();
   const { theme: liveTheme, setTheme } = useTheme();
 
   const themes = useMemo(() => site.theme.themes ?? [], [site.theme.themes]);
@@ -92,10 +94,21 @@ export default function ThemePage() {
     [],
   );
 
-  // What the data file says is the active theme (the saved value).
-  const savedActive: ThemeId = isThemeId(site.theme.active)
-    ? (site.theme.active as ThemeId)
+  // What the saved database snapshot says is the active theme.
+  const savedSite = snapshot.site;
+  const savedActive: ThemeId = isThemeId(savedSite.theme.active)
+    ? (savedSite.theme.active as ThemeId)
     : "nebula";
+  const savedVisuals: SiteVisuals = {
+    waveOpacity: savedSite.visuals?.waveOpacity ?? DEFAULT_VISUALS.waveOpacity,
+    railLineOpacity:
+      savedSite.visuals?.railLineOpacity ?? DEFAULT_VISUALS.railLineOpacity,
+    railLineColor:
+      savedSite.visuals?.railLineColor ?? DEFAULT_VISUALS.railLineColor,
+    hrLineOpacity:
+      savedSite.visuals?.hrLineOpacity ?? DEFAULT_VISUALS.hrLineOpacity,
+    hrLineColor: savedSite.visuals?.hrLineColor ?? DEFAULT_VISUALS.hrLineColor,
+  };
   // What the user is currently looking at (saved value + any live preview).
   // Falls back to the live context value (which mirrors the html class)
   // so other open tabs stay in sync with the server.
@@ -136,7 +149,7 @@ export default function ThemePage() {
     // After reset, the draft matches the saved value - revert the live
     // theme class and visual variables to whatever the database says.
     setTheme(savedActive);
-    applyVisualVars(DEFAULT_VISUALS);
+    applyVisualVars(savedVisuals);
   };
 
   return (
