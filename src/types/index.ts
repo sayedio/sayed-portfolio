@@ -17,6 +17,15 @@ export interface VideoResumeData {
   }>;
 }
 
+export interface SiteVisuals {
+  /** Hero ParticleWave opacity multiplier (0.1 to 2.5, default 1.5). */
+  waveOpacity: number;
+  /** PageFrame side rails & diagonal hatch lines opacity (0 to 1, default 0.7). */
+  railLineOpacity: number;
+  /** Optional hex color override for PageFrame side rails & diagonal lines. Empty = theme default. */
+  railLineColor: string;
+}
+
 export interface SiteData {
   name: string;
   shortName: string;
@@ -25,6 +34,7 @@ export interface SiteData {
   tagline: string;
   url: string;
   ogImage?: string;
+  visuals?: SiteVisuals;
   videoResume?: VideoResumeData;
   author: {
     name: string;

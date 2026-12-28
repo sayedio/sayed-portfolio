@@ -44,10 +44,21 @@ export default async function RootLayout({
   const initialTheme = site.theme.active || site.theme.default;
   const htmlClass = initialTheme === "nebula" ? "" : `theme-${initialTheme}`;
 
+  const waveOpacity = site.visuals?.waveOpacity ?? 1.5;
+  const railLineOpacity = site.visuals?.railLineOpacity ?? 0.7;
+  const railLineColor = site.visuals?.railLineColor?.trim() || "";
+
+  const htmlStyle = {
+    "--wave-opacity": String(waveOpacity),
+    "--frame-line-opacity": String(railLineOpacity),
+    ...(railLineColor ? { "--frame-line-custom": railLineColor } : {}),
+  } as React.CSSProperties;
+
   return (
     <html
       lang="en"
       className={`${htmlClass} ${inter.variable} ${spaceGrotesk.variable}`.trim()}
+      style={htmlStyle}
       suppressHydrationWarning
     >
       <body className="font-body antialiased">

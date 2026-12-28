@@ -232,7 +232,7 @@ export default function ParticleWave() {
 
       ctx.fillStyle = rgba(primary, 1);
       for (let r = 0; r < ROWS; r += 2) {
-        ctx.globalAlpha = 0.2 * rowGlow[r];
+        ctx.globalAlpha = Math.min(1, 0.2 * rowGlow[r] * waveOpacity);
         const size = 2.4 * rowScale[r];
         const half = size / 2;
         const base = r * COLS;
@@ -247,15 +247,26 @@ export default function ParticleWave() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
+    const readWaveOpacity = (): number => {
+      const raw = getComputedStyle(document.documentElement)
+        .getPropertyValue("--wave-opacity")
+        .trim();
+      const parsed = Number.parseFloat(raw);
+      if (Number.isNaN(parsed)) return 1.5;
+      return Math.max(0.05, Math.min(2.5, parsed));
+    };
+
     let primary = readThemeColor("--color-primary");
     let secondary = readThemeColor("--color-secondary");
-    let linePrimary = rgba(primary, 0.34);
-    let lineSecondary = rgba(secondary, 0.27);
+    let waveOpacity = readWaveOpacity();
+    let linePrimary = rgba(primary, Math.min(1, 0.34 * waveOpacity));
+    let lineSecondary = rgba(secondary, Math.min(1, 0.27 * waveOpacity));
     const themeObserver = new MutationObserver(() => {
       primary = readThemeColor("--color-primary");
       secondary = readThemeColor("--color-secondary");
-      linePrimary = rgba(primary, 0.34);
-      lineSecondary = rgba(secondary, 0.27);
+      waveOpacity = readWaveOpacity();
+      linePrimary = rgba(primary, Math.min(1, 0.34 * waveOpacity));
+      lineSecondary = rgba(secondary, Math.min(1, 0.27 * waveOpacity));
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,

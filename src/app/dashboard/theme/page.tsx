@@ -6,9 +6,28 @@ import { HiOutlineCheck } from "react-icons/hi";
 import { useDraft } from "@/lib/admin/use-draft";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { SaveBar } from "@/components/dashboard/SaveBar";
+import { ColorField } from "@/components/dashboard/forms/ColorField";
 import { isThemeId, useTheme, type ThemeId } from "@/lib/ThemeContext";
 import { useThemeAccents, type ThemeAccents } from "@/lib/use-theme-accents";
-import type { SiteData, ThemeDescriptor } from "@/types";
+import type { SiteData, SiteVisuals, ThemeDescriptor } from "@/types";
+
+const DEFAULT_VISUALS: SiteVisuals = {
+  waveOpacity: 1.5,
+  railLineOpacity: 0.7,
+  railLineColor: "",
+};
+
+function applyVisualVars(visuals: SiteVisuals) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.style.setProperty("--wave-opacity", String(visuals.waveOpacity));
+  root.style.setProperty("--frame-line-opacity", String(visuals.railLineOpacity));
+  if (visuals.railLineColor.trim()) {
+    root.style.setProperty("--frame-line-custom", visuals.railLineColor.trim());
+  } else {
+    root.style.removeProperty("--frame-line-custom");
+  }
+}
 
 /**
  * Pick a readable text color for a hex background using relative luminance.
@@ -89,11 +108,25 @@ export default function ThemePage() {
     setSite(nextSite);
   };
 
+  const visuals: SiteVisuals = {
+    waveOpacity: site.visuals?.waveOpacity ?? DEFAULT_VISUALS.waveOpacity,
+    railLineOpacity:
+      site.visuals?.railLineOpacity ?? DEFAULT_VISUALS.railLineOpacity,
+    railLineColor: site.visuals?.railLineColor ?? DEFAULT_VISUALS.railLineColor,
+  };
+
+  const updateVisuals = (patch: Partial<SiteVisuals>) => {
+    const nextVisuals: SiteVisuals = { ...visuals, ...patch };
+    applyVisualVars(nextVisuals);
+    setSite({ ...site, visuals: nextVisuals });
+  };
+
   const handleReset = () => {
     reset();
     // After reset, the draft matches the saved value - revert the live
-    // theme class to whatever the data file says.
+    // theme class and visual variables to whatever the database says.
     setTheme(savedActive);
+    applyVisualVars(DEFAULT_VISUALS);
   };
 
   return (
@@ -107,6 +140,125 @@ export default function ThemePage() {
       </div>
 
       <div className="theme-page-scroll">
+        <div className="dash-card" style={{ marginBottom: 20 }}>
+          <div className="dash-card-title">Hero Wave &amp; Frame Lines</div>
+          <div className="dash-card-sub">
+            Adjust the hero 3D wave visibility and the side rail / diagonal
+            hatch lines across the site. Changes preview live; click Save
+            changes to persist to PostgreSQL.
+          </div>
+
+          <div className="dash-form-grid" style={{ marginTop: 14 }}>
+            <div className="dash-field">
+              <label className="dash-label" htmlFor="wave-opacity-slider">
+                <span>Hero Wave Opacity</span>
+                <span style={{ opacity: 0.75, fontFamily: "monospace" }}>
+                  {Math.round(visuals.waveOpacity * 100)}%
+                </span>
+              </label>
+              <input
+                id="wave-opacity-slider"
+                type="range"
+                min={0.1}
+                max={2.5}
+                step={0.05}
+                value={visuals.waveOpacity}
+                onChange={(e) =>
+                  updateVisuals({ waveOpacity: Number(e.target.value) })
+                }
+                style={{ width: "100%", accentColor: "var(--color-primary)" }}
+              />
+              <div className="dash-hint">
+                Controls brightness of the hero particle wave mesh (10% - 250%).
+              </div>
+            </div>
+
+            <div className="dash-field">
+              <label className="dash-label" htmlFor="rail-opacity-slider">
+                <span>Frame &amp; Diagonal Lines Opacity</span>
+                <span style={{ opacity: 0.75, fontFamily: "monospace" }}>
+                  {Math.round(visuals.railLineOpacity * 100)}%
+                </span>
+              </label>
+              <input
+                id="rail-opacity-slider"
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={visuals.railLineOpacity}
+                onChange={(e) =>
+                  updateVisuals({ railLineOpacity: Number(e.target.value) })
+                }
+                style={{ width: "100%", accentColor: "var(--color-primary)" }}
+              />
+              <div className="dash-hint">
+                Controls visibility of vertical border rails and diagonal side lines (0% - 100%).
+              </div>
+            </div>
+
+            <div className="dash-field">
+              <ColorField
+                label="Frame & Diagonal Lines Color"
+                value={visuals.railLineColor}
+                onChange={(next) => updateVisuals({ railLineColor: next })}
+                hint="Leave blank to inherit the active theme's frame line color."
+              />
+              {visuals.railLineColor ? (
+                <button
+                  type="button"
+                  onClick={() => updateVisuals({ railLineColor: "" })}
+                  className="dash-btn dash-btn--sm"
+                  style={{ marginTop: 8, width: "fit-content" }}
+                >
+                  Reset to theme default
+                </button>
+              ) : null}
+            </div>
+
+            <div className="dash-field">
+              <span className="dash-label">
+                <span>Live Rail Preview</span>
+              </span>
+              <div
+                style={{
+                  height: 46,
+                  borderRadius: 8,
+                  border: `1px solid ${visuals.railLineColor || "var(--frame-line)"}`,
+                  background: "var(--frame-bg, #030712)",
+                  position: "relative",
+                  overflow: "hidden",
+                }}
+              >
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 40,
+                    borderRight: `1px solid ${visuals.railLineColor || "var(--frame-line)"}`,
+                    backgroundImage: `repeating-linear-gradient(45deg, transparent 0px, transparent 10px, ${visuals.railLineColor || "var(--frame-line)"} 10px, ${visuals.railLineColor || "var(--frame-line)"} 11px)`,
+                    opacity: visuals.railLineOpacity,
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 40,
+                    borderLeft: `1px solid ${visuals.railLineColor || "var(--frame-line)"}`,
+                    backgroundImage: `repeating-linear-gradient(-45deg, transparent 0px, transparent 10px, ${visuals.railLineColor || "var(--frame-line)"} 10px, ${visuals.railLineColor || "var(--frame-line)"} 11px)`,
+                    opacity: visuals.railLineOpacity,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="theme-grid">
           {themes.map((t) => {
             const isActive = displayed === t.id;
@@ -189,11 +341,9 @@ export default function ThemePage() {
         </div>
 
         <div className="dash-hint" style={{ marginTop: 24 }}>
-          Live preview is on: the theme class is applied to the page as soon as
-          you click a card. Click <strong>Save changes</strong> (top-right) to
-          write the selection to <code>site.json</code> so the public site
-          adopts it too. Click <strong>Reset</strong> to revert to the saved
-          value.
+          Live preview is on: theme and visual line settings preview immediately
+          and save directly to Neon PostgreSQL when you click{" "}
+          <strong>Save changes</strong>.
         </div>
       </div>
 
