@@ -295,32 +295,23 @@ export default function ParticleWave() {
     const buildWaveStyles = () => {
       const wp = readOptionalThemeColor("--wave-primary") ?? readThemeColor("--color-primary");
       const ws = readOptionalThemeColor("--wave-secondary") ?? readThemeColor("--color-secondary");
+      const wpSoft = mixRgb(wp, ws, 0.2);
+      const wsSoft = mixRgb(ws, wp, 0.2);
       const mid = mixRgb(wp, ws, 0.5);
       const a1 = Math.min(1, 0.34 * waveOpacity);
-      const a2 = Math.min(1, 0.27 * waveOpacity);
-      const x0 = width * 0.14;
-      const x1 = Math.max(x0 + 1, width * 0.86);
+      const a2 = Math.min(1, 0.24 * waveOpacity);
 
-      /* Both row and column gradients flow in the same primary -> secondary
-         direction so additive blending preserves rich primary on the left,
-         a smooth blend across the center, and rich secondary on the right
-         instead of cancelling out into one flat colour. */
-      const gradPrimary = ctx.createLinearGradient(x0, 0, x1, 0);
-      gradPrimary.addColorStop(0, rgba(wp, a1));
-      gradPrimary.addColorStop(0.5, rgba(mid, a1));
-      gradPrimary.addColorStop(1, rgba(ws, a1));
-
-      const gradSecondary = ctx.createLinearGradient(x0, 0, x1, 0);
-      gradSecondary.addColorStop(0, rgba(wp, a2));
-      gradSecondary.addColorStop(0.5, rgba(mid, a2));
-      gradSecondary.addColorStop(1, rgba(ws, a2));
-
-      const gradNodes = ctx.createLinearGradient(x0, 0, x1, 0);
-      gradNodes.addColorStop(0, rgba(wp, 1));
-      gradNodes.addColorStop(0.5, rgba(mid, 1));
-      gradNodes.addColorStop(1, rgba(ws, 1));
-
-      return { wp, ws, mid, gradPrimary, gradSecondary, gradNodes };
+      return {
+        wp,
+        ws,
+        mid,
+        mesh1Row: rgba(wp, a1),
+        mesh1Col: rgba(wpSoft, a2),
+        mesh1Node: rgba(wp, 1),
+        mesh2Row: rgba(ws, a1),
+        mesh2Col: rgba(wsSoft, a2),
+        mesh2Node: rgba(ws, 1),
+      };
     };
 
     let waveOpacity = readWaveOpacity();
@@ -339,8 +330,8 @@ export default function ParticleWave() {
       ctx.globalCompositeOperation = "lighter";
       if (width > 768) {
         const t = time * SPEED;
-        drawMesh(t, 0, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.gradNodes);
-        drawMesh(t, Math.PI, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.gradNodes);
+        drawMesh(t, 0, waveStyles.mesh1Row, waveStyles.mesh1Col, waveStyles.mesh1Node);
+        drawMesh(t, Math.PI, waveStyles.mesh2Row, waveStyles.mesh2Col, waveStyles.mesh2Node);
       }
       drawDrift(waveStyles.wp, waveStyles.ws, waveStyles.mid, step);
       ctx.globalCompositeOperation = "source-over";
