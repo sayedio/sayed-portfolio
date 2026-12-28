@@ -5,6 +5,11 @@ import { db, ensureSchema } from "@/lib/db";
 /**
  * Server-only PostgreSQL (Neon) store backing both the public site and the
  * admin dashboard. Every domain is stored as a JSONB row in `portfolio_domains`.
+ *
+ * Uses a single-query bulk loader + 60s in-memory cache so navigating between
+ * routes (e.g. /blogs -> /) takes <1ms instead of 11 remote Neon round-trips.
+ * Every `writeDomain` call updates the cache immediately so dashboard edits
+ * are visible on the very next render.
  */
 
 export type DomainKey =
@@ -21,29 +26,65 @@ export type DomainKey =
   | "contact"
   | "footer";
 
-type CacheEntry = { value: unknown; updatedAtMs: number };
+type CacheEntry = { value: unknown; updatedAtMs: number; fetchedAt: number };
 
-const domainCache = new Map<DomainKey, CacheEntry>();
+const CACHE_TTL_MS = 60_000;
 
-/**
- * Read a domain's JSONB payload from Neon PostgreSQL.
- */
-export async function readDomain<T>(domain: DomainKey): Promise<T> {
-  await ensureSchema();
-  const res = await db.query<{ data: T; updated_at: Date }>(
-    `SELECT data, updated_at FROM portfolio_domains WHERE domain_key = $1`,
-    [domain],
-  );
+declare global {
+  var __domainCache: Map<DomainKey, CacheEntry> | undefined;
+  var __bulkLoadPromise: Promise<void> | undefined;
+}
 
-  if (res.rowCount === 0 || !res.rows[0]) {
-    throw new Error(`Missing domain "${domain}" in PostgreSQL portfolio_domains table`);
+const domainCache =
+  global.__domainCache ?? (global.__domainCache = new Map<DomainKey, CacheEntry>());
+
+async function loadAllDomainsIntoCache(): Promise<void> {
+  if (!global.__bulkLoadPromise) {
+    global.__bulkLoadPromise = (async () => {
+      try {
+        await ensureSchema();
+        const res = await db.query<{
+          domain_key: DomainKey;
+          data: unknown;
+          updated_at: Date;
+        }>(`SELECT domain_key, data, updated_at FROM portfolio_domains`);
+        const now = Date.now();
+        for (const row of res.rows) {
+          domainCache.set(row.domain_key, {
+            value: row.data,
+            updatedAtMs: new Date(row.updated_at).getTime(),
+            fetchedAt: now,
+          });
+        }
+      } finally {
+        global.__bulkLoadPromise = undefined;
+      }
+    })();
   }
-
-  return res.rows[0].data;
+  return global.__bulkLoadPromise;
 }
 
 /**
- * Persist a domain's JSONB payload to Neon PostgreSQL and invalidate its cache.
+ * Read a domain's JSONB payload from Neon PostgreSQL (backed by bulk cache).
+ */
+export async function readDomain<T>(domain: DomainKey): Promise<T> {
+  const now = Date.now();
+  const cached = domainCache.get(domain);
+  if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.value as T;
+  }
+
+  await loadAllDomainsIntoCache();
+
+  const hydrated = domainCache.get(domain);
+  if (!hydrated) {
+    throw new Error(`Missing domain "${domain}" in PostgreSQL portfolio_domains table`);
+  }
+  return hydrated.value as T;
+}
+
+/**
+ * Persist a domain's JSONB payload to Neon PostgreSQL and update cache immediately.
  */
 export async function writeDomain<T>(domain: DomainKey, value: T): Promise<number> {
   await ensureSchema();
@@ -58,7 +99,7 @@ export async function writeDomain<T>(domain: DomainKey, value: T): Promise<numbe
   const updatedAtMs = res.rows[0]
     ? new Date(res.rows[0].updated_at).getTime()
     : Date.now();
-  domainCache.set(domain, { value, updatedAtMs });
+  domainCache.set(domain, { value, updatedAtMs, fetchedAt: Date.now() });
   return updatedAtMs;
 }
 

@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 
 type AnimationPhase = "cover" | "text" | "reveal" | "done";
 
-const INITIAL_REVEAL_MS = 400;
-const INITIAL_HIDE_MS = 1450;
-const COVER_DURATION_S = 0.27;
-const COVER_STAGGER_S = 0.02;
-const COVER_MS = 450; // 0.27s + 9 * 0.02s = 450ms
-const ROUTE_REVEAL_MS = 80; // Reveal as soon as new route paints behind curtain
-const ROUTE_HIDE_MS = 1000;
+const INITIAL_REVEAL_MS = 320;
+const INITIAL_HIDE_MS = 1180;
+const COVER_DURATION_S = 0.22;
+const COVER_STAGGER_S = 0.014;
+const COVER_MS = 340; // 0.22s + 9 * 0.014s = 346ms
+const ROUTE_REVEAL_MS = 40; // Reveal right after new route paints behind curtain
+const ROUTE_HIDE_MS = 820;
 const BLOCK_COUNT = 10;
 const LETTERS_PER_BLOCK = 1;
 
@@ -221,13 +221,13 @@ export default function LoadingScreen({ shortName }: LoadingScreenProps) {
             animationPhase === "cover"
               ? `${COVER_DURATION_S}s`
               : animationPhase === "reveal"
-                ? "0.55s"
+                ? "0.48s"
                 : "0s";
           const animDelay =
             animationPhase === "cover"
               ? `${i * COVER_STAGGER_S}s`
               : animationPhase === "reveal"
-                ? `${i * 0.035}s`
+                ? `${i * 0.028}s`
                 : "0s";
 
           return (
