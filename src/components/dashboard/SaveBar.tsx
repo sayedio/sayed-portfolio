@@ -14,6 +14,10 @@ interface SaveBarProps {
   /** Friendly section name shown in the status text and the confirm modal. */
   resetLabel?: string;
   onReset?: () => void;
+  /** Skip the confirmation modal and save in one click. */
+  instant?: boolean;
+  /** Optional callback fired right before / after an instant save (e.g. cross-tab broadcast). */
+  onSaveClick?: () => void;
   /** Extra className applied to the bar element. Use `dash-savebar--floating`
    *  to pin the bar to the viewport (e.g. on the theme picker, where the
    *  content is much taller than the screen and the user needs the
@@ -36,7 +40,14 @@ const KIND_TO_LABEL: Record<SaveableSlice["kind"], string> = {
   footer: "Footer",
 };
 
-export function SaveBar({ slice, resetLabel, onReset, className }: SaveBarProps) {
+export function SaveBar({
+  slice,
+  resetLabel,
+  onReset,
+  instant = false,
+  onSaveClick,
+  className,
+}: SaveBarProps) {
   const { snapshot, status, save } = useEditor();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
@@ -49,13 +60,14 @@ export function SaveBar({ slice, resetLabel, onReset, className }: SaveBarProps)
 
   const handleConfirm = useCallback(async () => {
     setConfirmError(null);
+    onSaveClick?.();
     const result = await save(slice);
     if (result.ok) {
       setConfirmOpen(false);
     } else {
       setConfirmError(result.error);
     }
-  }, [save, slice]);
+  }, [onSaveClick, save, slice]);
 
   const handleCancel = useCallback(() => {
     if (status.state === "saving") return;
@@ -150,7 +162,11 @@ export function SaveBar({ slice, resetLabel, onReset, className }: SaveBarProps)
             className="dash-btn dash-btn--primary"
             onClick={() => {
               setConfirmError(null);
-              setConfirmOpen(true);
+              if (instant) {
+                void handleConfirm();
+              } else {
+                setConfirmOpen(true);
+              }
             }}
             disabled={status.state === "saving" || !dirty}
           >

@@ -4,11 +4,18 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
+import {
+  THEME_SYNC_CHANNEL,
+  THEME_SYNC_STORAGE_KEY,
+  applyVisualVars,
+  type ThemeSyncPayload,
+} from "@/lib/theme-defaults";
 
 export const THEME_IDS = [
   "nebula",
@@ -69,6 +76,45 @@ export function ThemeProvider({ children, defaultTheme }: ThemeProviderProps) {
   useLayoutEffect(() => {
     applyThemeClass(theme);
   }, [theme]);
+
+  // Listen for instant cross-tab theme/visual updates from the dashboard so
+  // open public tabs reflect saved changes in <1ms without needing a reload.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const applyPayload = (payload: ThemeSyncPayload | null) => {
+      if (!payload || !isThemeId(payload.theme)) return;
+      setThemeState(payload.theme);
+      applyThemeClass(payload.theme);
+      if (payload.visuals) applyVisualVars(payload.visuals);
+    };
+
+    let ch: BroadcastChannel | null = null;
+    if ("BroadcastChannel" in window) {
+      try {
+        ch = new BroadcastChannel(THEME_SYNC_CHANNEL);
+        ch.onmessage = (event: MessageEvent<ThemeSyncPayload>) => {
+          applyPayload(event.data);
+        };
+      } catch {
+        ch = null;
+      }
+    }
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== THEME_SYNC_STORAGE_KEY || !event.newValue) return;
+      try {
+        applyPayload(JSON.parse(event.newValue) as ThemeSyncPayload);
+      } catch {
+        // Ignore malformed storage values.
+      }
+    };
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      ch?.close();
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
 
   const setTheme = useCallback((next: ThemeId) => {
     setThemeState(next);

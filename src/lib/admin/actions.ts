@@ -30,16 +30,17 @@ async function persistAndRecord(
     await requireAdmin();
     const mtime = await writeDomain(domain, data);
     const savedAt = Date.now();
-    await recordActivity({
+    // Fire-and-forget activity log so saves return in a single DB round-trip.
+    void recordActivity({
       kind: "save",
       domain,
       message: `Saved ${displayName}`,
-    });
+    }).catch(() => {});
     revalidatePath("/", "layout");
     return { ok: true, message: "Saved", savedAt, mtime };
   } catch (err) {
     const error = err instanceof Error ? err.message : "Unknown error";
-    await recordActivity({
+    void recordActivity({
       kind: "save",
       domain,
       message: `Failed to save ${displayName}: ${error}`,

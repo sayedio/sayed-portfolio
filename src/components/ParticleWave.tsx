@@ -306,25 +306,24 @@ export default function ParticleWave() {
       const wp = readOptionalThemeColor("--wave-primary") ?? readThemeColor("--color-primary");
       const ws = readOptionalThemeColor("--wave-secondary") ?? readThemeColor("--color-secondary");
       const mid = mixRgb(wp, ws, 0.5);
-      const baseRowAlpha = 0.3 * waveOpacity;
-      const colAlpha = Math.min(1, 0.21 * waveOpacity);
+      const baseRowAlpha = 0.25 * waveOpacity;
+      const colAlpha = Math.min(0.8, 0.18 * waveOpacity);
 
-      /* Continuous 26-row depth spectrum from primary -> blended midtones -> secondary
-         with gentle atmospheric depth fade so overlapping wing tips stay rich and
-         saturated instead of blowing out to white. */
+      /* Continuous 26-row depth spectrum biased ~80% primary / ~20% secondary
+         so the wave stays rich and refined without over-saturating. */
       const rowStrokes: string[] = [];
       const rowNodes: string[] = [];
       for (let r = 0; r < ROWS; r++) {
         const t = r / (ROWS - 1);
-        const smooth = t * t * (3 - 2 * t);
-        const rgb = mixRgb(wp, ws, smooth);
-        const depthFade = 0.54 + 0.46 * (1 - t);
-        rowStrokes.push(rgba(rgb, Math.min(0.85, baseRowAlpha * depthFade)));
+        const secondaryWeight = 0.85 * Math.pow(t, 2.8);
+        const rgb = mixRgb(wp, ws, secondaryWeight);
+        const depthFade = 0.5 + 0.5 * (1 - t);
+        rowStrokes.push(rgba(rgb, Math.min(0.75, baseRowAlpha * depthFade)));
         rowNodes.push(rgba(rgb, 1));
       }
 
-      const colFront = rgba(mixRgb(wp, ws, 0.28), colAlpha);
-      const colBack = rgba(mixRgb(wp, ws, 0.72), colAlpha * 0.85);
+      const colFront = rgba(mixRgb(wp, ws, 0.12), colAlpha);
+      const colBack = rgba(mixRgb(wp, ws, 0.28), colAlpha * 0.85);
 
       return { wp, ws, mid, rowStrokes, rowNodes, colFront, colBack };
     };

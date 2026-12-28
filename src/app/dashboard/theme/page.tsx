@@ -9,38 +9,13 @@ import { PageHeader } from "@/components/dashboard/PageHeader";
 import { SaveBar } from "@/components/dashboard/SaveBar";
 import { ColorField } from "@/components/dashboard/forms/ColorField";
 import { isThemeId, useTheme, type ThemeId } from "@/lib/ThemeContext";
+import {
+  applyVisualVars,
+  broadcastThemeVisuals,
+  getThemeDefaultVisuals,
+} from "@/lib/theme-defaults";
 import { useThemeAccents, type ThemeAccents } from "@/lib/use-theme-accents";
 import type { SiteData, SiteVisuals, ThemeDescriptor } from "@/types";
-
-const DEFAULT_VISUALS: SiteVisuals = {
-  waveOpacity: 1.5,
-  railLineOpacity: 0.7,
-  railLineColor: "",
-  railLineWidth: 1,
-  hrLineOpacity: 1,
-  hrLineColor: "",
-  hrLineWidth: 1,
-};
-
-function applyVisualVars(visuals: SiteVisuals) {
-  if (typeof document === "undefined") return;
-  const root = document.documentElement;
-  root.style.setProperty("--wave-opacity", String(visuals.waveOpacity));
-  root.style.setProperty("--frame-line-opacity", String(visuals.railLineOpacity));
-  root.style.setProperty("--frame-line-width", `${visuals.railLineWidth ?? 1}px`);
-  root.style.setProperty("--hr-line-opacity", String(visuals.hrLineOpacity ?? 1));
-  root.style.setProperty("--hr-line-width", `${visuals.hrLineWidth ?? 1}px`);
-  if (visuals.railLineColor.trim()) {
-    root.style.setProperty("--frame-line-custom", visuals.railLineColor.trim());
-  } else {
-    root.style.removeProperty("--frame-line-custom");
-  }
-  if (visuals.hrLineColor?.trim()) {
-    root.style.setProperty("--hr-line-custom", visuals.hrLineColor.trim());
-  } else {
-    root.style.removeProperty("--hr-line-custom");
-  }
-}
 
 /**
  * Pick a readable text color for a hex background using relative luminance.
@@ -103,48 +78,53 @@ export default function ThemePage() {
   const savedActive: ThemeId = isThemeId(savedSite.theme.active)
     ? (savedSite.theme.active as ThemeId)
     : "nebula";
+  const savedDefaults = getThemeDefaultVisuals(savedActive);
   const savedVisuals: SiteVisuals = {
-    waveOpacity: savedSite.visuals?.waveOpacity ?? DEFAULT_VISUALS.waveOpacity,
+    waveOpacity: savedSite.visuals?.waveOpacity ?? savedDefaults.waveOpacity,
     railLineOpacity:
-      savedSite.visuals?.railLineOpacity ?? DEFAULT_VISUALS.railLineOpacity,
+      savedSite.visuals?.railLineOpacity ?? savedDefaults.railLineOpacity,
     railLineColor:
-      savedSite.visuals?.railLineColor ?? DEFAULT_VISUALS.railLineColor,
+      savedSite.visuals?.railLineColor ?? savedDefaults.railLineColor,
     railLineWidth:
-      savedSite.visuals?.railLineWidth ?? DEFAULT_VISUALS.railLineWidth,
+      savedSite.visuals?.railLineWidth ?? savedDefaults.railLineWidth,
     hrLineOpacity:
-      savedSite.visuals?.hrLineOpacity ?? DEFAULT_VISUALS.hrLineOpacity,
-    hrLineColor: savedSite.visuals?.hrLineColor ?? DEFAULT_VISUALS.hrLineColor,
-    hrLineWidth: savedSite.visuals?.hrLineWidth ?? DEFAULT_VISUALS.hrLineWidth,
+      savedSite.visuals?.hrLineOpacity ?? savedDefaults.hrLineOpacity,
+    hrLineColor: savedSite.visuals?.hrLineColor ?? savedDefaults.hrLineColor,
+    hrLineWidth: savedSite.visuals?.hrLineWidth ?? savedDefaults.hrLineWidth,
   };
   // What the user is currently looking at (saved value + any live preview).
   // Falls back to the live context value (which mirrors the html class)
   // so other open tabs stay in sync with the server.
   const displayed: ThemeId = liveTheme ?? savedActive;
+  const activeDefaults = getThemeDefaultVisuals(displayed);
 
   const handlePick = (id: string) => {
     if (!isThemeId(id)) return;
     const next = id as ThemeId;
-    // 1) Live preview: apply the theme class to <html> right now so the
-    //    dashboard itself shows the new colors.
+    const nextVisuals = getThemeDefaultVisuals(next);
+    // 1) Live preview: apply the theme class AND reset all wave/line visual
+    //    settings to the chosen theme's curated defaults.
     setTheme(next);
+    applyVisualVars(nextVisuals);
     // 2) Update the local draft so the SaveBar's dirty check fires and
-    //    the "Save changes" button enables.
+    //    the user can further customize after switching if desired.
     const nextSite: SiteData = {
       ...site,
       theme: { ...site.theme, active: next },
+      visuals: nextVisuals,
     };
     setSite(nextSite);
   };
 
   const visuals: SiteVisuals = {
-    waveOpacity: site.visuals?.waveOpacity ?? DEFAULT_VISUALS.waveOpacity,
+    waveOpacity: site.visuals?.waveOpacity ?? activeDefaults.waveOpacity,
     railLineOpacity:
-      site.visuals?.railLineOpacity ?? DEFAULT_VISUALS.railLineOpacity,
-    railLineColor: site.visuals?.railLineColor ?? DEFAULT_VISUALS.railLineColor,
-    railLineWidth: site.visuals?.railLineWidth ?? DEFAULT_VISUALS.railLineWidth,
-    hrLineOpacity: site.visuals?.hrLineOpacity ?? DEFAULT_VISUALS.hrLineOpacity,
-    hrLineColor: site.visuals?.hrLineColor ?? DEFAULT_VISUALS.hrLineColor,
-    hrLineWidth: site.visuals?.hrLineWidth ?? DEFAULT_VISUALS.hrLineWidth,
+      site.visuals?.railLineOpacity ?? activeDefaults.railLineOpacity,
+    railLineColor: site.visuals?.railLineColor ?? activeDefaults.railLineColor,
+    railLineWidth: site.visuals?.railLineWidth ?? activeDefaults.railLineWidth,
+    hrLineOpacity: site.visuals?.hrLineOpacity ?? activeDefaults.hrLineOpacity,
+    hrLineColor: site.visuals?.hrLineColor ?? activeDefaults.hrLineColor,
+    hrLineWidth: site.visuals?.hrLineWidth ?? activeDefaults.hrLineWidth,
   };
 
   const updateVisuals = (patch: Partial<SiteVisuals>) => {
@@ -518,6 +498,8 @@ export default function ThemePage() {
         slice={{ kind: "site", data: site }}
         resetLabel="Theme"
         onReset={handleReset}
+        instant
+        onSaveClick={() => broadcastThemeVisuals(displayed, visuals)}
         className="dash-savebar--floating dash-savebar--compact"
       />
     </div>

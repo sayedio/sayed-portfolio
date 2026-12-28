@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/lib/ThemeContext";
+import { getThemeDefaultVisuals } from "@/lib/theme-defaults";
 import { getSite } from "@/lib/data";
 import LoadingScreen from "@/components/LoadingScreen";
 
@@ -44,13 +45,14 @@ export default async function RootLayout({
   const initialTheme = site.theme.active || site.theme.default;
   const htmlClass = initialTheme === "nebula" ? "" : `theme-${initialTheme}`;
 
-  const waveOpacity = site.visuals?.waveOpacity ?? 1.5;
-  const railLineOpacity = site.visuals?.railLineOpacity ?? 0.7;
-  const railLineColor = site.visuals?.railLineColor?.trim() || "";
-  const railLineWidth = site.visuals?.railLineWidth ?? 1;
-  const hrLineOpacity = site.visuals?.hrLineOpacity ?? 1;
-  const hrLineColor = site.visuals?.hrLineColor?.trim() || "";
-  const hrLineWidth = site.visuals?.hrLineWidth ?? 1;
+  const themeDefaults = getThemeDefaultVisuals(initialTheme);
+  const waveOpacity = site.visuals?.waveOpacity ?? themeDefaults.waveOpacity;
+  const railLineOpacity = site.visuals?.railLineOpacity ?? themeDefaults.railLineOpacity;
+  const railLineColor = site.visuals?.railLineColor?.trim() || themeDefaults.railLineColor;
+  const railLineWidth = site.visuals?.railLineWidth ?? themeDefaults.railLineWidth ?? 1;
+  const hrLineOpacity = site.visuals?.hrLineOpacity ?? themeDefaults.hrLineOpacity ?? 1;
+  const hrLineColor = site.visuals?.hrLineColor?.trim() || themeDefaults.hrLineColor || "";
+  const hrLineWidth = site.visuals?.hrLineWidth ?? themeDefaults.hrLineWidth ?? 1;
 
   const htmlStyle = {
     "--wave-opacity": String(waveOpacity),
