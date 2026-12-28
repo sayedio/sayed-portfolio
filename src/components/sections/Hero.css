@@ -8,15 +8,14 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(340px, 70vw, 880px);
-  height: clamp(340px, 70vw, 880px);
+  width: clamp(320px, 70vw, 880px);
+  height: clamp(320px, 70vw, 880px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--wave-primary, var(--color-primary)) 10%, transparent) 0%,
-    color-mix(in srgb, var(--wave-secondary, var(--color-secondary)) 5%, transparent) 38%,
-    transparent 68%
+    color-mix(in srgb, var(--color-primary) 9%, transparent) 0%,
+    transparent 65%
   );
   pointer-events: none;
 }

@@ -175,9 +175,9 @@ export default function ParticleWave() {
     };
 
     const drawDrift = (primary: RGB, secondary: RGB, mid: RGB, step: number) => {
-      const edgeDistance = Math.max(80, width * 0.14);
       const isMobile = width < 768;
-      const baseAlpha = isMobile ? 0.62 : 0.52;
+      const edgeDistance = Math.max(80, width * (isMobile ? 0.14 : 0.1));
+      const baseAlpha = isMobile ? 0.62 : 0.5;
       for (const p of driftParticles) {
         p.x += p.vx * step;
         p.y += p.vy * step;
@@ -187,7 +187,7 @@ export default function ParticleWave() {
         }
         const fade = 1 - p.life / p.maxLife;
         const edgeBoost =
-          1 + Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDistance) * 0.72;
+          1 + Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDistance) * 0.7;
         /* Larger bubbles are softer so they read as depth, not blobs. */
         const sizeSoftness = p.size > 1.6 ? 1 - Math.min(0.5, (p.size - 1.6) * 0.14) : 1;
         const color = p.tone === 0 ? primary : p.tone === 1 ? secondary : mid;
@@ -305,8 +305,8 @@ export default function ParticleWave() {
       const p70 = mixRgb(wp, ws, 0.3);
       const mid = mixRgb(wp, ws, 0.5);
       const s70 = mixRgb(wp, ws, 0.7);
-      const a1 = Math.min(1, 0.36 * waveOpacity);
-      const a2 = Math.min(1, 0.3 * waveOpacity);
+      const a1 = Math.min(1, 0.34 * waveOpacity);
+      const a2 = Math.min(1, 0.27 * waveOpacity);
       const x0 = width * 0.1;
       const x1 = Math.max(x0 + 1, width * 0.9);
 
@@ -344,7 +344,7 @@ export default function ParticleWave() {
       if (width >= 768) {
         const t = time * SPEED;
         drawMesh(t, 0, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.wp, waveStyles.ws);
-        drawMesh(t, Math.PI, waveStyles.gradSecondary, waveStyles.gradPrimary, waveStyles.ws, waveStyles.wp);
+        drawMesh(t, Math.PI, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.wp, waveStyles.ws);
       }
       drawDrift(waveStyles.wp, waveStyles.ws, waveStyles.mid, step);
       ctx.globalCompositeOperation = "source-over";
