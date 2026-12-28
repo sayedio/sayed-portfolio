@@ -16,6 +16,7 @@ export default function Hr() {
       className="border-0 border-t w-full"
       style={{
         borderColor: "var(--hr-line-custom, var(--lab-grid-line))",
+        borderTopWidth: "var(--hr-line-width, 1px)",
         opacity: "var(--hr-line-opacity, 1)",
         width: "100vw",
         marginLeft: "calc(50% - 50vw)",

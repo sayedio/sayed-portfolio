@@ -58,21 +58,23 @@ export default function Lab({ data }: { data: LabData }) {
           aria-hidden
         >
           <div
-            className="absolute w-px"
+            className="absolute"
             style={{
               top: -14,
               bottom: -14,
               left: "calc(50% - 8px)",
+              width: "var(--hr-line-width, 1px)",
               background: "var(--hr-line-custom, var(--lab-grid-line))",
               opacity: "var(--hr-line-opacity, 1)",
             }}
           />
           <div
-            className="absolute w-px"
+            className="absolute"
             style={{
               top: -14,
               bottom: -14,
               left: "calc(50% + 7px)",
+              width: "var(--hr-line-width, 1px)",
               background: "var(--hr-line-custom, var(--lab-grid-line))",
               opacity: "var(--hr-line-opacity, 1)",
             }}
@@ -80,8 +82,9 @@ export default function Lab({ data }: { data: LabData }) {
         </div>
 
         <div
-          className="w-full h-px"
+          className="w-full"
           style={{
+            height: "var(--hr-line-width, 1px)",
             background: "var(--hr-line-custom, var(--lab-grid-line))",
             opacity: "var(--hr-line-opacity, 1)",
           }}
@@ -93,16 +96,18 @@ export default function Lab({ data }: { data: LabData }) {
             {rowIdx > 0 ? (
               <div aria-hidden>
                 <div
-                  className="w-full h-px"
+                  className="w-full"
                   style={{
+                    height: "var(--hr-line-width, 1px)",
                     background: "var(--hr-line-custom, var(--lab-grid-line))",
                     opacity: "var(--hr-line-opacity, 1)",
                   }}
                 />
                 <div className="hidden sm:block h-[14px]" />
                 <div
-                  className="hidden sm:block w-full h-px"
+                  className="hidden sm:block w-full"
                   style={{
+                    height: "var(--hr-line-width, 1px)",
                     background: "var(--hr-line-custom, var(--lab-grid-line))",
                     opacity: "var(--hr-line-opacity, 1)",
                   }}
@@ -119,8 +124,9 @@ export default function Lab({ data }: { data: LabData }) {
                   <Fragment key={post.id}>
                     {colIdx > 0 ? (
                       <div
-                        className="sm:hidden w-full h-px"
+                        className="sm:hidden w-full"
                         style={{
+                          height: "var(--hr-line-width, 1px)",
                           background: "var(--hr-line-custom, var(--lab-grid-line))",
                           opacity: "var(--hr-line-opacity, 1)",
                         }}
@@ -136,8 +142,9 @@ export default function Lab({ data }: { data: LabData }) {
         ))}
 
         <div
-          className="w-full h-px"
+          className="w-full"
           style={{
+            height: "var(--hr-line-width, 1px)",
             background: "var(--hr-line-custom, var(--lab-grid-line))",
             opacity: "var(--hr-line-opacity, 1)",
           }}

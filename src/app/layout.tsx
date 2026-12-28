@@ -47,13 +47,17 @@ export default async function RootLayout({
   const waveOpacity = site.visuals?.waveOpacity ?? 1.5;
   const railLineOpacity = site.visuals?.railLineOpacity ?? 0.7;
   const railLineColor = site.visuals?.railLineColor?.trim() || "";
+  const railLineWidth = site.visuals?.railLineWidth ?? 1;
   const hrLineOpacity = site.visuals?.hrLineOpacity ?? 1;
   const hrLineColor = site.visuals?.hrLineColor?.trim() || "";
+  const hrLineWidth = site.visuals?.hrLineWidth ?? 1;
 
   const htmlStyle = {
     "--wave-opacity": String(waveOpacity),
     "--frame-line-opacity": String(railLineOpacity),
+    "--frame-line-width": `${railLineWidth}px`,
     "--hr-line-opacity": String(hrLineOpacity),
+    "--hr-line-width": `${hrLineWidth}px`,
     ...(railLineColor ? { "--frame-line-custom": railLineColor } : {}),
     ...(hrLineColor ? { "--hr-line-custom": hrLineColor } : {}),
   } as React.CSSProperties;

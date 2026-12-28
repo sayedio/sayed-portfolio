@@ -51,6 +51,7 @@ export default function SectionHeader({
         className="border-0 border-t mb-5"
         style={{
           borderColor: "var(--hr-line-custom, var(--lab-grid-line))",
+          borderTopWidth: "var(--hr-line-width, 1px)",
           opacity: "var(--hr-line-opacity, 1)",
           width: "100vw",
           marginLeft: "calc(50% - 50vw)",
@@ -72,6 +73,7 @@ export default function SectionHeader({
         className="border-0 border-t"
         style={{
           borderColor: "var(--hr-line-custom, var(--lab-grid-line))",
+          borderTopWidth: "var(--hr-line-width, 1px)",
           opacity: "var(--hr-line-opacity, 1)",
           width: "100vw",
           marginLeft: "calc(50% - 50vw)",

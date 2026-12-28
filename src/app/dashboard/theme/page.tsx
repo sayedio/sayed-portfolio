@@ -16,8 +16,10 @@ const DEFAULT_VISUALS: SiteVisuals = {
   waveOpacity: 1.5,
   railLineOpacity: 0.7,
   railLineColor: "",
+  railLineWidth: 1,
   hrLineOpacity: 1,
   hrLineColor: "",
+  hrLineWidth: 1,
 };
 
 function applyVisualVars(visuals: SiteVisuals) {
@@ -25,7 +27,9 @@ function applyVisualVars(visuals: SiteVisuals) {
   const root = document.documentElement;
   root.style.setProperty("--wave-opacity", String(visuals.waveOpacity));
   root.style.setProperty("--frame-line-opacity", String(visuals.railLineOpacity));
+  root.style.setProperty("--frame-line-width", `${visuals.railLineWidth ?? 1}px`);
   root.style.setProperty("--hr-line-opacity", String(visuals.hrLineOpacity ?? 1));
+  root.style.setProperty("--hr-line-width", `${visuals.hrLineWidth ?? 1}px`);
   if (visuals.railLineColor.trim()) {
     root.style.setProperty("--frame-line-custom", visuals.railLineColor.trim());
   } else {
@@ -105,9 +109,12 @@ export default function ThemePage() {
       savedSite.visuals?.railLineOpacity ?? DEFAULT_VISUALS.railLineOpacity,
     railLineColor:
       savedSite.visuals?.railLineColor ?? DEFAULT_VISUALS.railLineColor,
+    railLineWidth:
+      savedSite.visuals?.railLineWidth ?? DEFAULT_VISUALS.railLineWidth,
     hrLineOpacity:
       savedSite.visuals?.hrLineOpacity ?? DEFAULT_VISUALS.hrLineOpacity,
     hrLineColor: savedSite.visuals?.hrLineColor ?? DEFAULT_VISUALS.hrLineColor,
+    hrLineWidth: savedSite.visuals?.hrLineWidth ?? DEFAULT_VISUALS.hrLineWidth,
   };
   // What the user is currently looking at (saved value + any live preview).
   // Falls back to the live context value (which mirrors the html class)
@@ -134,8 +141,10 @@ export default function ThemePage() {
     railLineOpacity:
       site.visuals?.railLineOpacity ?? DEFAULT_VISUALS.railLineOpacity,
     railLineColor: site.visuals?.railLineColor ?? DEFAULT_VISUALS.railLineColor,
+    railLineWidth: site.visuals?.railLineWidth ?? DEFAULT_VISUALS.railLineWidth,
     hrLineOpacity: site.visuals?.hrLineOpacity ?? DEFAULT_VISUALS.hrLineOpacity,
     hrLineColor: site.visuals?.hrLineColor ?? DEFAULT_VISUALS.hrLineColor,
+    hrLineWidth: site.visuals?.hrLineWidth ?? DEFAULT_VISUALS.hrLineWidth,
   };
 
   const updateVisuals = (patch: Partial<SiteVisuals>) => {
@@ -221,6 +230,30 @@ export default function ThemePage() {
             </div>
 
             <div className="dash-field">
+              <label className="dash-label" htmlFor="rail-width-slider">
+                <span>Frame &amp; Diagonal Lines Width</span>
+                <span style={{ opacity: 0.75, fontFamily: "monospace" }}>
+                  {visuals.railLineWidth ?? 1}px
+                </span>
+              </label>
+              <input
+                id="rail-width-slider"
+                type="range"
+                min={1}
+                max={4}
+                step={0.5}
+                value={visuals.railLineWidth ?? 1}
+                onChange={(e) =>
+                  updateVisuals({ railLineWidth: Number(e.target.value) })
+                }
+                style={{ width: "100%", accentColor: "var(--color-primary)" }}
+              />
+              <div className="dash-hint">
+                Controls thickness of vertical border rails and diagonal lines (1px - 4px).
+              </div>
+            </div>
+
+            <div className="dash-field">
               <ColorField
                 label="Frame & Diagonal Lines Color"
                 value={visuals.railLineColor}
@@ -239,7 +272,7 @@ export default function ThemePage() {
               ) : null}
             </div>
 
-            <div className="dash-field">
+            <div className="dash-field dash-field--full">
               <span className="dash-label">
                 <span>Live Rail Preview</span>
               </span>
@@ -247,7 +280,7 @@ export default function ThemePage() {
                 style={{
                   height: 46,
                   borderRadius: 8,
-                  border: `1px solid ${visuals.railLineColor || "var(--frame-line)"}`,
+                  border: `${visuals.railLineWidth ?? 1}px solid ${visuals.railLineColor || "var(--frame-line)"}`,
                   background: "var(--frame-bg, #030712)",
                   position: "relative",
                   overflow: "hidden",
@@ -260,8 +293,8 @@ export default function ThemePage() {
                     top: 0,
                     bottom: 0,
                     width: 40,
-                    borderRight: `1px solid ${visuals.railLineColor || "var(--frame-line)"}`,
-                    backgroundImage: `repeating-linear-gradient(45deg, transparent 0px, transparent 10px, ${visuals.railLineColor || "var(--frame-line)"} 10px, ${visuals.railLineColor || "var(--frame-line)"} 11px)`,
+                    borderRight: `${visuals.railLineWidth ?? 1}px solid ${visuals.railLineColor || "var(--frame-line)"}`,
+                    backgroundImage: `repeating-linear-gradient(45deg, transparent 0px, transparent 10px, ${visuals.railLineColor || "var(--frame-line)"} 10px, ${visuals.railLineColor || "var(--frame-line)"} ${10 + (visuals.railLineWidth ?? 1)}px)`,
                     opacity: visuals.railLineOpacity,
                   }}
                 />
@@ -272,8 +305,8 @@ export default function ThemePage() {
                     top: 0,
                     bottom: 0,
                     width: 40,
-                    borderLeft: `1px solid ${visuals.railLineColor || "var(--frame-line)"}`,
-                    backgroundImage: `repeating-linear-gradient(-45deg, transparent 0px, transparent 10px, ${visuals.railLineColor || "var(--frame-line)"} 10px, ${visuals.railLineColor || "var(--frame-line)"} 11px)`,
+                    borderLeft: `${visuals.railLineWidth ?? 1}px solid ${visuals.railLineColor || "var(--frame-line)"}`,
+                    backgroundImage: `repeating-linear-gradient(-45deg, transparent 0px, transparent 10px, ${visuals.railLineColor || "var(--frame-line)"} 10px, ${visuals.railLineColor || "var(--frame-line)"} ${10 + (visuals.railLineWidth ?? 1)}px)`,
                     opacity: visuals.railLineOpacity,
                   }}
                 />
@@ -322,6 +355,30 @@ export default function ThemePage() {
               </div>
 
               <div className="dash-field">
+                <label className="dash-label" htmlFor="hr-width-slider">
+                  <span>HR Lines Width</span>
+                  <span style={{ opacity: 0.75, fontFamily: "monospace" }}>
+                    {visuals.hrLineWidth ?? 1}px
+                  </span>
+                </label>
+                <input
+                  id="hr-width-slider"
+                  type="range"
+                  min={1}
+                  max={4}
+                  step={0.5}
+                  value={visuals.hrLineWidth ?? 1}
+                  onChange={(e) =>
+                    updateVisuals({ hrLineWidth: Number(e.target.value) })
+                  }
+                  style={{ width: "100%", accentColor: "var(--color-primary)" }}
+                />
+                <div className="dash-hint">
+                  Controls thickness of horizontal section divider lines (1px - 4px).
+                </div>
+              </div>
+
+              <div className="dash-field">
                 <ColorField
                   label="HR Lines Color"
                   value={visuals.hrLineColor ?? ""}
@@ -358,7 +415,7 @@ export default function ThemePage() {
                   <div
                     style={{
                       width: "100%",
-                      height: 1,
+                      height: `${visuals.hrLineWidth ?? 1}px`,
                       background: visuals.hrLineColor || "var(--lab-grid-line)",
                       opacity: visuals.hrLineOpacity ?? 1,
                     }}
