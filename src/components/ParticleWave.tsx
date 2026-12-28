@@ -64,7 +64,6 @@ const FRAME_MS = 1000 / 60;
  */
 const xNorms = new Float32Array(COLS);
 const shapes = new Float32Array(COLS);
-const mediumShapes = new Float32Array(COLS);
 const leftW = new Float32Array(COLS);
 const rightW = new Float32Array(COLS);
 const gaps = new Float32Array(COLS);
@@ -74,9 +73,6 @@ for (let c = 0; c < COLS; c++) {
   const taper = Math.pow(1 - Math.abs(xNorm), 5);
   const collision = 1 + 1.6 * Math.exp(-xNorm * xNorm * 24);
   shapes[c] = taper * collision;
-  const medTaper = Math.pow(1 - Math.abs(xNorm), 2.2);
-  const medSwell = 1 + 0.42 * Math.exp(-xNorm * xNorm * 9);
-  mediumShapes[c] = medTaper * medSwell;
   leftW[c] = 0.5 * (1 - Math.tanh((xNorm + 0.02) * 5));
   rightW[c] = 0.5 * (1 + Math.tanh((xNorm - 0.02) * 5));
   gaps[c] = Math.pow(1 - Math.abs(xNorm) * 2, 3);
@@ -205,17 +201,14 @@ export default function ParticleWave() {
       phaseOffset: number,
       linePrimary: string | CanvasGradient,
       lineSecondary: string | CanvasGradient,
-      primary: RGB,
-      secondary: RGB,
+      nodeColor: string | CanvasGradient,
     ) => {
       const sideSign = phaseOffset === 0 ? -1 : 1;
-      const isLarge = width >= 1024;
-      const shapeArr = isLarge ? shapes : mediumShapes;
-      const xSpan = isLarge ? width * 0.72 : width * 0.92;
-      const freqX = isLarge ? FREQ_X : FREQ_X * 0.82;
-      const amp = isLarge ? AMPLITUDE : AMPLITUDE * 0.56;
-      const waveOffset = isLarge ? WAVE_OFFSET : WAVE_OFFSET * 0.65;
-      const rippleScale = isLarge ? 8 : 5;
+      const scaleFactor = Math.min(1, width / 1440);
+      const xSpan = width * 0.72;
+      const amp = AMPLITUDE * scaleFactor;
+      const waveOffset = WAVE_OFFSET * scaleFactor;
+      const rippleScale = 8 * scaleFactor;
       const cx = width / 2;
       const cy = horizon;
 
@@ -227,10 +220,10 @@ export default function ParticleWave() {
         const base = r * COLS;
         for (let c = 0; c < COLS; c++) {
           const xNorm = xNorms[c];
-          const k = xNorm * Math.PI * 2 * freqX;
+          const k = xNorm * Math.PI * 2 * FREQ_X;
           const blend =
             Math.sin(-k + zPhase) * leftW[c] + Math.sin(k + zPhase) * rightW[c];
-          const shape = shapeArr[c];
+          const shape = shapes[c];
           const y =
             blend * amp * shape +
             ripple * shape +
@@ -259,8 +252,8 @@ export default function ParticleWave() {
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
+      ctx.fillStyle = nodeColor;
       for (let r = 0; r < ROWS; r += 2) {
-        ctx.fillStyle = rgba(r % 4 === 0 ? primary : secondary, 1);
         ctx.globalAlpha = Math.min(1, 0.2 * rowGlow[r] * waveOpacity);
         const size = 2.4 * rowScale[r];
         const half = size / 2;
@@ -302,29 +295,32 @@ export default function ParticleWave() {
     const buildWaveStyles = () => {
       const wp = readOptionalThemeColor("--wave-primary") ?? readThemeColor("--color-primary");
       const ws = readOptionalThemeColor("--wave-secondary") ?? readThemeColor("--color-secondary");
-      const p70 = mixRgb(wp, ws, 0.3);
       const mid = mixRgb(wp, ws, 0.5);
-      const s70 = mixRgb(wp, ws, 0.7);
       const a1 = Math.min(1, 0.34 * waveOpacity);
       const a2 = Math.min(1, 0.27 * waveOpacity);
-      const x0 = width * 0.1;
-      const x1 = Math.max(x0 + 1, width * 0.9);
+      const x0 = width * 0.14;
+      const x1 = Math.max(x0 + 1, width * 0.86);
 
+      /* Both row and column gradients flow in the same primary -> secondary
+         direction so additive blending preserves rich primary on the left,
+         a smooth blend across the center, and rich secondary on the right
+         instead of cancelling out into one flat colour. */
       const gradPrimary = ctx.createLinearGradient(x0, 0, x1, 0);
       gradPrimary.addColorStop(0, rgba(wp, a1));
-      gradPrimary.addColorStop(0.25, rgba(s70, a1));
       gradPrimary.addColorStop(0.5, rgba(mid, a1));
-      gradPrimary.addColorStop(0.75, rgba(p70, a1));
       gradPrimary.addColorStop(1, rgba(ws, a1));
 
       const gradSecondary = ctx.createLinearGradient(x0, 0, x1, 0);
-      gradSecondary.addColorStop(0, rgba(ws, a2));
-      gradSecondary.addColorStop(0.25, rgba(p70, a2));
+      gradSecondary.addColorStop(0, rgba(wp, a2));
       gradSecondary.addColorStop(0.5, rgba(mid, a2));
-      gradSecondary.addColorStop(0.75, rgba(s70, a2));
-      gradSecondary.addColorStop(1, rgba(wp, a2));
+      gradSecondary.addColorStop(1, rgba(ws, a2));
 
-      return { wp, ws, mid, gradPrimary, gradSecondary };
+      const gradNodes = ctx.createLinearGradient(x0, 0, x1, 0);
+      gradNodes.addColorStop(0, rgba(wp, 1));
+      gradNodes.addColorStop(0.5, rgba(mid, 1));
+      gradNodes.addColorStop(1, rgba(ws, 1));
+
+      return { wp, ws, mid, gradPrimary, gradSecondary, gradNodes };
     };
 
     let waveOpacity = readWaveOpacity();
@@ -341,10 +337,10 @@ export default function ParticleWave() {
     const draw = (time: number, step: number) => {
       ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = "lighter";
-      if (width >= 768) {
+      if (width > 768) {
         const t = time * SPEED;
-        drawMesh(t, 0, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.wp, waveStyles.ws);
-        drawMesh(t, Math.PI, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.wp, waveStyles.ws);
+        drawMesh(t, 0, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.gradNodes);
+        drawMesh(t, Math.PI, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.gradNodes);
       }
       drawDrift(waveStyles.wp, waveStyles.ws, waveStyles.mid, step);
       ctx.globalCompositeOperation = "source-over";
