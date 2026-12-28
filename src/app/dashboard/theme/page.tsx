@@ -15,6 +15,8 @@ const DEFAULT_VISUALS: SiteVisuals = {
   waveOpacity: 1.5,
   railLineOpacity: 0.7,
   railLineColor: "",
+  hrLineOpacity: 1,
+  hrLineColor: "",
 };
 
 function applyVisualVars(visuals: SiteVisuals) {
@@ -22,10 +24,16 @@ function applyVisualVars(visuals: SiteVisuals) {
   const root = document.documentElement;
   root.style.setProperty("--wave-opacity", String(visuals.waveOpacity));
   root.style.setProperty("--frame-line-opacity", String(visuals.railLineOpacity));
+  root.style.setProperty("--hr-line-opacity", String(visuals.hrLineOpacity ?? 1));
   if (visuals.railLineColor.trim()) {
     root.style.setProperty("--frame-line-custom", visuals.railLineColor.trim());
   } else {
     root.style.removeProperty("--frame-line-custom");
+  }
+  if (visuals.hrLineColor?.trim()) {
+    root.style.setProperty("--hr-line-custom", visuals.hrLineColor.trim());
+  } else {
+    root.style.removeProperty("--hr-line-custom");
   }
 }
 
@@ -113,6 +121,8 @@ export default function ThemePage() {
     railLineOpacity:
       site.visuals?.railLineOpacity ?? DEFAULT_VISUALS.railLineOpacity,
     railLineColor: site.visuals?.railLineColor ?? DEFAULT_VISUALS.railLineColor,
+    hrLineOpacity: site.visuals?.hrLineOpacity ?? DEFAULT_VISUALS.hrLineOpacity,
+    hrLineColor: site.visuals?.hrLineColor ?? DEFAULT_VISUALS.hrLineColor,
   };
 
   const updateVisuals = (patch: Partial<SiteVisuals>) => {
@@ -254,6 +264,93 @@ export default function ThemePage() {
                     opacity: visuals.railLineOpacity,
                   }}
                 />
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              marginTop: 20,
+              paddingTop: 18,
+              borderTop: "1px solid var(--color-outline-variant)",
+            }}
+          >
+            <div className="dash-card-title" style={{ fontSize: 14 }}>
+              Horizontal Divider (HR) Lines
+            </div>
+            <div className="dash-card-sub">
+              Separately control the opacity and color of horizontal section
+              divider lines (&lt;hr&gt; and blog grid hairlines).
+            </div>
+
+            <div className="dash-form-grid" style={{ marginTop: 12 }}>
+              <div className="dash-field">
+                <label className="dash-label" htmlFor="hr-opacity-slider">
+                  <span>HR Lines Opacity</span>
+                  <span style={{ opacity: 0.75, fontFamily: "monospace" }}>
+                    {Math.round((visuals.hrLineOpacity ?? 1) * 100)}%
+                  </span>
+                </label>
+                <input
+                  id="hr-opacity-slider"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={visuals.hrLineOpacity ?? 1}
+                  onChange={(e) =>
+                    updateVisuals({ hrLineOpacity: Number(e.target.value) })
+                  }
+                  style={{ width: "100%", accentColor: "var(--color-primary)" }}
+                />
+                <div className="dash-hint">
+                  Controls visibility of horizontal section divider lines (0% - 100%).
+                </div>
+              </div>
+
+              <div className="dash-field">
+                <ColorField
+                  label="HR Lines Color"
+                  value={visuals.hrLineColor ?? ""}
+                  onChange={(next) => updateVisuals({ hrLineColor: next })}
+                  hint="Leave blank to inherit the active theme's horizontal line color."
+                />
+                {visuals.hrLineColor ? (
+                  <button
+                    type="button"
+                    onClick={() => updateVisuals({ hrLineColor: "" })}
+                    className="dash-btn dash-btn--sm"
+                    style={{ marginTop: 8, width: "fit-content" }}
+                  >
+                    Reset to theme default
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="dash-field dash-field--full">
+                <span className="dash-label">
+                  <span>Live HR Line Preview</span>
+                </span>
+                <div
+                  style={{
+                    height: 36,
+                    borderRadius: 8,
+                    border: "1px solid rgba(255,255,255,0.08)",
+                    background: "var(--frame-bg, #030712)",
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "0 16px",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      height: 1,
+                      background: visuals.hrLineColor || "var(--lab-grid-line)",
+                      opacity: visuals.hrLineOpacity ?? 1,
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div>

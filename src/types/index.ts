@@ -24,6 +24,10 @@ export interface SiteVisuals {
   railLineOpacity: number;
   /** Optional hex color override for PageFrame side rails & diagonal lines. Empty = theme default. */
   railLineColor: string;
+  /** Horizontal divider (HR) lines opacity (0 to 1, default 1). */
+  hrLineOpacity?: number;
+  /** Optional hex color override for horizontal divider (HR) lines. Empty = theme default. */
+  hrLineColor?: string;
 }
 
 export interface SiteData {
