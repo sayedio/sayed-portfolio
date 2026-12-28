@@ -135,8 +135,18 @@ export default function ParticleWave() {
 
     const respawn = (p: DriftParticle, initial: boolean) => {
       const fromLeft = Math.random() < 0.5;
-      p.x = initial ? (fromLeft ? 0 : width) : fromLeft ? -20 : width + 20;
-      p.y = horizon - height * 0.1 + Math.random() * height * 0.2;
+      const isMobile = width < 768;
+      p.x = initial
+        ? isMobile
+          ? Math.random() * width
+          : fromLeft
+            ? 0
+            : width
+        : fromLeft
+          ? -20
+          : width + 20;
+      const band = isMobile ? height * 0.52 : height * 0.2;
+      p.y = horizon - band / 2 + Math.random() * band;
       const speed = 0.2 + Math.random() * 0.62;
       p.vx = (fromLeft ? 1 : -1) * speed;
       p.vy = (-0.1 + Math.random() * 0.2) * (0.5 + speed);
@@ -155,9 +165,10 @@ export default function ParticleWave() {
       }
     };
 
-    const drawDrift = (primary: RGB, step: number) => {
-      const edgeDistance = Math.max(80, width * 0.1);
-      ctx.fillStyle = rgba(primary, 1);
+    const drawDrift = (primary: RGB, secondary: RGB, step: number) => {
+      const edgeDistance = Math.max(80, width * 0.14);
+      const isMobile = width < 768;
+      const baseAlpha = isMobile ? 0.65 : 0.5;
       for (const p of driftParticles) {
         p.x += p.vx * step;
         p.y += p.vy * step;
@@ -167,12 +178,14 @@ export default function ParticleWave() {
         }
         const fade = 1 - p.life / p.maxLife;
         const edgeBoost =
-          1 + Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDistance) * 0.7;
+          1 + Math.max(0, 1 - Math.min(p.x, width - p.x) / edgeDistance) * 0.75;
         /* Larger bubbles are softer so they read as depth, not blobs. */
         const sizeSoftness = p.size > 1.6 ? 1 - Math.min(0.5, (p.size - 1.6) * 0.14) : 1;
-        ctx.globalAlpha = Math.min(1, 0.5 * fade * edgeBoost * sizeSoftness);
+        const color = p.vx >= 0 ? primary : secondary;
+        ctx.fillStyle = rgba(color, 1);
+        ctx.globalAlpha = Math.min(1, baseAlpha * fade * edgeBoost * sizeSoftness);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 1.15, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * (isMobile ? 1.25 : 1.15), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -186,7 +199,14 @@ export default function ParticleWave() {
       primary: RGB,
     ) => {
       const sideSign = phaseOffset === 0 ? -1 : 1;
-      const xSpan = width * 0.72;
+      const isLarge = width >= 1280;
+      const mdT = isLarge ? 1 : Math.max(0, Math.min(1, (width - 768) / (1280 - 768)));
+      const waveScale = isLarge ? 1 : 0.54 + 0.46 * mdT;
+      const xSpan = isLarge ? width * 0.72 : width * (0.94 - 0.22 * mdT);
+      const freqX = isLarge ? FREQ_X : FREQ_X * (0.76 + 0.24 * mdT);
+      const amp = AMPLITUDE * waveScale;
+      const waveOffset = WAVE_OFFSET * waveScale;
+      const rippleScale = 8 * waveScale;
       const cx = width / 2;
       const cy = horizon;
 
@@ -194,18 +214,18 @@ export default function ParticleWave() {
         const zNorm = zNorms[r];
         const scale = rowScale[r];
         const zPhase = time + zNorm * FREQ_Z + phaseOffset;
-        const ripple = Math.cos(zNorm * Math.PI * 1.6 - time * 0.7) * 8;
+        const ripple = Math.cos(zNorm * Math.PI * 1.6 - time * 0.7) * rippleScale;
         const base = r * COLS;
         for (let c = 0; c < COLS; c++) {
           const xNorm = xNorms[c];
-          const k = xNorm * Math.PI * 2 * FREQ_X;
+          const k = xNorm * Math.PI * 2 * freqX;
           const blend =
             Math.sin(-k + zPhase) * leftW[c] + Math.sin(k + zPhase) * rightW[c];
           const shape = shapes[c];
           const y =
-            blend * AMPLITUDE * shape +
+            blend * amp * shape +
             ripple * shape +
-            WAVE_OFFSET * gaps[c] * sideSign;
+            waveOffset * gaps[c] * sideSign;
           px[base + c] = cx + xNorm * xSpan * scale;
           py[base + c] = cy + y * scale;
         }
@@ -303,12 +323,12 @@ export default function ParticleWave() {
     const draw = (time: number, step: number) => {
       ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = "lighter";
-      if (width > 768) {
+      if (width >= 768) {
         const t = time * SPEED;
         drawMesh(t, 0, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.mid);
         drawMesh(t, Math.PI, waveStyles.gradSecondary, waveStyles.gradPrimary, waveStyles.wp);
       }
-      drawDrift(waveStyles.mid, step);
+      drawDrift(waveStyles.wp, waveStyles.ws, step);
       ctx.globalCompositeOperation = "source-over";
     };
 
