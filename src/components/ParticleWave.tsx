@@ -199,9 +199,9 @@ export default function ParticleWave() {
     const drawMesh = (
       time: number,
       phaseOffset: number,
-      linePrimary: string | CanvasGradient,
-      lineSecondary: string | CanvasGradient,
-      nodeColor: string | CanvasGradient,
+      bandStrokes: string[],
+      bandNodes: string[],
+      colStroke: string,
     ) => {
       const sideSign = phaseOffset === 0 ? -1 : 1;
       const scaleFactor = Math.min(1, width / 1440);
@@ -233,27 +233,33 @@ export default function ParticleWave() {
         }
       }
 
-      ctx.beginPath();
-      for (let r = 0; r < ROWS; r++) {
-        const base = r * COLS;
-        ctx.moveTo(px[base], py[base]);
-        for (let c = 1; c < COLS; c++) ctx.lineTo(px[base + c], py[base + c]);
-      }
-      ctx.strokeStyle = linePrimary;
+      const bands = bandStrokes.length;
       ctx.lineWidth = 1;
-      ctx.stroke();
+      for (let b = 0; b < bands; b++) {
+        const rStart = Math.floor((b * ROWS) / bands);
+        const rEnd = Math.floor(((b + 1) * ROWS) / bands);
+        ctx.beginPath();
+        for (let r = rStart; r < rEnd; r++) {
+          const base = r * COLS;
+          ctx.moveTo(px[base], py[base]);
+          for (let c = 1; c < COLS; c++) ctx.lineTo(px[base + c], py[base + c]);
+        }
+        ctx.strokeStyle = bandStrokes[b];
+        ctx.stroke();
+      }
 
       ctx.beginPath();
       for (let c = 0; c < COLS; c += 2) {
         ctx.moveTo(px[c], py[c]);
         for (let r = 1; r < ROWS; r++) ctx.lineTo(px[r * COLS + c], py[r * COLS + c]);
       }
-      ctx.strokeStyle = lineSecondary;
+      ctx.strokeStyle = colStroke;
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
-      ctx.fillStyle = nodeColor;
       for (let r = 0; r < ROWS; r += 2) {
+        const b = Math.min(bands - 1, Math.floor((r * bands) / ROWS));
+        ctx.fillStyle = bandNodes[b];
         ctx.globalAlpha = Math.min(1, 0.2 * rowGlow[r] * waveOpacity);
         const size = 2.4 * rowScale[r];
         const half = size / 2;
@@ -295,23 +301,19 @@ export default function ParticleWave() {
     const buildWaveStyles = () => {
       const wp = readOptionalThemeColor("--wave-primary") ?? readThemeColor("--color-primary");
       const ws = readOptionalThemeColor("--wave-secondary") ?? readThemeColor("--color-secondary");
-      const wpSoft = mixRgb(wp, ws, 0.2);
-      const wsSoft = mixRgb(ws, wp, 0.2);
       const mid = mixRgb(wp, ws, 0.5);
       const a1 = Math.min(1, 0.34 * waveOpacity);
-      const a2 = Math.min(1, 0.24 * waveOpacity);
+      const a2 = Math.min(1, 0.25 * waveOpacity);
 
-      return {
-        wp,
-        ws,
-        mid,
-        mesh1Row: rgba(wp, a1),
-        mesh1Col: rgba(wpSoft, a2),
-        mesh1Node: rgba(wp, 1),
-        mesh2Row: rgba(ws, a1),
-        mesh2Col: rgba(wsSoft, a2),
-        mesh2Node: rgba(ws, 1),
-      };
+      /* Five smooth depth shades from primary -> blended midtones -> secondary,
+         applied identically to both waves so every fold shimmers with layered
+         primary/secondary shades symmetrically across the entire width. */
+      const stops = [0, 0.25, 0.5, 0.75, 1];
+      const bandStrokes = stops.map((t) => rgba(mixRgb(wp, ws, t), a1));
+      const bandNodes = stops.map((t) => rgba(mixRgb(wp, ws, t), 1));
+      const colStroke = rgba(mid, a2);
+
+      return { wp, ws, mid, bandStrokes, bandNodes, colStroke };
     };
 
     let waveOpacity = readWaveOpacity();
@@ -330,8 +332,8 @@ export default function ParticleWave() {
       ctx.globalCompositeOperation = "lighter";
       if (width > 768) {
         const t = time * SPEED;
-        drawMesh(t, 0, waveStyles.mesh1Row, waveStyles.mesh1Col, waveStyles.mesh1Node);
-        drawMesh(t, Math.PI, waveStyles.mesh2Row, waveStyles.mesh2Col, waveStyles.mesh2Node);
+        drawMesh(t, 0, waveStyles.bandStrokes, waveStyles.bandNodes, waveStyles.colStroke);
+        drawMesh(t, Math.PI, waveStyles.bandStrokes, waveStyles.bandNodes, waveStyles.colStroke);
       }
       drawDrift(waveStyles.wp, waveStyles.ws, waveStyles.mid, step);
       ctx.globalCompositeOperation = "source-over";
