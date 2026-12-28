@@ -18,9 +18,6 @@ export default function Hero({ data }: { data: HeroData }) {
       className="hero-section sticky top-0 min-h-screen flex flex-col justify-center items-center px-4 sm:px-8 lg:px-24 overflow-hidden bg-[var(--color-surface)] z-0 w-full"
       id="home">
       <div className="absolute inset-0 overflow-hidden z-0" aria-hidden>
-        <div className="hero-mobile-grid" />
-        <div className="hero-mobile-rings" />
-        <div className="hero-mobile-orbs" />
         <ParticleWave />
         <div className="hero-ambient" />
         <div className="hero-scrim" />
@@ -37,9 +34,7 @@ export default function Hero({ data }: { data: HeroData }) {
           </span>
         </h1>
 
-        <div className="hero-horizon" data-wave-anchor aria-hidden>
-          <span className="hero-mobile-divider" />
-        </div>
+        <div className="hero-horizon" data-wave-anchor aria-hidden />
 
         <p className="hero-desc hero-reveal" style={{ "--d": "260ms" } as React.CSSProperties}>
           {data.description}
@@ -50,13 +45,6 @@ export default function Hero({ data }: { data: HeroData }) {
             <HeroButton key={cta.id} cta={cta} />
           ))}
         </div>
-      </div>
-
-      <div className="hero-mobile-scroll hero-reveal" style={{ "--d": "460ms" } as React.CSSProperties} aria-hidden>
-        <span className="hero-mobile-scroll-label">Scroll</span>
-        <span className="hero-mobile-scroll-track">
-          <span className="hero-mobile-scroll-dot" />
-        </span>
       </div>
     </section>
   );
