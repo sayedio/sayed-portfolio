@@ -181,8 +181,8 @@ export default function ParticleWave() {
     const drawMesh = (
       time: number,
       phaseOffset: number,
-      linePrimary: string,
-      lineSecondary: string,
+      linePrimary: string | CanvasGradient,
+      lineSecondary: string | CanvasGradient,
       primary: RGB,
     ) => {
       const sideSign = phaseOffset === 0 ? -1 : 1;
@@ -256,17 +256,44 @@ export default function ParticleWave() {
       return Math.max(0.05, Math.min(2.5, parsed));
     };
 
-    let primary = readThemeColor("--color-primary");
-    let secondary = readThemeColor("--color-secondary");
+    const readOptionalThemeColor = (varName: string): RGB | null => {
+      const raw = getComputedStyle(document.documentElement)
+        .getPropertyValue(varName)
+        .trim();
+      if (!raw.startsWith("#")) return null;
+      return readThemeColor(varName);
+    };
+
+    const mixRgb = (a: RGB, b: RGB, t: number): RGB => [
+      Math.round(a[0] + (b[0] - a[0]) * t),
+      Math.round(a[1] + (b[1] - a[1]) * t),
+      Math.round(a[2] + (b[2] - a[2]) * t),
+    ];
+
+    const buildWaveStyles = () => {
+      const wp = readOptionalThemeColor("--wave-primary") ?? readThemeColor("--color-primary");
+      const ws = readOptionalThemeColor("--wave-secondary") ?? readThemeColor("--color-secondary");
+      const mid = mixRgb(wp, ws, 0.5);
+      const a1 = Math.min(1, 0.36 * waveOpacity);
+      const a2 = Math.min(1, 0.3 * waveOpacity);
+      const gradPrimary = ctx.createLinearGradient(0, 0, Math.max(1, width), 0);
+      gradPrimary.addColorStop(0, rgba(wp, a1));
+      gradPrimary.addColorStop(0.5, rgba(mid, a1));
+      gradPrimary.addColorStop(1, rgba(ws, a1));
+
+      const gradSecondary = ctx.createLinearGradient(0, 0, Math.max(1, width), 0);
+      gradSecondary.addColorStop(0, rgba(ws, a2));
+      gradSecondary.addColorStop(0.5, rgba(mid, a2));
+      gradSecondary.addColorStop(1, rgba(wp, a2));
+
+      return { wp, ws, mid, gradPrimary, gradSecondary };
+    };
+
     let waveOpacity = readWaveOpacity();
-    let linePrimary = rgba(primary, Math.min(1, 0.34 * waveOpacity));
-    let lineSecondary = rgba(secondary, Math.min(1, 0.27 * waveOpacity));
+    let waveStyles = buildWaveStyles();
     const themeObserver = new MutationObserver(() => {
-      primary = readThemeColor("--color-primary");
-      secondary = readThemeColor("--color-secondary");
       waveOpacity = readWaveOpacity();
-      linePrimary = rgba(primary, Math.min(1, 0.34 * waveOpacity));
-      lineSecondary = rgba(secondary, Math.min(1, 0.27 * waveOpacity));
+      waveStyles = buildWaveStyles();
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -278,10 +305,10 @@ export default function ParticleWave() {
       ctx.globalCompositeOperation = "lighter";
       if (width > 768) {
         const t = time * SPEED;
-        drawMesh(t, 0, linePrimary, lineSecondary, primary);
-        drawMesh(t, Math.PI, linePrimary, lineSecondary, primary);
+        drawMesh(t, 0, waveStyles.gradPrimary, waveStyles.gradSecondary, waveStyles.mid);
+        drawMesh(t, Math.PI, waveStyles.gradSecondary, waveStyles.gradPrimary, waveStyles.wp);
       }
-      drawDrift(primary, step);
+      drawDrift(waveStyles.mid, step);
       ctx.globalCompositeOperation = "source-over";
     };
 
@@ -325,12 +352,14 @@ export default function ParticleWave() {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => {
         resize();
+        waveStyles = buildWaveStyles();
         onScroll();
         if (!animationId) draw(performance.now(), 0);
       });
     };
 
     resize();
+    waveStyles = buildWaveStyles();
     seedDrift();
     inView = window.scrollY < height + 40;
     draw(performance.now(), 0);

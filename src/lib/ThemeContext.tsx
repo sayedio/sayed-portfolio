@@ -23,6 +23,10 @@ export const THEME_IDS = [
   "cobalt",
   "moss",
   "quartz",
+  "void",
+  "noir-prism",
+  "eclipse",
+  "glacier",
 ] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
