@@ -209,7 +209,7 @@ export default function ParticleWave() {
       secondary: RGB,
     ) => {
       const sideSign = phaseOffset === 0 ? -1 : 1;
-      const isLarge = width >= 1280;
+      const isLarge = width >= 1024;
       const shapeArr = isLarge ? shapes : mediumShapes;
       const xSpan = isLarge ? width * 0.72 : width * 0.92;
       const freqX = isLarge ? FREQ_X : FREQ_X * 0.82;
